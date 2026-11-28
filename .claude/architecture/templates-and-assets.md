@@ -195,6 +195,10 @@ CSS applies inside it. Rules: import each core file **once** (postcss-import ded
 identical imports); import `utilities.css` **unlayered**; never `@apply` a class from a layered core
 file — the generated rule lands inside that layer and silently loses to all unlayered CSS. Existing
 customers on old tags import core unlayered (before their own CSS) — that still works.
+Editor: VS Code's plain CSS validator doesn't know `@import … layer(…)` or `@import-glob` and
+flags the CSS entry ("semi-colon expected") although the build is fine — a customer's
+`.vscode/settings.json` maps `"files.associations": { "*.css": "tailwindcss" }` (Tailwind CSS
+IntelliSense extension, `css.validate: false`); the starter's base frontend ships it.
 
 What layers flip, so customer CSS must keep it in mind:
 - **A bare customer rule beats core's state rules.** Core styles states with long selectors, e.g.
