@@ -1,3 +1,4 @@
+import { calendarDay, DEFAULT_SHOP_TIMEZONE, toShopDay } from '../dates'
 import type { DiscountErrorCode, DiscountInput, DiscountLine } from './types'
 
 /** What a condition sees: the discount, the cart, which lines the discount may apply to. */
@@ -7,6 +8,8 @@ export interface ConditionContext {
   /** Per line: matches `appliesTo` (and, for items/order, not shop-excluded). */
   eligible: boolean[]
   now: Date
+  /** Shop time zone for the date-only period (`validFrom` / `validTo`); default `Europe/Vienna`. */
+  timeZone?: string
   emailRedemptions?: Record<string, number> | null
 }
 
@@ -30,16 +33,20 @@ export const discountConditions: DiscountCondition[] = [
     evaluate: ({ discount }) => (discount.enabled === true ? null : 'COUPON_DISABLED'),
   },
   {
+    // Date-only, whole days in the shop zone: valid from the start day 00:00 to the end day
+    // 23:59 inclusive. A legacy datetime (before `migrate-pricing`) counts as its shop day.
     key: 'validFrom',
-    evaluate: ({ discount, now }) =>
-      discount.validFrom && new Date(discount.validFrom).getTime() > now.getTime()
+    evaluate: ({ discount, now, timeZone = DEFAULT_SHOP_TIMEZONE }) =>
+      discount.validFrom && toShopDay(discount.validFrom, timeZone) > calendarDay(now, timeZone)
         ? 'COUPON_NOT_YET_VALID'
         : null,
   },
   {
     key: 'validTo',
-    evaluate: ({ discount, now }) =>
-      discount.validTo && new Date(discount.validTo).getTime() < now.getTime() ? 'COUPON_EXPIRED' : null,
+    evaluate: ({ discount, now, timeZone = DEFAULT_SHOP_TIMEZONE }) =>
+      discount.validTo && toShopDay(discount.validTo, timeZone) < calendarDay(now, timeZone)
+        ? 'COUPON_EXPIRED'
+        : null,
   },
   {
     key: 'maxRedemptions',
@@ -105,5 +112,38 @@ export function isUnconditional(discount: DiscountInput): boolean {
     !discount.validTo &&
     discount.maxRedemptions == null &&
     discount.maxPerEmail == null
+  )
+}
+
+const hasLimits = (d: DiscountInput) => d.maxRedemptions != null || d.maxPerEmail != null
+
+/** Targets that are per unit and can be shown on a product: items, or order percent. */
+const isPerUnit = (d: DiscountInput) =>
+  d.target === 'items' || (d.target === 'order' && d.valueType === 'percent')
+
+/**
+ * An automatic discount the build shows as the product's price: per unit (items, order percent;
+ * never `order` + `fixed` or shipping), no threshold, no redemption limit. A period is allowed —
+ * `discount-rebuild` rebuilds on its boundary days.
+ */
+export function isPriceDiscount(discount: DiscountInput): boolean {
+  return (
+    isPerUnit(discount) &&
+    !isSet(discount.minSubtotal) &&
+    !isSet(discount.minQuantity) &&
+    !hasLimits(discount)
+  )
+}
+
+/**
+ * An automatic discount the build shows as a hint on the product page ("Ab 6 Flaschen −10 %"):
+ * per unit like `isPriceDiscount`, no redemption limit, and a minimum quantity **or** minimum
+ * subtotal.
+ */
+export function isHintDiscount(discount: DiscountInput): boolean {
+  return (
+    isPerUnit(discount) &&
+    (isSet(discount.minSubtotal) || isSet(discount.minQuantity)) &&
+    !hasLimits(discount)
   )
 }

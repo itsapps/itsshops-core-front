@@ -82,7 +82,18 @@ export default {
       archived:  "Nicht verfügbar",
     },
     price: {
-      was: "War",
+      regular: "Statt",
+      now: "Jetzt",
+      percentOff: "−{{percent}} %",
+      amountOff: "−{{amount}}",
+    },
+    badges: {
+      discount: "Aktion",
+    },
+    discountHint: {
+      minQuantity: "Ab {{count}} Stück: {{title}} {{off}}",
+      minQuantityWine: "Ab {{count}} Flaschen: {{title}} {{off}}",
+      minSubtotal: "Ab {{amount}} Bestellwert: {{title}} {{off}}",
     },
     variants: "Varianten",
     ariaVariants: "Produktvarianten",

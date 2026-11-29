@@ -2,7 +2,7 @@
 export * from './types'
 export { matchesSelector, matchesCriteria, hasCriteria, isExcluded, withAncestors } from './selector'
 export { allocateLargestRemainder, allocateToChildren } from './allocate'
-export { discountConditions, checkConditions, isUnconditional } from './conditions'
+export { discountConditions, checkConditions, isUnconditional, isPriceDiscount, isHintDiscount } from './conditions'
 export type { ConditionContext, DiscountCondition } from './conditions'
 export { areCompatible, pickCompatible, sortBySaving } from './combine'
 export { evaluateDiscounts, eligibleLines, computeLineAmounts, appliesToPickup, waivesShipping } from './apply'

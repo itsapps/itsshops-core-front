@@ -57,8 +57,6 @@ const CHECKOUT_QUERY = `{
     "productCategoryIds": product->categories[]._ref,
     // Non-empty own list, else the product's (an emptied list is [], which coalesce would keep).
     "manufacturerIds": select(count(manufacturers) > 0 => manufacturers, product->manufacturers)[]._ref,
-    compareAtPrice,
-    "productCompareAtPrice": product->compareAtPrice,
     "taxCategoryCode": taxCategory->code.current,
     "productTitle": product->title,
     "productWeight": product->weight,
@@ -148,6 +146,17 @@ export async function fetchOrderMeta(
  * Delete every `orderMeta` last updated before `cutoff` (ISO). Paid ones are already copied into
  * their `order`. Deletes in chunks so one transaction stays small; returns the number deleted.
  */
+/**
+ * Periods of the enabled automatic product discounts (items/order — shipping claims never carry
+ * a period on products). For `discount-rebuild`; published only.
+ */
+export async function fetchDatedAutomaticDiscounts(): Promise<{ validFrom: string | null; validTo: string | null }[]> {
+  return sanityClient.fetch(
+    `*[_type == "discount" && trigger == "automatic" && enabled == true && target != "shipping"
+      && (defined(validFrom) || defined(validTo))]{ validFrom, validTo }`,
+  )
+}
+
 export async function deleteOrderMetaUpdatedBefore(cutoff: string): Promise<number> {
   const ids = await sanityClient.fetch<string[]>(
     `*[_type == "orderMeta" && _updatedAt < $cutoff]._id`,

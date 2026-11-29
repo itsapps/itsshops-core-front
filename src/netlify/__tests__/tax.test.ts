@@ -18,7 +18,7 @@ function makeItem(overrides: Partial<ValidatedCartItem> = {}): ValidatedCartItem
     vatAmount: 167,
     wine: null,
     options: null,
-    selector: { variantId: 'v1', productId: 'p1', kind: 'wine', categoryIds: [], manufacturerIds: [], hasCompareAtPrice: false },
+    selector: { variantId: 'v1', productId: 'p1', kind: 'wine', categoryIds: [], manufacturerIds: [] },
     bundleItems: null,
     ...overrides,
   }

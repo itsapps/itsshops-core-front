@@ -59,7 +59,7 @@ export type EnvVars = {
 
   // Shop locale behaviour (build + functions)
   SHOP_FORMALITY: string | undefined  // 'formal' | 'informal' — German form of address (default: 'formal')
-  SHOP_TIMEZONE:  string | undefined  // IANA name for dates/times in mails (default: 'Europe/Vienna')
+  SHOP_TIMEZONE:  string | undefined  // IANA name for mails + discount periods (default: 'Europe/Vienna')
   SHOP_FORMAT_LOCALES: string | undefined  // opt-in Intl tags per locale, e.g. 'de:de-AT,en:en-GB' (default: bare locale)
 
   // Email — provider selection
@@ -397,6 +397,8 @@ export type ResolveHooks = NonNullable<Extensions['resolve']>
 //   SUPPORT_EMAIL              → supportEmail
 //   SHOP_FORMALITY             → formality (env only — the functions read it too)
 //   SHOP_FORMAT_LOCALES        → formatLocales (env only — the functions read it too)
+//   SHOP_TIMEZONE              → shopTimeZone (env only — the functions read it too; set it for
+//                                builds and functions when the shop isn't in Europe/Vienna)
 
 export type Config = {
   // required — project-specific, no env var equivalent
@@ -535,6 +537,8 @@ export type CoreConfig = {
   formality: import('../i18n/formality').Formality
   /** Opt-in Intl tag per locale for formatting, from `SHOP_FORMAT_LOCALES` (see `i18n/format-locale.ts`) */
   formatLocales: Partial<Record<Locale, string>>
+  /** Shop IANA time zone, from `SHOP_TIMEZONE` (default `Europe/Vienna`) — discount periods are whole days in it */
+  shopTimeZone: string
   headers: {
     extra:  ResolvedCspDirectives
     routes: Array<{ path: string; extra: ResolvedCspDirectives }>

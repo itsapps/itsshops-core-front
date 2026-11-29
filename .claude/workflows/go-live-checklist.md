@@ -13,12 +13,16 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
       every plan, but Free/Personal allow only 2 rules per site. See `netlify-plans.md`.
 - [ ] **`SHOP_FORMALITY`** set for **all scopes** (`formal` default "Sie", `informal` "Du") — before
       the first deploy of a core with the switch; build-only gives a "Du" site with "Sie" mails.
-- [ ] `SHOP_TIMEZONE` only if not `Europe/Vienna`.
+- [ ] `SHOP_TIMEZONE` only if not `Europe/Vienna` — then for **all scopes** (builds and functions
+      must agree on the day a discount period starts/ends).
 - [ ] `SANITY_STUDIO_URL` = the deployed Studio, scope incl. **Functions** (the shop's new-order mail
       links the order in the Studio; unset → no button).
 - [ ] Function wrappers wired: `order-withdraw` (+ `rateLimit`), `order-withdraw-notify`,
       `order-status`, `payment-webhooks`, `preview` + `preview_enable`; no `notifyEmail` /
       `captcha` options passed.
+- [ ] With checkout: `NETLIFY_BUILD_HOOK` (Functions scope, the production site's build hook) +
+      `netlify/functions/discount_rebuild.mts` (`schedule: '5 23 * * *'`) — product pages follow
+      discount periods only through it (runs on the production deploy only).
 - [ ] Production frontend: its **own** `SERVER_FUNCTIONS_SECRET` and `PREVIEW_SESSION_SECRET`
       (Functions scope, not the staging values), `SERVER_FUNCTIONS_ALLOWED_ORIGINS` = the
       production Studio origin, a **build hook** for `production`.

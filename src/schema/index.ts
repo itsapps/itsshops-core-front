@@ -137,7 +137,8 @@ function buildBrand(variant: ResolvedVariant, settings: ResolvedSettings | null)
 }
 
 /** No price → no offer (checkout rejects it, Google needs a price > 0). Shipping only on offers
- *  that can be bought now. */
+ *  that can be bought now. `price` is what the customer pays (`pricing.current`, after the
+ *  automatic price discounts); `priceValidUntil` only from an applied discount's end day. */
 function buildOffer(variant: ResolvedVariant, url: string, seller: object | undefined, ctx: SchemaContext): object | null {
   if (!(variant.price > 0)) return null
   const availability = offerAvailability(variant, ctx.config.features.shop.stock)
@@ -149,7 +150,8 @@ function buildOffer(variant: ResolvedVariant, url: string, seller: object | unde
     url,
     name:              variant.title,
     priceCurrency:     'EUR',
-    price:             (variant.price / 100).toFixed(2),
+    price:             ((variant.pricing?.current ?? variant.price) / 100).toFixed(2),
+    ...(variant.pricing?.validTo    && { priceValidUntil: variant.pricing.validTo }),
     availability:      `https://schema.org/${availability}`,
     itemCondition:     'https://schema.org/NewCondition',
     ...(seller                      && { seller }),

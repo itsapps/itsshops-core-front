@@ -23,6 +23,7 @@ Source: `src/bin/itsshops.ts` (commander) → built to `dist/itsshops.js`, expos
 | `clean` | Removes `dist`, `src/_includes/css`, `src/_includes/scripts`. |
 | `sanity [-e <path>] query <groq>` | Runs a GROQ query, prints JSON to stdout. |
 | `sanity [-e <path>] count <type1,type2>` | Document count per type. |
+| `sanity [-e <path>] migrate-pricing [--dry-run] [-y\|--yes]` | One-off data migration for core-front 7 / core-back 8: discount `validFrom`/`validTo` datetime → date (the shop day in `SHOP_TIMEZONE` from the `-e` env), compare-at price removed (`compareAtPrice` on product/variant, `hasCompareAtPrice` in discount selectors and `shopSettings.discountExclusions`). Idempotent. See below. |
 | `sanity [-e <path>] migrate-discounts [--dry-run] [-y\|--yes] [--locales de,en]` | One-off data migration to the discounts model (core-back 7 / core-front 6): coupons → `discount-<id>`, `grantsFreeShipping` → one automatic shipping discount, orders get line discounts + `appliedDiscounts`. Plans and checks everything first; writes nothing on a problem. Idempotent. See below. |
 | `sanity [-e <path>] delete <type1,type2> [--dry-run] [-y\|--yes]` | Deletes **all** documents of those types — drafts and release versions too (raw perspective) — in **one transaction**, after a typed confirmation. |
 
@@ -100,7 +101,21 @@ SANITY_DATASET=development itsshops sanity count order
   write error stops the run — what ran is done; run it again (idempotent). Backup first
   (`sanity-dataset-backups.md`); production runs go to the user as a `!` command (below).
   `orderMeta` docs are not migrated (the webhook converts unpaid ones).
-- Apart from `migrate-discounts` there is **no write/patch command.** For bulk content edits use a one-off Node script with
+- `migrate-pricing` (`src/netlify/lib/pricing-migration-run.ts`: `planPricingMigration` /
+  `applyPricingMigration` / `describePricingMigration`, same `MigrationClient` as
+  `migrate-discounts`): reads `raw` and patches published, `drafts.*` **and** `versions.*` (only
+  fields are rewritten/unset, so drafts aren't refused). 1. every `discount` with a
+  `validFrom`/`validTo` containing `T` → `toShopDay(value, SHOP_TIMEZONE)` (e.g.
+  `2026-10-21T22:00Z` → `2026-10-22`, `2026-11-30T22:59Z` → `2026-11-30` in Vienna); 2. unset
+  `compareAtPrice` on `product` / `productVariant`, `appliesTo.include|exclude.hasCompareAtPrice`
+  on `discount`, `discountExclusions.include|exclude.hasCompareAtPrice` on `shopSettings`. Prints
+  each change; transactions of ≤ 100 patches, each `ifRevisionId(_rev)`; a failure stops with
+  "run it again (idempotent)"; second run: "Nothing to do". Same confirmation / TTY / `--yes`
+  rules. **Rollout order:** (1) frontend on core-front 7 deployed (reads both date forms) → (2)
+  `migrate-pricing` → (3) backend on core-back 8 deployed. A dataset that still needs
+  `migrate-discounts` runs that **first** (it copies coupon datetimes into `validFrom`/`validTo`,
+  which `migrate-pricing` then converts).
+- Apart from `migrate-discounts` / `migrate-pricing` there is **no write/patch command.** For bulk content edits use a one-off Node script with
   `@sanity/client` (a dependency of core-front, not of the customer frontend — resolve it with
   `createRequire(path.join(process.cwd(), 'node_modules/@itsapps/itsshops-core-front/package.json'))`,
   which works linked and installed; run from the customer frontend with `node --env-file=.env`): fetch each doc, edit `internationalizedArray*` entries by

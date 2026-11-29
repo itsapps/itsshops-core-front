@@ -120,11 +120,23 @@ describe('image', () => {
   })
 })
 
+const discountedPricing = (validTo: string | null = null) => ({
+  current: 1350, saving: 150, percent: 10, validTo, hints: [],
+  discounts: [{ title: 'Aktion', amount: 150, percent: 10, validTo }],
+})
+
 describe('offer', () => {
-  it('has no priceValidUntil', () => {
+  it('has no priceValidUntil without a dated discount', () => {
     const p = main(productPage(variant()))
     expect(p.offers.price).toBe('15.00')
     expect(p.offers).not.toHaveProperty('priceValidUntil')
+    expect(main(productPage(variant({ pricing: discountedPricing() } as any))).offers).not.toHaveProperty('priceValidUntil')
+  })
+
+  it('discounted: price = current price, priceValidUntil = the discount end day', () => {
+    const p = main(productPage(variant({ pricing: discountedPricing('2026-12-24') } as any)))
+    expect(p.offers.price).toBe('13.50')
+    expect(p.offers.priceValidUntil).toBe('2026-12-24')
   })
 
   it('price 0 → no Product at all, breadcrumb only', () => {
@@ -272,6 +284,15 @@ describe('shipping details', () => {
   it('free-shipping threshold → rate 0', () => {
     const shopData = shop({ shippingMethods: [method({ freeShippingThreshold: 1000 })] })
     expect(main(productPage(variant(), { shopData })).offers.shippingDetails[0].shippingRate.value).toBe(0)
+  })
+
+  it('afterDiscount threshold counts the price discount (as checkout)', () => {
+    const shopData = shop({ shippingMethods: [method({ freeShippingThreshold: 1500 })] })
+    expect(main(productPage(variant(), { shopData })).offers.shippingDetails[0].shippingRate.value).toBe(0)
+    const discounted = variant({ pricing: discountedPricing() } as any)
+    expect(main(productPage(discounted, { shopData })).offers.shippingDetails[0].shippingRate.value).toBeGreaterThan(0)
+    const before = shop({ shippingMethods: [method({ freeShippingThreshold: 1500 })] }, { freeShippingCalculation: 'beforeDiscount' })
+    expect(main(productPage(discounted, { shopData: before })).offers.shippingDetails[0].shippingRate.value).toBe(0)
   })
 
   it('unparseable delivery time → entry without deliveryTime', () => {

@@ -25,7 +25,7 @@
             class="category-products__item"
             data-filter-item
             data-filter-attrs="{{ product.filterAttributes | dump }}"
-            data-filter-price="{{ product.price }}"
+            data-filter-price="{{ product.pricing.current }}"
           >
             {% include "overridable/product/card.njk" %}
           </div>

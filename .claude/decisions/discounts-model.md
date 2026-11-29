@@ -18,8 +18,9 @@ wc-api spread the discount proportionally again on its own.
   `productSelector` (`appliesTo`), conditions, `combinesWith`, plus shop-wide exclusions
   (`shopSettings.discountExclusions`). Replaces `coupon` and the variant flag
   `grantsFreeShipping` (now an automatic shipping discount "cart contains kind bundle").
-- **No "is reduced" concept** — a criterion "has compare-at price" next to kind / category /
-  product; bundles are excluded by **kind = bundle** (a bundle isn't reduced by definition).
+- **No "is reduced" concept** — bundles are excluded by **kind = bundle** (a bundle isn't
+  reduced by definition). The criterion "has compare-at price" existed until core-front 7.0.0;
+  it went with the compare-at price (`no-compare-at-price.md`).
 - **One pure pipeline** (`src/shared/discounts/`) for checkout and build; the allocation per line
   and per bundle item is **stored** on the order (`orderItem.discount`, `orderItemBundleItem.discount`)
   and read by VAT, mails and the wc-api — never recomputed.

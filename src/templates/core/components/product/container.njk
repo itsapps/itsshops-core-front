@@ -1,4 +1,4 @@
-{% from "macros/product.njk" import addToCartButton, productPrice, productBundleItemsTotal, productStatus, qtyControl, productSiblings,
+{% from "macros/product.njk" import addToCartButton, productPricing, productBadges, productStatus, qtyControl, productSiblings,
   productWineDetails, productDescription, productSpecifications, productBundleItems, productOptions,
   productCategories, productManufacturers %}
 
@@ -18,6 +18,8 @@
   <div class="product__body">
     <header class="product__header">
       <h1 class="product__title">{{ product.title }}</h1>
+      {#- With checkout the status shows in the actions (productStatus) — no status badge then. #}
+      {{ productBadges(product, class="product__badges", statuses=([] if coreConfig.features.shop.checkout else ["comingSoon", "soldOut", "unavailable"])) }}
       {%- if product.sku %}
         <p class="product__sku">{{ product.sku }}</p>
       {%- endif %}
@@ -28,8 +30,7 @@
     {{ productSiblings(product) }}
 
     <div class="product__purchase">
-      {{ productPrice(product, perLiter=true) }}
-      {{ productBundleItemsTotal(product) }}
+      {{ productPricing(product) }}
 
       {% block product_cart_control %}
       {%- if coreConfig.features.shop.checkout -%}

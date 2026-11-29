@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { checkConditions, isUnconditional } from '../discounts/conditions'
+import { checkConditions, isHintDiscount, isPriceDiscount, isUnconditional } from '../discounts/conditions'
 import type { DiscountInput, DiscountLine } from '../discounts/types'
 import { discount, line } from './discounts-fixtures'
 
@@ -24,6 +24,43 @@ describe('discount conditions', () => {
     expect(check(discount({ validFrom: now.toISOString() }))).toBeNull()
     expect(check(discount({ validTo: '2026-11-19T00:00:00Z' }))).toBe('COUPON_EXPIRED')
     expect(check(discount({ validTo: now.toISOString() }))).toBeNull()
+  })
+
+  it('date-only period: whole days in the shop zone, both ends inclusive', () => {
+    const at = (iso: string, d: DiscountInput) =>
+      checkConditions({ discount: d, lines: [line(1000)], eligible: [true], now: new Date(iso), timeZone: 'Europe/Vienna' })
+    const period = discount({ validFrom: '2026-11-21', validTo: '2026-11-30' })
+    // start day 00:00 Vienna = 2026-11-20T23:00Z
+    expect(at('2026-11-20T22:59:00Z', period)).toBe('COUPON_NOT_YET_VALID')
+    expect(at('2026-11-20T23:00:00Z', period)).toBeNull()
+    // end day 23:59 Vienna = 2026-11-30T22:59Z
+    expect(at('2026-11-30T22:59:00Z', period)).toBeNull()
+    expect(at('2026-11-30T23:00:00Z', period)).toBe('COUPON_EXPIRED')
+    // one-day period
+    expect(at('2026-12-24T12:00:00Z', discount({ validFrom: '2026-12-24', validTo: '2026-12-24' }))).toBeNull()
+  })
+
+  it('date-only period across DST (2026-03-29 and 2026-10-25)', () => {
+    const at = (iso: string, d: DiscountInput) =>
+      checkConditions({ discount: d, lines: [line(1000)], eligible: [true], now: new Date(iso), timeZone: 'Europe/Vienna' })
+    // CEST starts 2026-03-29: that day ends 21:59Z
+    expect(at('2026-03-29T21:59:00Z', discount({ validTo: '2026-03-29' }))).toBeNull()
+    expect(at('2026-03-29T22:00:00Z', discount({ validTo: '2026-03-29' }))).toBe('COUPON_EXPIRED')
+    // CEST ends 2026-10-25: that day starts 2026-10-24T22:00Z and ends 2026-10-25T22:59Z
+    expect(at('2026-10-24T21:59:00Z', discount({ validFrom: '2026-10-25' }))).toBe('COUPON_NOT_YET_VALID')
+    expect(at('2026-10-24T22:00:00Z', discount({ validFrom: '2026-10-25' }))).toBeNull()
+    expect(at('2026-10-25T22:59:00Z', discount({ validTo: '2026-10-25' }))).toBeNull()
+    expect(at('2026-10-25T23:00:00Z', discount({ validTo: '2026-10-25' }))).toBe('COUPON_EXPIRED')
+  })
+
+  it('legacy datetime bounds count as their shop day', () => {
+    const at = (iso: string, d: DiscountInput) =>
+      checkConditions({ discount: d, lines: [line(1000)], eligible: [true], now: new Date(iso), timeZone: 'Europe/Vienna' })
+    // 2026-11-30T22:59Z is 23:59 Vienna on the 30th → valid through that day
+    expect(at('2026-11-30T22:59:30Z', discount({ validTo: '2026-11-30T22:59:00Z' }))).toBeNull()
+    // 2026-10-21T22:00Z = 2026-10-22 00:00 Vienna
+    expect(at('2026-10-21T22:30:00Z', discount({ validFrom: '2026-10-21T22:00:00Z' }))).toBeNull()
+    expect(at('2026-10-21T21:59:00Z', discount({ validFrom: '2026-10-21T22:00:00Z' }))).toBe('COUPON_NOT_YET_VALID')
   })
 
   it('total limit', () => {
@@ -81,5 +118,31 @@ describe('isUnconditional', () => {
     expect(isUnconditional(discount({ validTo: '2027-01-01' }))).toBe(false)
     expect(isUnconditional(discount({ maxRedemptions: 10 }))).toBe(false)
     expect(isUnconditional(discount({ maxPerEmail: 1 }))).toBe(false)
+  })
+})
+
+describe('isPriceDiscount / isHintDiscount', () => {
+  const auto = (over: Partial<DiscountInput> = {}) => discount({ trigger: 'automatic', code: null, target: 'items', ...over })
+
+  it('price: items or order percent without threshold or limit; a period is fine', () => {
+    expect(isPriceDiscount(auto())).toBe(true)
+    expect(isPriceDiscount(auto({ valueType: 'fixed', value: 200 }))).toBe(true)
+    expect(isPriceDiscount(auto({ target: 'order' }))).toBe(true)
+    expect(isPriceDiscount(auto({ validFrom: '2026-12-01', validTo: '2026-12-24' }))).toBe(true)
+    expect(isPriceDiscount(auto({ target: 'order', valueType: 'fixed', value: 500 }))).toBe(false)
+    expect(isPriceDiscount(auto({ target: 'shipping', valueType: 'free' }))).toBe(false)
+    expect(isPriceDiscount(auto({ minQuantity: 6 }))).toBe(false)
+    expect(isPriceDiscount(auto({ minSubtotal: 10000 }))).toBe(false)
+    expect(isPriceDiscount(auto({ maxRedemptions: 10 }))).toBe(false)
+    expect(isPriceDiscount(auto({ maxPerEmail: 1 }))).toBe(false)
+  })
+
+  it('hint: same targets, a minimum quantity or subtotal, no limit', () => {
+    expect(isHintDiscount(auto({ minQuantity: 6 }))).toBe(true)
+    expect(isHintDiscount(auto({ minSubtotal: 10000, target: 'order' }))).toBe(true)
+    expect(isHintDiscount(auto({ minQuantity: 6, validTo: '2026-12-24' }))).toBe(true)
+    expect(isHintDiscount(auto())).toBe(false)
+    expect(isHintDiscount(auto({ minQuantity: 6, maxRedemptions: 10 }))).toBe(false)
+    expect(isHintDiscount(auto({ minSubtotal: 10000, target: 'order', valueType: 'fixed', value: 500 }))).toBe(false)
   })
 })

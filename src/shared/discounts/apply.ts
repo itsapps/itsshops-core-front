@@ -138,7 +138,9 @@ export function evaluateDiscounts(input: PipelineInput): DiscountResult {
   const isValid = (d: DiscountInput) => {
     const eligible = eligibleLines(d, lines, input.exclusions)
     eligibility.set(d._id, eligible)
-    return checkConditions({ discount: d, lines, eligible, now, emailRedemptions: input.emailRedemptions })
+    return checkConditions({
+      discount: d, lines, eligible, now, timeZone: input.timeZone, emailRedemptions: input.emailRedemptions,
+    })
   }
 
   // ── Candidates ──────────────────────────────────────────────────────────

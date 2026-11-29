@@ -23,8 +23,6 @@ export type SanityVariantResult = {
   categoryIds?: string[] | null
   productCategoryIds?: string[] | null
   manufacturerIds?: string[] | null
-  compareAtPrice?: number | null
-  productCompareAtPrice?: number | null
   taxCategoryCode: string | null
   productTitle: LocaleString[] | null
   productWeight: number | null

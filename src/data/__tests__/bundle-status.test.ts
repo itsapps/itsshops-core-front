@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { stegaEncodeSourceMap } from '@sanity/client/stega'
 import { applyBuildShippingDiscounts, bundleItemsTotal, effectiveStatus, resolveVariants } from '../resolve/variants'
-import { fetchBuildShippingDiscounts } from '../build-discounts'
+import { fetchBuildDiscounts } from '../build-discounts'
 
 const product = (id: string, over: Record<string, unknown> = {}) => ({ _id: id, kind: 'wine', title: null, price: null, ...over })
 const variant = (id: string, productId: string, over: Record<string, unknown> = {}) => ({
@@ -138,21 +138,37 @@ describe('fetchBuildShippingDiscounts', () => {
     appliesTo: { include: { kinds: ['bundle'] } }, ...over,
   })
 
-  it('fetches without stega options and keeps only unconditional rules', async () => {
-    const fetch = vi.fn().mockResolvedValue([
+  it('fetches without stega options and keeps only unconditional shipping rules', async () => {
+    const fetch = vi.fn().mockResolvedValue({ discounts: [
       raw(), raw({ _id: 'dated', validTo: '2026-12-31' }), raw({ _id: 'min', minSubtotal: 5000 }),
       raw({ _id: 'limited', maxRedemptions: 10 }), raw({ _id: 'qty', minQuantity: 2 }),
-    ])
-    const result = await fetchBuildShippingDiscounts({ fetch } as never, on)
+    ], exclusions: null })
+    const result = await fetchBuildDiscounts({ fetch } as never, on)
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(fetch.mock.calls[0]).toHaveLength(1)
-    expect(fetch.mock.calls[0][0]).toContain('_type == "discount" && trigger == "automatic" && target == "shipping" && enabled == true')
-    expect(result.map(d => d._id)).toEqual(['d'])
+    expect(fetch.mock.calls[0][0]).toContain('_type == "discount" && trigger == "automatic" && enabled == true')
+    expect(fetch.mock.calls[0][0]).toContain('discountExclusions')
+    expect(result.shipping.map(d => d._id)).toEqual(['d'])
+    expect(result.product).toEqual([])
+  })
+
+  it('product discounts: price + hint rules, raw; limited and order-fixed ones dropped', async () => {
+    const item = (over: Record<string, unknown>) => raw({ target: 'items', valueType: 'percent', value: 10, appliesTo: null, ...over })
+    const exclusions = { include: { kinds: ['digital'] }, exclude: null }
+    const fetch = vi.fn().mockResolvedValue({ discounts: [
+      item({ _id: 'price' }), item({ _id: 'dated', validTo: '2026-12-31' }), item({ _id: 'hint', minQuantity: 6 }),
+      item({ _id: 'limited', maxRedemptions: 10 }), item({ _id: 'orderFixed', target: 'order', valueType: 'fixed', value: 500 }),
+      item({ _id: 'orderPercent', target: 'order' }),
+    ], exclusions })
+    const result = await fetchBuildDiscounts({ fetch } as never, on)
+    expect(result.product.map(d => d._id)).toEqual(['price', 'dated', 'hint', 'orderPercent'])
+    expect(result.exclusions).toEqual(exclusions)
   })
 
   it('without checkout: no fetch, no rules', async () => {
     const fetch = vi.fn()
-    expect(await fetchBuildShippingDiscounts({ fetch } as never, { shop: { enabled: true, checkout: false } })).toEqual([])
+    expect(await fetchBuildDiscounts({ fetch } as never, { shop: { enabled: true, checkout: false } }))
+      .toEqual({ shipping: [], product: [], exclusions: null })
     expect(fetch).not.toHaveBeenCalled()
   })
 })

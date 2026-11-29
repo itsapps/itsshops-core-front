@@ -36,7 +36,7 @@ function makeItem({ bundleItems, ...overrides }: ItemOverrides = {}): ValidatedC
     vatAmount: 167,
     wine: null,
     options: null,
-    selector: { variantId: 'v1', productId: 'p1', kind: 'wine', categoryIds: [], manufacturerIds: [], hasCompareAtPrice: false },
+    selector: { variantId: 'v1', productId: 'p1', kind: 'wine', categoryIds: [], manufacturerIds: [] },
     bundleItems: bundleItems?.map((bi, i) => ({
       key: `k${i}`, productId: 'p', title: 'T', subtitle: null, sku: null,
       price: 0, vatRate: 20, vatAmount: 0, ...bi,

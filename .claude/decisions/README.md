@@ -119,3 +119,5 @@ alternative was rejected, a constraint discovered the hard way.
 - [discounts-model.md](discounts-model.md) — one `discount` model (codes + automatic, selector,
   exclusions, combinability) and one line-level pipeline; allocation stored on the order;
   threshold stays on the shipping method; old data migrated. Supersedes the variant flag.
+- [no-compare-at-price.md](no-compare-at-price.md) — no compare-at price; a struck price only from
+  a running automatic discount (`pricing`, `price` stays regular); date-only periods + rebuild.

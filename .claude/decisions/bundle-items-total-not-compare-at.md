@@ -28,3 +28,7 @@ in `productPrice`: the owner wanted `productPrice` to stay a plain price display
 
 A full `product/container.njk` override must add the call (CHANGELOG 5.1.0); cards get it from the
 core `product_card_price` block. The total follows item price changes only with the next build.
+
+**2026-11-29 (core-front 7.0.0): compare-at price removed** (`no-compare-at-price.md`) — the
+"hidden when `compareAtPrice` is set" guard is gone. With an automatic price discount on the
+bundle both show: the struck regular price and this line, its saving against the current price.

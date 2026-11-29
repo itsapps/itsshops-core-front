@@ -15,8 +15,6 @@ export interface SelectorLine {
   /** Effective categories (variant's if non-empty, else the product's) plus all ancestors. */
   categoryIds: string[]
   manufacturerIds: string[]
-  /** `compareAtPrice > price` (variant → product fallback on both). */
-  hasCompareAtPrice: boolean
 }
 
 /** One side of a product selector, references flattened to id arrays (`projection.ts`). */
@@ -26,7 +24,6 @@ export interface SelectorCriteria {
   manufacturerIds?: string[] | null
   productIds?: string[] | null
   variantIds?: string[] | null
-  hasCompareAtPrice?: boolean | null
 }
 
 export interface ProductSelector {
@@ -61,7 +58,9 @@ export interface DiscountInput {
   minSubtotal?: number | null
   minSubtotalBasis?: 'wholeCart' | 'matching' | null
   minQuantity?: number | null
+  /** `YYYY-MM-DD` (shop day, inclusive); a legacy datetime is read as its shop day. */
   validFrom?: string | null
+  /** `YYYY-MM-DD` (shop day, inclusive). */
   validTo?: string | null
   maxRedemptions?: number | null
   maxPerEmail?: number | null
@@ -124,6 +123,8 @@ export interface PipelineInput {
   /** The selected method; `null` = none selected (no shipping saving). */
   shipping?: ShippingSelection | null
   now?: Date
+  /** Shop time zone (IANA) for the date-only periods; default `Europe/Vienna`. */
+  timeZone?: string
   /**
    * Orders per discount id already placed with the customer's email (`maxPerEmail`). Only on
    * `createPayment`; a discount missing here is not checked.

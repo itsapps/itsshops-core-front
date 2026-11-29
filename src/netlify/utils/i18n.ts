@@ -7,6 +7,7 @@ import deSharedInformal from '../../i18n/translations/de_shared.informal'
 import { readFormality, type Formality } from '../../i18n/formality'
 import { mergeTranslations } from '../../i18n/merge-translations'
 import { intlLocale } from '../../i18n/format-locale'
+import { DEFAULT_SHOP_TIMEZONE, resolveTimeZone } from '../../shared/dates'
 
 const baseTranslations: Record<string, object> = {
   de: { ...de, ...deShared },
@@ -73,25 +74,14 @@ export function countryName(locale: string, code: string): string {
   }
 }
 
-export const DEFAULT_SHOP_TIMEZONE = 'Europe/Vienna'
-const warnedTimeZones = new Set<string>()
+export { DEFAULT_SHOP_TIMEZONE }
 
 /**
- * The shop's IANA timezone for dates/times in mails (`SHOP_TIMEZONE`, default `Europe/Vienna`).
- * An invalid value logs a warning once and falls back to the default — never fails a mail.
+ * The shop's IANA timezone for dates/times in mails and the discount pipeline (`SHOP_TIMEZONE`,
+ * default `Europe/Vienna`). An invalid value logs a warning once and falls back to the default.
  */
 export function shopTimeZone(value: string | undefined = process.env.SHOP_TIMEZONE): string {
-  if (!value) return DEFAULT_SHOP_TIMEZONE
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: value })
-    return value
-  } catch {
-    if (!warnedTimeZones.has(value)) {
-      warnedTimeZones.add(value)
-      console.warn(`[itsshops] Invalid SHOP_TIMEZONE "${value}", using "${DEFAULT_SHOP_TIMEZONE}"`)
-    }
-    return DEFAULT_SHOP_TIMEZONE
-  }
+  return resolveTimeZone(value)
 }
 
 /**

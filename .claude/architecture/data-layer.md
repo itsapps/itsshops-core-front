@@ -109,7 +109,7 @@ The largest resolver. `resolveVariants` does, per variant:
   an automatic shipping discount's `appliesTo` matches — a cart holding just this variant
   (`matchesSelector(selectorLineFromResolved(v, parentById), …)`, ancestors from
   `ResolvedCategory.parentId`). Only discounts without conditions (`isUnconditional`: no dates,
-  limits, min subtotal / quantity), fetched by `fetchBuildShippingDiscounts`
+  limits, min subtotal / quantity), fetched by `fetchBuildDiscounts`
   (`data/build-discounts.ts`, only with checkout) with plain `client.fetch` — **never stega**,
   which would encode `appliesTo.kinds` in preview builds so nothing matches. The build snapshot
   changes with the next deploy; checkout evaluates every rule live. Without `shop.category` the
@@ -117,6 +117,38 @@ The largest resolver. `resolveVariants` does, per variant:
   warns about the disabled criterion). `commerce-and-netlify.md` → "Discounts"; `bundleItemsTotal` (`bundleItemsTotal()`:
   bundles only, items' single prices × quantity when above the bundle price, else null —
   `templates-and-assets.md` → "Bundle: sum of single prices").
+- **Price discounts** (core-front 7.0.0): `price` stays the regular price (cart, checkout, wc-api,
+  order); `pricing` (`ResolvedPricing`) is what the product shows. `resolveVariants` sets
+  `noPricing(price)`; the post-pass `applyBuildPriceDiscounts(products, discounts, exclusions,
+  parentById, now, timeZone)` (`resolve/variants.ts`, right after the shipping post-pass, before
+  search index / locale data) fills it:
+  - **Input**: `fetchBuildDiscounts` returns `{ shipping, product, exclusions }` from **one**
+    query `buildAutomaticDiscountsQuery()` (every enabled automatic discount +
+    `shopSettings.discountExclusions` with `SELECTOR_PROJECTION`). The exclusions come from here,
+    not from `buildShopSettingsQuery()` — that one runs through the stega'd `fetchQuery`.
+    `product` = items/order discounts that pass `isPriceDiscount` or `isHintDiscount`
+    (`shared/discounts/conditions.ts`), raw — titles resolved per locale in the loop. `now` is one
+    `new Date()` per build (all locales agree), `timeZone` = `config.shopTimeZone`.
+  - **Classification**: price discount = target `items`, or `order` + `percent` (linear per unit);
+    no `minSubtotal` / `minQuantity` / `maxRedemptions` / `maxPerEmail`; a period is allowed (the
+    `discount-rebuild` function rebuilds on boundary days). Hint discount = same targets, no
+    limits, `minQuantity` **or** `minSubtotal` set. `order` + `fixed` is never on a product (not
+    per unit); shipping stays the free-shipping claim.
+  - **Price**: per variant with `price > 0` and status `active` / `comingSoon`, checkout's
+    `evaluateDiscounts` on a one-line cart (qty 1, no `childPrices`) with the price discounts —
+    stacking (`combinesWith`), largest saving and shop exclusions are by construction checkout's.
+    `discounts` = the applied ones with an amount; `percent` only for a single percent discount
+    (its `value`, not a ratio of rounded cents); `validTo` = earliest end day.
+  - **Hints**: for each hint discount eligible for the variant, a cart of this variant at
+    `max(minQuantity ?? 1, ceil(minSubtotal / price))` evaluated with **all** product-visible
+    discounts; the hint shows only when it is in the chosen set there (a non-combinable larger
+    price discount would otherwise win at that quantity and the hint would lie).
+  - **Rounding**: shown unit price = regular − `floor(unit × % / 100)`; checkout rounds the
+    percent over the whole line (`floor(qty × unit × % / 100)`), so at qty n the cart is at most
+    n−1 cents **cheaper** than n × the shown price — never dearer. Accepted.
+  - The cart drawer and `addToCartButton` keep the regular price (else `cart-store.ts` would
+    report every discounted line as "price changed" against the server); `siblings[].price` stays
+    regular (the variant selector prints no price).
 - **Description**: `description` (core-back `i18nText`, any kind) → plain string or `null`, by
   `ctx.resolveInherited` (O2 order: variant[locale] → product[locale] → variant[default] →
   product[default] → variant[first] → product[first], blank entries skipped — so a variant with
@@ -144,7 +176,6 @@ non-blank `value`; image → `asset`; reference → `_ref`.
 | `description` | `resolveInherited`, locale first (see "Description") | — |
 | `specifications` | variant list if non-empty, else product's (replaces) | — |
 | `price` | `variant ?? product ?? 0` (none → status `unavailable`) | `variant.price ?? productPrice` |
-| `compareAtPrice` | `effectiveCompareAtPrice` (`shared/variant-fallbacks.ts`): own price → own compare-at only; no own price → variant ?? product; only when > the effective price, else `null` | same helper, for the `hasCompareAtPrice` discount criterion |
 | `taxCategory` | variant → product (`taxCategoryId`) | variant → product → `shopSettings.defaultTaxCategory` |
 | `categories` | variant list if non-empty, else product's — **replaces, doesn't add** | same |
 | `manufacturers` | variant list if non-empty, else product's (an emptied list is `[]`) | GROQ `select(count(manufacturers) > 0 => …, product->manufacturers)` |
@@ -152,7 +183,8 @@ non-blank `value`; image → `asset`; reference → `_ref`.
 | `image` | variant (with `asset`), else product | — |
 | `seo` | per sub-field (`mergeSeoFallback`; i18n sub-fields by `length`, not locale-first — out of scope so far) | — |
 
-The `productPrice` macro also guards `compareAtPrice > price` (data from customer resolve hooks).
+There is no compare-at price any more (7.0.0, ADR `no-compare-at-price.md`) — a struck price only
+comes from a running discount (`pricing`).
 
 ## `CmsLocaleData` assembly & well-known URLs
 

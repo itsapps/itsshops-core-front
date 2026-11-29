@@ -22,7 +22,9 @@ destination, weight, item count, order value).
   offers without `hasMerchantReturnPolicy`.
 - **Never a `Product` without offers** (Google: invalid item, a critical error). Category pages list
   plain `ListItem`s; a variant without a price gets no product markup.
-- **No invented data:** no `priceValidUntil`/`validFrom` (`_updatedAt` changes on any edit), no
+- **No invented data:** no `validFrom`, and `priceValidUntil` only from an applied discount's end
+  day (`pricing.validTo`, real data — core-front 7.0.0), never from `_updatedAt` (changes on any
+  edit); `price` is what the customer pays (`pricing.current`). No
   `handlingTime` (unknown; the delivery-time text is the total, published as `transitTime`), no
   ratings. Brand = manufacturer → `siteTitle` → `company.name` instead of a GTIN.
 - **Variants as a multi-page `ProductGroup`** (each variant has its own page); several offers with

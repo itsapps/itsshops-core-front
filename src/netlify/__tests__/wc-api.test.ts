@@ -21,7 +21,7 @@ function pipeline(lines: { price: number; quantity: number; bundleItems?: { pric
   if (!amount) return null
   return evaluateDiscounts({
     lines: lines.map((l, i) => ({
-      selector: { variantId: `v${i}`, productId: `p${i}`, kind: 'wine', categoryIds: [], manufacturerIds: [], hasCompareAtPrice: false },
+      selector: { variantId: `v${i}`, productId: `p${i}`, kind: 'wine', categoryIds: [], manufacturerIds: [] },
       unitPrice: l.price,
       quantity: l.quantity,
       childPrices: l.bundleItems?.map(bi => bi.price) ?? null,

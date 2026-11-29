@@ -30,13 +30,6 @@ describe('matchesSelector', () => {
     expect(matchesSelector(sel({ variantId: 'v1' }), { include: { variantIds: ['v9'] } })).toBe(false)
   })
 
-  it('matches by compare-at price only when the criterion is true', () => {
-    expect(matchesSelector(sel({ hasCompareAtPrice: true }), { include: { hasCompareAtPrice: true } })).toBe(true)
-    expect(matchesSelector(sel({ hasCompareAtPrice: false }), { include: { hasCompareAtPrice: true } })).toBe(false)
-    // false is "no criterion" → empty include → everything
-    expect(matchesSelector(sel({ hasCompareAtPrice: false }), { include: { hasCompareAtPrice: false } })).toBe(true)
-  })
-
   it('include criteria are OR-ed', () => {
     const s = { include: { kinds: ['bundle'], productIds: ['p9'] } }
     expect(matchesSelector(sel({ kind: 'wine', productId: 'p9' }), s)).toBe(true)
@@ -102,7 +95,7 @@ describe('withAncestors', () => {
 describe('hasCriteria', () => {
   it('is false for empty sides', () => {
     expect(hasCriteria(null)).toBe(false)
-    expect(hasCriteria({ kinds: [], hasCompareAtPrice: false })).toBe(false)
+    expect(hasCriteria({ kinds: [] })).toBe(false)
     expect(hasCriteria({ variantIds: ['v'] })).toBe(true)
   })
 })

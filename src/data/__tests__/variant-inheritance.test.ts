@@ -14,7 +14,6 @@ const baseProduct = {
   description: [de('Produkt-Text'), en('Product text')],
   specifications: [{ label: [de('Material')], value: [de('Holz')] }],
   price: 1000,
-  compareAtPrice: 1500,
   taxCategory: { _ref: 'tax-p' },
   categories: [{ _id: 'cat-p' }],
   manufacturers: [{ _id: 'm-p', name: [de('Hersteller P')] }],
@@ -41,7 +40,6 @@ describe('resolveVariants — variant → product fallbacks', () => {
     expect(r.description).toBe('Produkt-Text')
     expect(r.specifications).toEqual([{ label: 'Material', value: 'Holz' }])
     expect(r.price).toBe(1000)
-    expect(r.compareAtPrice).toBe(1500)
     expect(r.taxCategoryId).toBe('tax-p')
     expect(r.categories.map(c => c._id)).toEqual(['cat-p'])
     expect(r.manufacturers.map(m => m._id)).toEqual(['m-p'])
@@ -56,7 +54,6 @@ describe('resolveVariants — variant → product fallbacks', () => {
       description: [de('Varianten-Text')],
       specifications: [{ label: [de('Farbe')], value: [de('Rot')] }],
       price: 1200,
-      compareAtPrice: 1400,
       taxCategory: { _ref: 'tax-v' },
       categories: [{ _id: 'cat-v' }],
       manufacturers: [{ _id: 'm-v', name: [de('Hersteller V')] }],
@@ -68,7 +65,6 @@ describe('resolveVariants — variant → product fallbacks', () => {
     expect(r.description).toBe('Varianten-Text')
     expect(r.specifications).toEqual([{ label: 'Farbe', value: 'Rot' }])
     expect(r.price).toBe(1200)
-    expect(r.compareAtPrice).toBe(1400)
     expect(r.taxCategoryId).toBe('tax-v')
     expect(r.categories.map(c => c._id)).toEqual(['cat-v'])
     expect(r.manufacturers.map(m => m._id)).toEqual(['m-v'])
@@ -84,12 +80,10 @@ describe('resolveVariants — variant → product fallbacks', () => {
     expect(r.specifications).toHaveLength(1)
   })
 
-  it("own price → the product's compare-at price doesn't apply", () => {
-    expect(resolve({ price: 1200 }).compareAtPrice).toBeNull()
-  })
-
-  it('a compare-at price not above the price is dropped', () => {
-    expect(resolve({}, { compareAtPrice: 900 }).compareAtPrice).toBeNull()
+  it('pricing defaults to the regular price (no discount)', () => {
+    expect(resolve({ price: 1200 }).pricing).toEqual({
+      current: 1200, discounts: [], saving: 0, percent: null, validTo: null, hints: [],
+    })
   })
 
   it("English page: the product's English description beats the variant's German one", () => {

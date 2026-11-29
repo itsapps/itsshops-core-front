@@ -25,8 +25,8 @@
   {%- set _priceMin = null -%}
   {%- set _priceMax = null -%}
   {%- for p in listProducts -%}
-    {%- if _priceMin === null or p.price < _priceMin %}{%- set _priceMin = p.price -%}{%- endif -%}
-    {%- if _priceMax === null or p.price > _priceMax %}{%- set _priceMax = p.price -%}{%- endif -%}
+    {%- if _priceMin === null or p.pricing.current < _priceMin %}{%- set _priceMin = p.pricing.current -%}{%- endif -%}
+    {%- if _priceMax === null or p.pricing.current > _priceMax %}{%- set _priceMax = p.pricing.current -%}{%- endif -%}
   {%- endfor -%}
 {%- endif -%}
 

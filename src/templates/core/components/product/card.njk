@@ -1,8 +1,12 @@
-{% from "macros/product.njk" import productPrice, productBundleItemsTotal, productFreeShipping, productStatus, qtyControl, addToCartButton %}
+{% from "macros/product.njk" import productPricing, productBadges, productFreeShipping, productStatus, qtyControl, addToCartButton %}
+{#- Product card. One tab stop: the title link (its name = title + variant label). The image link
+ #  is a click target only (aria-hidden + tabindex="-1"). Everything variant-specific sits in
+ #  `__variant-info` — a collapsed list hides it with one rule (ui-contracts.md → Product card).
+ #  Never wrap the card in another link. -#}
 
 <article class="product-card">
   {% block product_card_inner %}
-  <a href="{{ product.url }}" class="product-card__link">
+  <a class="product-card__image-link" href="{{ product.url }}" aria-hidden="true" tabindex="-1">
     {% block product_card_image %}
     <figure class="product-card__image">
       {%- set _img = product.image -%}
@@ -13,22 +17,28 @@
       {%- endif %}
     </figure>
     {% endblock %}
-    <div class="product-card__body">
-      <h2 class="product-card__title">{{ product.title }}</h2>
+  </a>
+  <div class="product-card__body">
+    <h2 class="product-card__title"><a class="product-card__link" href="{{ product.url }}">{{ product.title }}
+      {%- if product.label != product.title %}<span class="sr-only"> – {{ product.label }}</span>{% endif %}</a></h2>
+    <div class="product-card__variant-info">
       {% block product_card_label %}
       {%- if product.label != product.title %}
-        <p class="product-card__label">{{ product.label }}</p>
+        <p class="product-card__label" aria-hidden="true">{{ product.label }}</p>
       {%- endif %}
       {% endblock %}
+      {% block product_card_badges %}
+        {#- With checkout the status shows in the actions (productStatus) — no status badge then. #}
+        {{ productBadges(product, class="product-card__badges", statuses=([] if coreConfig.features.shop.checkout else ["comingSoon", "soldOut", "unavailable"])) }}
+      {% endblock %}
       {% block product_card_price %}
-        {{ productPrice(product, class="product-card__price", perLiter=true) }}
-        {{ productBundleItemsTotal(product, class="product-card__bundle-total") }}
+        {{ productPricing(product, class="product-card__price", hints=false) }}
         {%- if coreConfig.features.shop.checkout %}
         {{ productFreeShipping(product, class="product-card__free-shipping") }}
         {%- endif %}
       {% endblock %}
     </div>
-  </a>
+  </div>
   {% endblock %}
   {% block product_card_cart_control %}
   {%- if coreConfig.features.shop.checkout -%}

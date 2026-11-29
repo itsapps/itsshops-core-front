@@ -6,8 +6,11 @@ import { resolveString } from '../localizers'
 import { formatVolumeMl } from '../../filters'
 import { buildFilterAttributes, accumulateFilterGroups, mergeBundleFilterAttributes, type FilterAccumulator } from './filters'
 import { intlLocale } from '../../i18n/format-locale'
-import { matchesSelector, withAncestors, type DiscountInput, type SelectorLine } from '../../shared/discounts'
-import { effectiveCompareAtPrice } from '../../shared/variant-fallbacks'
+import {
+  eligibleLines, evaluateDiscounts, isHintDiscount, isPriceDiscount, matchesSelector, withAncestors,
+  type DiscountInput, type DiscountLine, type ProductSelector, type SelectorLine,
+} from '../../shared/discounts'
+import { toShopDay } from '../../shared/dates'
 
 // ---------------------------------------------------------------------------
 // Slug generation
@@ -435,7 +438,8 @@ export function resolveVariants(
       sku:            variant.sku ?? '',
       kind,
       price:          variant.price ?? product.price ?? 0,
-      compareAtPrice: effectiveCompareAtPrice(variant, product),
+      // Set by `applyBuildPriceDiscounts` (resolver post-pass) from the automatic discounts.
+      pricing:        noPricing(variant.price ?? product.price ?? 0),
       bundleItemsTotal: bundleItemsTotal(variant, variant.price ?? product.price ?? 0, rawVariantMap, productMap),
       image:          ctx.resolveLocaleAltImage(variant.image) ?? ctx.resolveLocaleAltImage(product.image),
       productImage:   ctx.resolveLocaleAltImage(product.image),
@@ -523,12 +527,12 @@ export function resolveVariants(
 
 /**
  * What the discount selector sees of a resolved variant (the build's adapter; checkout's is
- * `selectorLineFromVariant` in `cart-validator.ts`). Categories, manufacturers and the
- * compare-at price are already resolved with the variant → product fallbacks; ancestors via
- * `parentById` (`ResolvedCategory.parentId`). Without `shop.category` the categories are empty.
+ * `selectorLineFromVariant` in `cart-validator.ts`). Categories and manufacturers are already
+ * resolved with the variant → product fallbacks; ancestors via `parentById`
+ * (`ResolvedCategory.parentId`). Without `shop.category` the categories are empty.
  */
 export function selectorLineFromResolved(
-  v: Pick<ResolvedVariant, '_id' | 'product' | 'kind' | 'categories' | 'manufacturers' | 'compareAtPrice' | 'price'>,
+  v: Pick<ResolvedVariant, '_id' | 'product' | 'kind' | 'categories' | 'manufacturers'>,
   parentById: Map<string, string | null | undefined>,
 ): SelectorLine {
   return {
@@ -537,7 +541,6 @@ export function selectorLineFromResolved(
     kind: v.kind,
     categoryIds: withAncestors(v.categories.map(c => c._id), parentById),
     manufacturerIds: v.manufacturers.map(m => m._id),
-    hasCompareAtPrice: v.compareAtPrice != null && v.compareAtPrice > v.price,
   }
 }
 
@@ -554,5 +557,82 @@ export function applyBuildShippingDiscounts(
   for (const v of variants) {
     v.grantsFreeShipping = v.kind !== 'digital' && discounts.length > 0
       && discounts.some(d => matchesSelector(selectorLineFromResolved(v, parentById), d.appliesTo))
+  }
+}
+
+/** `pricing` of a variant without a product-visible discount. */
+export function noPricing(price: number): ResolvedVariant['pricing'] {
+  return { current: price, discounts: [], saving: 0, percent: null, validTo: null, hints: [] }
+}
+
+const percentOf = (d: DiscountInput) => (d.valueType === 'percent' ? d.value ?? null : null)
+
+/**
+ * Derive `pricing` from the automatic items/order discounts (titles resolved for the locale).
+ * Per variant with a price and status `active` / `comingSoon`, a one-line cart (qty 1) runs
+ * through checkout's `evaluateDiscounts` — so stacking (`combinesWith`), largest saving and the
+ * shop exclusions are the checkout rule:
+ * - price discounts (`isPriceDiscount`) → `current`, `discounts`, `saving`, `percent`, `validTo`;
+ * - hint discounts (`isHintDiscount`) → `hints`: for each one eligible for the variant, a cart of
+ *   this variant at the threshold quantity is evaluated with **all** product-visible discounts;
+ *   the hint shows only when it is in the chosen set there (else a non-combinable larger price
+ *   discount wins at that quantity and the hint would lie).
+ * `price` stays the regular price (cart + checkout). Display rounding: `floor` per unit — at
+ * qty n the cart is at most n−1 cents cheaper than n × the shown price, never dearer.
+ * Mutates `variants`.
+ */
+export function applyBuildPriceDiscounts(
+  variants: ResolvedVariant[],
+  discounts: DiscountInput[],
+  exclusions: ProductSelector | null,
+  parentById: Map<string, string | null | undefined>,
+  now: Date,
+  timeZone: string,
+): void {
+  const priceDiscounts = discounts.filter(isPriceDiscount)
+  const hintDiscounts = discounts.filter(isHintDiscount)
+  if (priceDiscounts.length === 0 && hintDiscounts.length === 0) return
+  const visible = [...priceDiscounts, ...hintDiscounts]
+
+  for (const v of variants) {
+    if (!(v.price > 0) || (v.status !== 'active' && v.status !== 'comingSoon')) continue
+    const selector = selectorLineFromResolved(v, parentById)
+    const line = (quantity: number): DiscountLine => ({ selector, unitPrice: v.price, quantity })
+    const pricing = noPricing(v.price)
+
+    if (priceDiscounts.length > 0) {
+      const result = evaluateDiscounts({ lines: [line(1)], automaticDiscounts: priceDiscounts, exclusions, now, timeZone })
+      const applied = result.applied.filter(a => a.amount > 0)
+      pricing.discounts = applied.map(a => ({
+        title: a.discount.title,
+        amount: a.amount,
+        percent: percentOf(a.discount),
+        validTo: a.discount.validTo ? toShopDay(a.discount.validTo, timeZone) : null,
+      }))
+      pricing.saving = applied.reduce((sum, a) => sum + a.amount, 0)
+      pricing.current = v.price - pricing.saving
+      pricing.percent = applied.length === 1 ? percentOf(applied[0].discount) : null
+      pricing.validTo = pricing.discounts
+        .map(d => d.validTo)
+        .filter((d): d is string => !!d)
+        .sort()[0] ?? null
+    }
+
+    for (const hint of hintDiscounts) {
+      if (!eligibleLines(hint, [line(1)], exclusions)[0]) continue
+      const quantity = Math.max(hint.minQuantity ?? 1, Math.ceil((hint.minSubtotal ?? 0) / v.price), 1)
+      const result = evaluateDiscounts({ lines: [line(quantity)], automaticDiscounts: visible, exclusions, now, timeZone })
+      const chosen = result.applied.some(a => a.discount._id === hint._id && a.amount > 0)
+      if (!chosen) continue
+      pricing.hints.push({
+        title: hint.title,
+        minQuantity: hint.minQuantity && hint.minQuantity > 0 ? hint.minQuantity : null,
+        minSubtotal: hint.minSubtotal && hint.minSubtotal > 0 ? hint.minSubtotal : null,
+        percent: percentOf(hint),
+        amount: hint.valueType === 'fixed' ? hint.value ?? null : null,
+      })
+    }
+
+    v.pricing = pricing
   }
 }

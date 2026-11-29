@@ -7,7 +7,6 @@ export function sel(overrides: Partial<SelectorLine> = {}): SelectorLine {
     kind: 'wine',
     categoryIds: [],
     manufacturerIds: [],
-    hasCompareAtPrice: false,
     ...overrides,
   }
 }

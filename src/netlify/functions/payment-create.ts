@@ -40,7 +40,7 @@ import {
   type PipelineInput,
 } from '../../shared/discounts'
 import { bundleContentsKey } from '../lib/order-item-display'
-import { serverT, countryName } from '../utils/i18n'
+import { serverT, countryName, shopTimeZone } from '../utils/i18n'
 import { type ServerConfig, resolveServerConfig } from '../types/config'
 import { isCountryCode } from '../../shared/countries'
 
@@ -180,6 +180,7 @@ export function createPaymentHandler(config: ServerConfig = {}) {
       codeDiscount: data.codeDiscount ? toDiscountInput(data.codeDiscount, resolveTitle) : null,
       automaticDiscounts: (data.automaticDiscounts ?? []).map(d => toDiscountInput(d, resolveTitle)),
       exclusions: data.shopSettings?.discountExclusions ?? null,
+      timeZone: shopTimeZone(),
     }
     const shippingOf = (m: AvailableShippingMethod | null) => (m ? { price: m.price, methodType: m.methodType } : null)
 

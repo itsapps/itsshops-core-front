@@ -97,7 +97,8 @@ export function buildShippingDetails(variant: ResolvedVariant, shipping: Shippin
     methods.map(m => toCheckoutMethod(m, locale)),
     [variantToCartItem(variant)],
     variant.price,
-    0,
+    // The automatic price discount, so an `afterDiscount` free-shipping threshold matches checkout.
+    variant.price - (variant.pricing?.current ?? variant.price),
     shipping.freeShippingCalculation,
     locale,
     { quiet: true },

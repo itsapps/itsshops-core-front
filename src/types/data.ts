@@ -300,6 +300,22 @@ export type FilterGroup = {
 /** Resolved filter key — references either a wine field key or a slugified option group title */
 export type ResolvedFilterKey = string
 
+/** `ResolvedVariant.pricing` — see there. Amounts in cents, per unit. */
+export type ResolvedPricing = {
+  /** `price` − `saving`; = `price` when no discount applies. */
+  current: number
+  /** Applied price discounts in apply order (items → order). `validTo`: shop day `YYYY-MM-DD`. */
+  discounts: { title: string; amount: number; percent: number | null; validTo: string | null }[]
+  /** Σ `discounts[].amount` (0 = no discount). */
+  saving: number
+  /** Only for a single percent discount: its `value` (the label "−10 %"); else null. */
+  percent: number | null
+  /** Earliest `validTo` of the applied discounts (schema.org `priceValidUntil`). */
+  validTo: string | null
+  /** Threshold discounts ("Ab 6 Flaschen −10 %"); the product page shows them. */
+  hints: { title: string; minQuantity: number | null; minSubtotal: number | null; percent: number | null; amount: number | null }[]
+}
+
 export type ResolvedVariant = {
   _id: string
   _type: 'productVariant'
@@ -317,8 +333,15 @@ export type ResolvedVariant = {
   label: string
   sku: string
   kind: 'wine' | 'physical' | 'digital' | 'bundle'
+  /** Regular price (cents) — what the cart and checkout use; checkout applies discounts live. */
   price: number
-  compareAtPrice: number | null
+  /**
+   * What the product shows (`applyBuildPriceDiscounts`, display only): the regular price less
+   * the unconditional automatic items/order discounts (`isPriceDiscount`), plus hints for the
+   * threshold ones (`isHintDiscount`). Always set; without a discount `current = price`,
+   * `saving = 0`, empty lists.
+   */
+  pricing: ResolvedPricing
   image: ResolvedImage | null
   productImage: ResolvedImage | null
   seo: ResolvedSeo

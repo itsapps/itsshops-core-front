@@ -11,11 +11,11 @@ this file stays the always-loaded router.
 | Translations (UI strings + URL segments, "Sie"/"Du" via `SHOP_FORMALITY`) and how to override them / add a locale; language vs. region (`og:locale` via `localeRegions`, opt-in regional formats via `SHOP_FORMAT_LOCALES`) | `.claude/architecture/i18n.md` |
 | Extending for custom schemas/fields/modules — `config.extensions`, resolve hooks, portable text, search | `.claude/architecture/extending.md` |
 | GROQ queries, projections, locale resolution, slug generation, extension *internals*, vinofact | `.claude/architecture/data-layer.md` |
-| Templates (core vs overridable), CSS/Tailwind, images, gallery, client JS, schema.org JSON-LD (merchant listings) | `.claude/architecture/templates-and-assets.md` |
-| UI contracts — markup hooks, JS states, required CSS and a11y per part (menu, submenus, cart, newsletter dialog, theme switch, filter panel, checkout fulfillment choice, …), `hidden` vs state class, the look classes customers must style (`btn`, `btn--secondary`) | `.claude/architecture/ui-contracts.md` |
+| Templates (core vs overridable), CSS/Tailwind + the customer CSS file structure, images, gallery, client JS, product pricing macros (`productPricing`, badges, discount hints, `ResolvedVariant.pricing`), schema.org JSON-LD (merchant listings) | `.claude/architecture/templates-and-assets.md` |
+| UI contracts — markup hooks, JS states, required CSS and a11y per part (menu, submenus, cart, newsletter dialog, theme switch, filter panel + collapsed lists, product card, checkout fulfillment choice, …), `hidden` vs state class, the look classes customers must style (`btn`, `btn--secondary`) | `.claude/architecture/ui-contracts.md` |
 | Nunjucks filters & shortcodes available in templates (catalog) | `.claude/architecture/filters-and-shortcodes.md` |
 | CSP / security headers — how `_headers` is built, adding allowed hosts (e.g. map tiles). Same-origin scripts, fetches (`/api/…`) and styles are always allowed; only an **external** host needs `headers.extra` — no external host, no CSP change or check | `.claude/architecture/csp-and-headers.md` |
-| The `itsshops` CLI — eleventy/netlify/init/clean + `sanity query\|count\|delete` data ops (+ one-off migrations, e.g. `migrate-discounts`), `-e` env file | `.claude/architecture/cli.md` |
+| The `itsshops` CLI — eleventy/netlify/init/clean + `sanity query\|count\|delete` data ops (+ one-off migrations, e.g. `migrate-discounts`, `migrate-pricing`), `-e` env file | `.claude/architecture/cli.md` |
 | Checkout/Stripe, refunds, draft preview (`preview` + `preview-enable`, session), users/Supabase, newsletter, email, orders/tax/shipping/free shipping/discounts (codes + automatic)/store pickup (Netlify functions + client scripts; Functions vs. Edge Functions); generated legal texts (withdrawal, privacy policy); integration test helpers (`test-utils`, `TEST_LIVE`) | `.claude/architecture/commerce-and-netlify.md` |
 | WooCommerce API for ERPs (`wc-api`, read by wineNET): routes, status mapping, WC rounding, known gaps | `.claude/architecture/wc-api.md` |
 | Releasing a new version / relinking into a customer project | `.claude/workflows/relink-and-release.md` |
@@ -128,7 +128,8 @@ src/
 ├── data/                # queries, projections, resolve/ (per-type resolvers), slug, portableText, vinofact, search
 ├── i18n/                # permalinks + translations (de/en, 11ty/server/shared)
 ├── image/ · gallery/    # responsive image URLs/srcset + lightbox render
-├── filters/ · shortcodes/ · schema/ · shared/   # Eleventy filters, shortcodes, schema.org, shared validation/API clients
+├── filters/ · shortcodes/ · schema/ · shared/   # Eleventy filters, shortcodes, schema.org, shared validation/API clients,
+│                        #   discount pipeline (shared/discounts/), shop-day dates (shared/dates.ts)
 ├── preview/             # Presentation overlay entry (visual-editing.ts) — bundled self-contained, not via eleventy
 ├── scripts/             # client-side JS (cart, checkout, user auth, newsletter, filters, search); scripts/inline/ = head-inlined
 ├── netlify/             # commerce/users backend: functions/, lib/, services/, utils/, types/ (+ __tests__)

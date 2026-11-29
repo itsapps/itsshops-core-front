@@ -82,7 +82,18 @@ export default {
       archived:  "Unavailable",
     },
     price: {
-      was: "Was",
+      regular: "Instead of",
+      now: "Now",
+      percentOff: "−{{percent}} %",
+      amountOff: "−{{amount}}",
+    },
+    badges: {
+      discount: "Sale",
+    },
+    discountHint: {
+      minQuantity: "From {{count}} items: {{title}} {{off}}",
+      minQuantityWine: "From {{count}} bottles: {{title}} {{off}}",
+      minSubtotal: "From an order value of {{amount}}: {{title}} {{off}}",
     },
     variants: "Variants",
     ariaVariants: "Product variants",

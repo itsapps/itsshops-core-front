@@ -1,7 +1,8 @@
 {# ─── Product macros ──────────────────────────────────────────────────────────
  #
  # Usage:
- #   {% from "macros/product.njk" import productPrice, productStatus,
+ #   {% from "macros/product.njk" import productPricing, productPrice, productBadges,
+ #      productDiscountHints, productDiscountLabel, productStatus,
  #      productSiblings, productVariantSelector, productWineDetails,
  #      productBundleItems, productOptions, productCategories,
  #      productManufacturers, productFreeShipping, productBundleItemsTotal, qtyControl,
@@ -10,52 +11,161 @@
  #}
 
 {# ─── Price ───────────────────────────────────────────────────────────────────
- # Renders price + optional compare-at (strikethrough) price.
- # When perLiter is enabled, appends the base price per liter in brackets for
- # wine variants (e.g. "16,00 € (21,33 €/l)") — legally required in AT/DE for
- # goods sold by volume. Computed from price (cents) and wine.volume (ml).
+ # Price, and while an automatic price discount applies (`product.pricing`, built by
+ # `applyBuildPriceDiscounts`) the struck regular price + the discount label. Children in this
+ # order: `-regular` (<s>, only with a discount), `-amount`, `-per-liter` (optional),
+ # `-discount` (only with a discount). Without a discount: amount + per-litre only.
+ # The per-litre price ("(21,33 €/l)", required in AT/DE for goods sold by volume) follows the
+ # price the customer pays (`pricing.current`).
+ # Overrides never print price values themselves — they call this or `productPricing`.
  #
  # @param product   ResolvedVariant
- # @param class     optional CSS class on the wrapper (default: "product-price")
- # @param perLiter  append the per-liter base price for wine variants (default: false)
+ # @param class     CSS class on the wrapper (default: "product__price"); parts get `{class}-…`
+ # @param perLiter  append the per-litre base price for wine variants (default: false)
  #}
 {% macro productPrice(product, class="product__price", perLiter=false) %}
 {#- No price (status `unavailable`) → nothing, never "€0,00". -#}
 {%- if product.price %}
+{%- set _discounted = product.pricing and product.pricing.saving > 0 %}
+{%- set _current = product.pricing.current if _discounted else product.price %}
 <div class="{{ class }}">
-  {%- if product.compareAtPrice and product.compareAtPrice > product.price %}
-    <s class="{{ class }}-compare">
-      <span class="sr-only">{{ 'product.price.was' | trans({ lng: product.locale }) }}: </span>{{ product.compareAtPrice | formatPrice(product.locale) }}
-    </s>
+  {%- if _discounted %}
+    <s class="{{ class }}-regular"><span class="sr-only">{{ 'product.price.regular' | trans({ lng: product.locale }) }}: </span>{{ product.price | formatPrice(product.locale) }}</s>
+    <span class="{{ class }}-amount"><span class="sr-only">{{ 'product.price.now' | trans({ lng: product.locale }) }}: </span>{{ _current | formatPrice(product.locale) }}</span>
+  {%- else %}
+    <span class="{{ class }}-amount">{{ _current | formatPrice(product.locale) }}</span>
   {%- endif %}
-  <span class="{{ class }}-amount">{{ product.price | formatPrice(product.locale) }}</span>
-  {%- if perLiter and product.kind == "wine" and product.wine and product.wine.volume and product.price %}
-    <span class="{{ class }}-per-liter">({{ (product.price / product.wine.volume * 1000) | round | formatPrice(product.locale) }}/l)</span>
+  {%- if perLiter and product.kind == "wine" and product.wine and product.wine.volume %}
+    <span class="{{ class }}-per-liter">({{ (_current / product.wine.volume * 1000) | round | formatPrice(product.locale) }}/l)</span>
+  {%- endif %}
+  {%- if _discounted %}
+    <span class="{{ class }}-discount">{{ productDiscountLabel(product) }}</span>
   {%- endif %}
 </div>
 {%- endif %}
 {% endmacro %}
 
 
+{# ─── Discount label ──────────────────────────────────────────────────────────
+ # "Adventaktion −10 %": the applied discount's name(s) + a single percent discount's value, else
+ # the saving as an amount ("−2,00 €" — a fixed discount or a stack). Plain text, empty without
+ # a discount. Used by `productPrice`; exported for overrides that place it elsewhere.
+ #
+ # @param product   ResolvedVariant
+ #}
+{% macro productDiscountLabel(product) %}
+{%- if product.pricing and product.pricing.saving > 0 -%}
+{%- set _titled = product.pricing.discounts | selectattr("title") -%}
+{%- for d in _titled %}{{ d.title }}{% if not loop.last %}, {% endif %}{% endfor %}{% if _titled | length %} {% endif -%}
+{%- if product.pricing.percent -%}
+{{ 'product.price.percentOff' | trans({ lng: product.locale, percent: product.pricing.percent }) }}
+{%- else -%}
+{{ 'product.price.amountOff' | trans({ lng: product.locale, amount: product.pricing.saving | formatPrice(product.locale) }) }}
+{%- endif -%}
+{%- endif -%}
+{% endmacro %}
+
+
 {# ─── Bundle: sum of single prices ────────────────────────────────────────────
  # "Statt €54,00 bei Einzelkauf – Sie sparen €6,00" when a bundle's items cost more bought
  # singly. Its own line, not a strikethrough: the bundle never cost this (a "was" price would
- # announce a reduction) — the text names the single purchase as the comparison.
- # Hidden when an editor set compareAtPrice (that one is shown by productPrice).
+ # announce a reduction) — the text names the single purchase as the comparison. With a price
+ # discount on the bundle the saving is against the current price (`pricing.current`).
  #
  # @param product   ResolvedVariant
  # @param class     optional CSS class (default: "product__bundle-total")
  #}
 {% macro productBundleItemsTotal(product, class="product__bundle-total") %}
-{%- if product.bundleItemsTotal and not product.compareAtPrice %}
-<p class="{{ class }}">{{ 'product.bundleItemsTotal' | trans({ lng: product.locale, amount: product.bundleItemsTotal | formatPrice(product.locale) }) }} – {{ 'product.bundleSaving' | trans({ lng: product.locale, amount: (product.bundleItemsTotal - product.price) | formatPrice(product.locale) }) }}</p>
+{%- if product.bundleItemsTotal %}
+{%- set _current = product.pricing.current if (product.pricing and product.pricing.saving > 0) else product.price %}
+<p class="{{ class }}">{{ 'product.bundleItemsTotal' | trans({ lng: product.locale, amount: product.bundleItemsTotal | formatPrice(product.locale) }) }} – {{ 'product.bundleSaving' | trans({ lng: product.locale, amount: (product.bundleItemsTotal - _current) | formatPrice(product.locale) }) }}</p>
+{%- endif %}
+{% endmacro %}
+
+
+{# ─── Discount hints ──────────────────────────────────────────────────────────
+ # Automatic discounts with a threshold that apply to this variant ("Ab 6 Flaschen: Kistenrabatt
+ # −10 %", "Ab 100,00 € Bestellwert: …") — `product.pricing.hints`. Static plain text (no live
+ # region). Core shows them on the product page only.
+ #
+ # @param product   ResolvedVariant
+ # @param class     optional CSS class on the <ul> (default: "product__discount-hints")
+ #}
+{% macro productDiscountHints(product, class="product__discount-hints") %}
+{%- set _hints = product.pricing.hints if product.pricing else [] %}
+{%- if _hints and _hints | length %}
+<ul class="{{ class }}">
+  {%- for h in _hints %}
+  {%- if h.percent %}
+    {%- set _off = 'product.price.percentOff' | trans({ lng: product.locale, percent: h.percent }) %}
+  {%- else %}
+    {%- set _off = 'product.price.amountOff' | trans({ lng: product.locale, amount: h.amount | formatPrice(product.locale) }) %}
+  {%- endif %}
+  {%- if h.minQuantity %}
+    <li>{{ ('product.discountHint.minQuantityWine' if product.kind == "wine" else 'product.discountHint.minQuantity') | trans({ lng: product.locale, count: h.minQuantity, title: h.title, off: _off }) }}</li>
+  {%- else %}
+    <li>{{ 'product.discountHint.minSubtotal' | trans({ lng: product.locale, amount: h.minSubtotal | formatPrice(product.locale), title: h.title, off: _off }) }}</li>
+  {%- endif %}
+  {%- endfor %}
+</ul>
+{%- endif %}
+{% endmacro %}
+
+
+{# ─── Badges ──────────────────────────────────────────────────────────────────
+ # Text badges core can derive: "Aktion" while a price discount applies, and the status when it
+ # is in `statuses`. A list of text, never colour-only. Nothing to show → no <ul>.
+ # With checkout the core card/page print the status in the actions already (`productStatus`),
+ # so they pass `statuses=[]` there.
+ #
+ # @param product   ResolvedVariant
+ # @param class     optional CSS class on the <ul> (default: "product__badges"); items get
+ #                  `{class}-item` + `{class}-item--discount` / `--{status}`
+ # @param statuses  statuses shown as a badge (default: comingSoon, soldOut, unavailable)
+ #}
+{% macro productBadges(product, class="product__badges", statuses=["comingSoon", "soldOut", "unavailable"]) %}
+{%- set _discount = product.pricing and product.pricing.saving > 0 %}
+{%- set _status = product.status in statuses %}
+{%- if _discount or _status %}
+<ul class="{{ class }}">
+  {%- if _discount %}
+  <li class="{{ class }}-item {{ class }}-item--discount">{{ 'product.badges.discount' | trans({ lng: product.locale }) }}</li>
+  {%- endif %}
+  {%- if _status %}
+  <li class="{{ class }}-item {{ class }}-item--{{ product.status }}">{{ ('product.states.' + product.status) | trans({ lng: product.locale }) }}</li>
+  {%- endif %}
+</ul>
+{%- endif %}
+{% endmacro %}
+
+
+{# ─── Pricing (price + bundle line + hints) ───────────────────────────────────
+ # What the core card and product page call: `productPrice`, then `productBundleItemsTotal`,
+ # then `productDiscountHints`, in this order. The parts' classes derive from the block of
+ # `class` ("product-card__price" → "product-card__bundle-total", "product-card__discount-hints").
+ # An override that needs another order calls the parts itself (and adds new core parts — see
+ # CHANGELOG "Upgrading").
+ #
+ # @param product      ResolvedVariant
+ # @param class        price wrapper class (default: "product__price")
+ # @param perLiter     per-litre price for wine (default: true)
+ # @param hints        threshold hints (default: true; the core card passes false)
+ # @param bundleTotal  the bundle's single-purchase line (default: true)
+ #}
+{% macro productPricing(product, class="product__price", perLiter=true, hints=true, bundleTotal=true) %}
+{%- set _block = class.split("__")[0] %}
+{{ productPrice(product, class=class, perLiter=perLiter) }}
+{%- if bundleTotal %}
+{{ productBundleItemsTotal(product, class=_block + "__bundle-total") }}
+{%- endif %}
+{%- if hints %}
+{{ productDiscountHints(product, class=_block + "__discount-hints") }}
 {%- endif %}
 {% endmacro %}
 
 
 {# ─── Free shipping note ──────────────────────────────────────────────────────
- # "Versandkostenfrei" when the variant makes the whole order ship free. Plain text (part of the
- # card link's name). Callers gate it on checkout (macros are imported without context).
+ # "Versandkostenfrei" when the variant makes the whole order ship free. Plain text. Callers gate it on checkout (macros are imported without context).
  #
  # @param product   ResolvedVariant
  # @param class     optional CSS class (default: "product__free-shipping")

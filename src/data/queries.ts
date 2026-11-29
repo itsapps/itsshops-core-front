@@ -1,6 +1,6 @@
 import type { Config } from '../types'
 import * as proj from './projections'
-import { DISCOUNT_PROJECTION } from '../shared/discounts/projection'
+import { DISCOUNT_PROJECTION, SELECTOR_PROJECTION } from '../shared/discounts/projection'
 
 // ---------------------------------------------------------------------------
 // Shared helpers
@@ -84,7 +84,6 @@ export function buildProductQuery(extensions?: Config['extensions']): string {
   ${proj.i18nStringField('title')},
   ${proj.i18nStringField('description')},
   price,
-  compareAtPrice,
   weight,
   ${proj.i18nAltImageField('image')},
   seo ${proj.seo},
@@ -106,7 +105,6 @@ export function buildVariantQuery(extensions?: Config['extensions']): string {
   sku,
   kind,
   price,
-  compareAtPrice,
   weight,
   ${proj.i18nAltImageField('image')},
   seo ${proj.seo},
@@ -262,10 +260,13 @@ export function buildShopSettingsQuery(): string {
 }
 
 /**
- * The build's automatic shipping discounts (enabled; dates/limits filtered by `isUnconditional`)
- * — they derive `ResolvedVariant.grantsFreeShipping`. Same projection as checkout's
- * `CHECKOUT_QUERY`, so both sides read one shape.
+ * The build's automatic discounts (enabled, every target) + the shop exclusions — shipping ones
+ * derive `ResolvedVariant.grantsFreeShipping`, items/order ones `ResolvedVariant.pricing`. Same
+ * projections as checkout's `CHECKOUT_QUERY`, so both sides read one shape.
  */
-export function buildAutomaticShippingDiscountsQuery(): string {
-  return `*[_type == "discount" && trigger == "automatic" && target == "shipping" && enabled == true]${DISCOUNT_PROJECTION}`
+export function buildAutomaticDiscountsQuery(): string {
+  return `{
+  "discounts": *[_type == "discount" && trigger == "automatic" && enabled == true]${DISCOUNT_PROJECTION},
+  "exclusions": *[_type == "shopSettings"][0].discountExclusions${SELECTOR_PROJECTION}
+}`
 }

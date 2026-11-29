@@ -210,18 +210,6 @@ describe('validateCart', () => {
       expect(line.categoryIds.sort()).toEqual(['child', 'mid', 'top'])
     })
 
-    it('compare-at price against the effective price, with the product fallback', () => {
-      expect(validate(makeVariant({ price: 1000, compareAtPrice: 1200 })).selector.hasCompareAtPrice).toBe(true)
-      expect(validate(makeVariant({ price: 1000, compareAtPrice: 1000 })).selector.hasCompareAtPrice).toBe(false)
-      expect(validate(makeVariant({ price: null, productPrice: 1000, productCompareAtPrice: 1500 })).selector.hasCompareAtPrice).toBe(true)
-      expect(validate(makeVariant()).selector.hasCompareAtPrice).toBe(false)
-    })
-
-    it("own price: the product's compare-at price doesn't apply", () => {
-      expect(validate(makeVariant({ price: 1200, compareAtPrice: null, productPrice: 1000, productCompareAtPrice: 1500 })).selector.hasCompareAtPrice).toBe(false)
-      expect(validate(makeVariant({ price: 1200, compareAtPrice: 1500, productCompareAtPrice: null })).selector.hasCompareAtPrice).toBe(true)
-    })
-
     it('manufacturer ids stay as the query delivers them', () => {
       expect(validate(makeVariant({ manufacturerIds: ['m1', 'm2'] })).selector.manufacturerIds).toEqual(['m1', 'm2'])
       expect(validate(makeVariant({ manufacturerIds: null })).selector.manufacturerIds).toEqual([])

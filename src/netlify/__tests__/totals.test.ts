@@ -50,7 +50,6 @@ function makeItem(overrides: Partial<ValidatedCartItem> = {}): ValidatedCartItem
       kind: overrides.kind ?? 'wine',
       categoryIds: [],
       manufacturerIds: [],
-      hasCompareAtPrice: false,
     },
     ...overrides,
   }

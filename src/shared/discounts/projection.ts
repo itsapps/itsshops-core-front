@@ -6,8 +6,7 @@ const CRITERIA_PROJECTION = `{
   "categoryIds": categories[]._ref,
   "manufacturerIds": manufacturers[]._ref,
   "productIds": products[]._ref,
-  "variantIds": variants[]._ref,
-  hasCompareAtPrice
+  "variantIds": variants[]._ref
 }`
 
 /** A `productSelector` field → `ProductSelector`. Use as `"appliesTo": appliesTo${…}`. */

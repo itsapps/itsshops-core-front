@@ -101,6 +101,10 @@
       "types": "./dist/order-meta-cleanup.d.ts",
       "import": "./dist/order-meta-cleanup.js"
     },
+    "./functions/discount-rebuild": {
+      "types": "./dist/discount-rebuild.d.ts",
+      "import": "./dist/discount-rebuild.js"
+    },
     "./scripts": {
       "import": "./dist/scripts/index.ts"
     },

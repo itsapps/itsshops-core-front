@@ -2,6 +2,8 @@
 // webhook. Browser-safe (no `process.env`): the time zone is a parameter. core-back has the same
 // `pickupDeadline` (`src/utils/pickup.ts`, same test table); the packages share no code.
 
+import { calendarDate } from './dates'
+
 export type PickupMethodType = 'delivery' | 'pickup'
 
 export type PickupHistoryEntry = { type?: string; status?: string; timestamp?: string }
@@ -15,15 +17,6 @@ export const isHandedOver = (status: string | undefined, methodType?: PickupMeth
   methodType === 'pickup'
     ? status === 'delivered'
     : status === 'shipped' || status === 'delivered'
-
-/** Y-M-D of `date` in `timeZone`. */
-function calendarDate(date: Date, timeZone: string): { y: number; m: number; d: number } {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(date)
-  const get = (type: string) => Number(parts.find(p => p.type === type)?.value)
-  return { y: get('year'), m: get('month'), d: get('day') }
-}
 
 /**
  * Last day to collect a pickup order: the calendar date (in `timeZone`) of the latest

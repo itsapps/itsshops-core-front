@@ -250,6 +250,32 @@ The CSS files have **no `exports` subpaths** — the 7 that existed (`./core.css
 the `dist/` form; `postcss-import` ignores `exports` anyway). Always `@import` the `dist/<name>.css`
 path. If you ever move a customer to a bundler that honors `exports`, you'd re-add subpaths then.
 
+### Customer CSS structure
+
+The convention for a customer's (and the starter's) `src/assets/css/`. Levels:
+
+- `css/global/` — the **one stylesheet core compiles**: entry `global/global.css` → PostCSS
+  (`src/config/css.ts`) → `_includes/css/global.css`. The name is the bundle's, not "global
+  styles".
+- `css/bundle/` — third-party CSS passed through as-is (`src/config/css.ts`).
+- Anything else under `css/` is ignored.
+
+Inside the stylesheet, the CUBE levels: `global/` (tokens, fonts, base styles), `utilities/`,
+`blocks/` (+ `blocks/modules/`). Rules:
+
+- **One file per BEM block, named like the block:** `.product-card` → `blocks/product-card.css`,
+  `.product` → `blocks/product.css`.
+- **A page module's CSS** in `blocks/modules/<moduleType>.css` (`.module--productList` + core's
+  `.product-list` → `blocks/modules/productList.css`); rules shared by modules in
+  `blocks/modules/_shared.css`.
+- `global.css` globs both folders: `@import-glob 'blocks/*.css';` then
+  `@import-glob 'blocks/modules/*.css';` — without the second line a file moved into `modules/`
+  is dropped silently.
+- No folder renames — the same paths in core docs, the starter and every customer.
+
+Globs load alphabetically: after moving a rule into another file, diff the compiled CSS (only
+reordered) and check computed styles (`workflows/compare-customer-builds.md`).
+
 ## Images (`src/image/`, `src/gallery/`)
 
 `src/image/index.ts` exports the responsive-image toolkit (all re-exported from `src/index.ts`):
@@ -437,16 +463,54 @@ put only the fonts needed above the fold there.
 image shortcodes/filters that wrap `src/image/`, and `src/schema/` schema.org output. Full catalog:
 [filters-and-shortcodes.md](filters-and-shortcodes.md).
 
+### Product pricing
+
+`ResolvedVariant.price` is the **regular** price — the cart (`addToCartButton`'s `data-price`),
+checkout and the order use it; checkout applies discounts live. What a product **shows** is
+`ResolvedVariant.pricing` (`ResolvedPricing`, `src/types/data.ts`; built by
+`applyBuildPriceDiscounts` — `data-layer.md` → "Price discounts"), always set:
+
+```ts
+pricing: {
+  current: number          // price − saving; = price without a discount
+  discounts: { title; amount; percent | null; validTo | null }[]  // applied, per unit, apply order
+  saving: number           // Σ amount (0 = no discount)
+  percent: number | null   // only for a single percent discount (its value)
+  validTo: string | null   // earliest end day (YYYY-MM-DD) of the applied ones
+  hints: { title; minQuantity | null; minSubtotal | null; percent | null; amount | null }[]
+}
+```
+
+Macros (`macros/product.njk`) — **overrides never print price values themselves**, they call
+`productPricing` or its parts (no doubled or lost parts after a core change):
+
+| Macro | Output |
+|---|---|
+| `productPricing(product, class="product__price", perLiter=true, hints=true, bundleTotal=true)` | `productPrice` → `productBundleItemsTotal` → `productDiscountHints`, in that order. Part classes derive from the block of `class` (`product-card__price` → `product-card__bundle-total`, `product-card__discount-hints`). Core card: `hints=false`; core page: defaults |
+| `productPrice(product, class, perLiter)` | `<div class>`; with `pricing.saving > 0`: `<s class="{class}-regular">` (sr-only "Statt: ") regular price, `{class}-amount` (sr-only "Jetzt: ") current price, `{class}-per-liter`, `{class}-discount` (`productDiscountLabel`) — in this order; without: amount + per-litre only (as before). Per-litre from `pricing.current`. No price → nothing |
+| `productDiscountLabel(product)` | "Adventaktion −10 %": titles + the single percent, else the saving as amount ("−€2,00" — fixed or a stack) |
+| `productDiscountHints(product, class="product__discount-hints")` | `<ul>` "Ab 6 Flaschen: Kistenrabatt −10 %" (wine: "Flaschen", else "Stück") / "Ab €100,00 Bestellwert: …". Static text, no live region. Product page only |
+| `productBadges(product, class="product__badges", statuses=['comingSoon','soldOut','unavailable'])` | `<ul>` of text badges: `{class}-item--discount` "Aktion" while `pricing.saving > 0`, `{class}-item--{status}` if the status is in `statuses`. Nothing → no `<ul>`. With checkout core passes `statuses=[]` (the actions already print `productStatus`) |
+
+Translations: `product.price.regular|now|percentOff|amountOff`, `product.badges.discount`,
+`product.discountHint.minQuantity|minQuantityWine|minSubtotal` (`product.price.was` is gone, 7.0.0).
+The price filter (`data-filter-price`, the range in `partials/product-filters.njk`) and schema.org
+use `pricing.current`. Core ships **no look** for the new parts (struck price, discount name,
+badges, hints) — the starter has a default. The cart drawer shows no struck price (the cart keeps
+the regular price; the saving appears in the checkout totals). Why no compare-at price: ADR
+`no-compare-at-price.md`.
+
 ### Bundle: sum of single prices
 
 `ResolvedVariant.bundleItemsTotal` (`bundleItemsTotal()` in `src/data/resolve/variants.ts`): a
 bundle's items at their single prices (variant's, else product's) × quantity, set only when more
 than the bundle's price (null for a missing/unpriced item). Rendered by the macro
 `productBundleItemsTotal(product, class)` ("Statt €X bei Einzelkauf – Sie sparen €Y": keys
-`product.bundleItemsTotal` + `product.bundleSaving`, Y = `bundleItemsTotal − price`)
+`product.bundleItemsTotal` + `product.bundleSaving`, Y = `bundleItemsTotal − pricing.current`)
 as its own muted line under the price — **not** in `productPrice` and not struck through: the
-bundle never cost this, so a "was" price would announce a reduction it isn't. Hidden when the
-editor set `compareAtPrice`. Core calls it on the product page and in the card's
+bundle never cost this, so a "was" price would announce a reduction it isn't. With a price
+discount on the bundle both show: the struck regular price and this line (saving against the
+current price). Core calls it via `productPricing` on the product page and in the card's
 `product_card_price` block; a full `product/container.njk` override must add the call. Updates
 with the next build (item price changes included). Why: ADR `bundle-items-total-not-compare-at.md`.
 
@@ -457,7 +521,7 @@ matches it — `data-layer.md`, core-front `commerce-and-netlify.md` → "Produc
 `product.taxFreeShippingInfoText` ("Inkl. MwSt. / Versandkostenfrei") instead of
 `product.taxShippingInfoText` — a full `product/container.njk` override must switch the same line.
 Cards get the macro `productFreeShipping(product, class)` (`macros/product.njk`, plain text inside
-the card link) in the `product_card_price` block, gated on `features.shop.checkout` at the call
+the card's `__variant-info`) in the `product_card_price` block, gated on `features.shop.checkout` at the call
 site; a card override that replaces that block must add it. The "Versand & Zahlung" module adds
 one sentence when `cms[locale].hasFreeShippingProducts` (any active flagged variant). All of this
 changes only with a build; checkout reads the flag live.
@@ -482,7 +546,11 @@ image gets no `image`; editors import the bottle shot into the variant in the St
 Merchant-listing data (`src/schema/shipping.ts`; shipping and return policy only with
 `features.shop.checkout`):
 - **brand:** first manufacturer, else `settings.siteTitle`, else `company.name` (brand instead of
-  GTIN). No `priceValidUntil` (no real end date).
+  GTIN).
+- **price** = `pricing.current` (after the automatic price discounts); `priceValidUntil` only
+  with a dated applied discount (`pricing.validTo`, `YYYY-MM-DD`) — never invented. Shipping
+  rates pass the discount (`variant.price − pricing.current`) so an `afterDiscount` free-shipping
+  threshold matches checkout.
 - **availability** mirrors checkout (`cart-validator.ts`): non-active → `OutOfStock`; stock counts
   only with `features.shop.stock`.
 - **`shippingDetails`** on in-stock offers: one `OfferShippingDetails` per delivery method with

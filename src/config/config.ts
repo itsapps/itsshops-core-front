@@ -3,6 +3,7 @@ import type { ClientPerspective } from '@sanity/client'
 import { buildPermalinkTranslations, buildUserPaths } from '../i18n/permalinks'
 import { readFormality } from '../i18n/formality'
 import { readFormatLocales } from '../i18n/format-locale'
+import { resolveTimeZone } from '../shared/dates'
 import { resolveRedirects } from './redirects'
 
 const DEFAULT_LOCALE_REGIONS: Record<Locale, string> = { de: 'DE', en: 'GB' }
@@ -64,6 +65,7 @@ export function resolveConfig(config: Config): CoreConfig {
     translations:       config.translations ?? {},
     formality:          readFormality(),
     formatLocales:      readFormatLocales(),
+    shopTimeZone:       resolveTimeZone(process.env.SHOP_TIMEZONE),
     headers: {
       extra:  resolveCspDirectives(config.headers?.extra),
       routes: (config.headers?.routes ?? []).map(r => ({

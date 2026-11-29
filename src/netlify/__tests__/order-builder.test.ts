@@ -26,7 +26,7 @@ function makeInput(overrides: Partial<BuildOrderMetaInput> = {}): BuildOrderMeta
     wine: { vintage: '2023', volume: 750 },
     options: null,
     bundleItems: null,
-    selector: { variantId: 'v1', productId: 'p1', kind: 'wine', categoryIds: [], manufacturerIds: [], hasCompareAtPrice: false },
+    selector: { variantId: 'v1', productId: 'p1', kind: 'wine', categoryIds: [], manufacturerIds: [] },
   }]
 
   const selectedShipping: AvailableShippingMethod = {
@@ -174,7 +174,7 @@ describe('buildOrderMeta', () => {
           { groupTitle: 'Color', optionTitle: 'Red' },
         ],
         bundleItems: null,
-        selector: { variantId: 'v1', productId: 'p1', kind: 'wine', categoryIds: [], manufacturerIds: [], hasCompareAtPrice: false },
+        selector: { variantId: 'v1', productId: 'p1', kind: 'wine', categoryIds: [], manufacturerIds: [] },
       }],
     })
     const meta = buildOrderMeta(input)
@@ -263,7 +263,7 @@ describe('buildOrderMeta — bundle contents', () => {
         variantId: 'b1', productId: 'pb', kind: 'bundle', title: 'Box', subtitle: '2× Wein, 1× Saft',
         sku: 'BOX', price: 3000, weight: 3500, quantity: 2, taxCategoryCode: '', vatRate: 13,
         vatAmount: 552 + 200, wine: null, options: null,
-        selector: { variantId: 'b1', productId: 'pb', kind: 'bundle', categoryIds: [], manufacturerIds: [], hasCompareAtPrice: false },
+        selector: { variantId: 'b1', productId: 'pb', kind: 'bundle', categoryIds: [], manufacturerIds: [] },
         bundleItems: [
           { key: 'ka', variantId: 'w', productId: 'pw', title: 'Wein', subtitle: '2023 · 750 ml', sku: 'W', quantity: 2, kind: 'wine', weight: 1250, wine: { volume: 750 }, price: 2400, vatRate: 13, vatAmount: 552 },
           { key: 'kb', variantId: 'j', productId: 'pj', title: 'Saft', subtitle: null, sku: null, quantity: 1, kind: 'physical', weight: 1000, wine: null, price: 600, vatRate: 20, vatAmount: 200 },
@@ -324,7 +324,7 @@ describe('buildOrderMeta — discounts', () => {
     variantId: 'b1', productId: 'pb', kind: 'bundle', title: 'Box', subtitle: null,
     sku: null, price: 3000, weight: 3500, quantity: 2, taxCategoryCode: '', vatRate: 13,
     vatAmount: 752, wine: null, options: null,
-    selector: { variantId: 'b1', productId: 'pb', kind: 'bundle', categoryIds: [], manufacturerIds: [], hasCompareAtPrice: false },
+    selector: { variantId: 'b1', productId: 'pb', kind: 'bundle', categoryIds: [], manufacturerIds: [] },
     bundleItems: [
       { key: 'ka', variantId: 'w', productId: 'pw', title: 'Wein', subtitle: null, sku: null, quantity: 2, kind: 'wine', weight: 1250, wine: { volume: 750 }, price: 2400, vatRate: 13, vatAmount: 552 },
       { key: 'kb', variantId: 'j', productId: 'pj', title: 'Saft', subtitle: null, sku: null, quantity: 1, kind: 'physical', weight: 1000, wine: null, price: 600, vatRate: 20, vatAmount: 200 },

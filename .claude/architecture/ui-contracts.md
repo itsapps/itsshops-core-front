@@ -145,6 +145,42 @@ See `templates-and-assets.md` → "Product filter panel": `[data-toggle-products
 `html.has-filter-panel-open` (scroll lock in `shop.css`); `[data-product-list][data-view]` for the
 grid/list toggle.
 
+**Collapse (one card per product).** A `[data-product-list]` with `data-collapse-by-product`
+keeps only the first visible `[data-filter-item]` per `data-product-ref` (the later ones get
+`hidden` — on the `li` / wrapper, not the card) and sets `data-filter-collapsed` on the list while
+just "passive" filters are active: with `data-collapse-only-keys="key1,key2"` only while every
+active filter key is in that list and no price filter is set; without it always. A list may set
+`data-filter-collapsed` server-side so the first paint is already collapsed. Core ships **no
+collapse CSS**. To hide the variant parts while collapsed:
+`[data-filter-collapsed] .product-card__variant-info { display: none }` (`display`, so screen
+readers skip it too). A card with a cart button shouldn't hide them — the button would add a
+variant whose price is hidden.
+
+## Product card (`core/components/product/card.njk`)
+
+No script; the contract is the markup.
+
+- **One tab stop:** the title link `h2.product-card__title > a.product-card__link` — its name is
+  the title + the variant label (`sr-only` " – {label}" when it differs from the title, so sibling
+  variants stay distinguishable). The image link `a.product-card__image-link` wraps the
+  `product_card_image` block with `aria-hidden="true"` + `tabindex="-1"`: a click target, no tab
+  stop, nothing announced (the title link names the product). Badges, price and hints are plain
+  text outside any link.
+- **Never wrap the card in another link** (or put a link around badges / price): the link name
+  would become the whole card text and nothing interactive could sit inside.
+- **`__variant-info`** wraps everything variant-specific: label (`aria-hidden` — already in the
+  link name), badges, price, discount, per-litre, bundle line, free shipping. New core parts land
+  in there, so a collapsed list's one hide rule (above) keeps working.
+- Blocks: `product_card_inner` (image link + body), `product_card_image`, `product_card_label`,
+  `product_card_badges`, `product_card_price`, `product_card_cart_control`. An override that
+  replaces `product_card_price` calls `productPricing` (or its parts) — **never prints price
+  values itself** (`templates-and-assets.md` → "Product pricing"); a customer that assembles the
+  parts itself notes it in its `CLAUDE.md` ("a new price part from core needs adding here").
+- CSS: core ships none for the card. Hover rules go on `.product-card:hover …` or
+  `.product-card__image-link:hover …`; the focus ring is customer-owned
+  (`decisions/focus-ring-customer-owned.md`) on `.product-card__link:focus-visible`. The heading
+  is `h2` (the card sits under the page `h1`).
+
 ## Other parts (states styled by core CSS)
 
 | Part | Hooks | States / core CSS |

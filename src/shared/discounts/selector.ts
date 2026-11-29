@@ -10,8 +10,7 @@ export function hasCriteria(criteria: SelectorCriteria | null | undefined): bool
     nonEmpty(criteria.categoryIds) ||
     nonEmpty(criteria.manufacturerIds) ||
     nonEmpty(criteria.productIds) ||
-    nonEmpty(criteria.variantIds) ||
-    criteria.hasCompareAtPrice === true
+    nonEmpty(criteria.variantIds)
   )
 }
 
@@ -26,8 +25,7 @@ export function matchesCriteria(line: SelectorLine, criteria: SelectorCriteria |
     includesAny(criteria.categoryIds, line.categoryIds) ||
     includesAny(criteria.manufacturerIds, line.manufacturerIds) ||
     !!criteria.productIds?.includes(line.productId) ||
-    !!criteria.variantIds?.includes(line.variantId) ||
-    (criteria.hasCompareAtPrice === true && line.hasCompareAtPrice)
+    !!criteria.variantIds?.includes(line.variantId)
   )
 }
 

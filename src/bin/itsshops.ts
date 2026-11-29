@@ -383,6 +383,55 @@ sanity
   });
 
 sanity
+  .command('migrate-pricing')
+  .description('Discount periods datetime → date and compare-at price removed (core-front 7 / core-back 8)')
+  .option('--dry-run', 'Print every change; write nothing')
+  .option('-y, --yes', 'Skip the confirmation prompt (for scripts)')
+  .action(async (options: { dryRun?: boolean; yes?: boolean }, command: Command) => {
+    loadEnv(command.optsWithGlobals().env);
+    // raw: drafts and release versions are migrated too (the default `published` read hides them)
+    const client = await getSanityClient('raw');
+    const dataset = process.env.SANITY_DATASET!;
+    const { resolveTimeZone } = await import('../shared/dates');
+    const { planPricingMigration, applyPricingMigration, describePricingMigration } =
+      await import('../netlify/lib/pricing-migration-run');
+
+    const plan = await planPricingMigration(client as never, { timeZone: resolveTimeZone(process.env.SHOP_TIMEZONE) });
+    for (const line of describePricingMigration(plan)) console.log(line);
+    if (plan.patches.length === 0) {
+      console.log('\nNothing to do.');
+      return;
+    }
+    if (options.dryRun) return;
+
+    if (!options.yes) {
+      if (!process.stdin.isTTY) {
+        console.error('❌ Refusing to migrate without a terminal to confirm — pass --yes');
+        process.exit(1);
+      }
+      const { createInterface } = await import('node:readline/promises');
+      const rl = createInterface({ input: process.stdin, output: process.stderr });
+      const answer = await rl
+        .question(`\nMigrate "${dataset}"? Type the dataset name to confirm: `)
+        .catch(() => '');
+      rl.close();
+      if (answer.trim() !== dataset) {
+        console.error('Aborted — nothing written.');
+        process.exit(1);
+      }
+    }
+
+    try {
+      await applyPricingMigration(client as never, plan);
+    } catch (err) {
+      // Each chunk is its own transaction: what ran is done; re-run to finish.
+      console.error(`❌ Migration stopped: ${(err as Error).message} — run it again (idempotent)`);
+      process.exit(1);
+    }
+    console.log(`\n✅ Migrated "${dataset}" (${plan.patches.length} document(s))`);
+  });
+
+sanity
   .command('count')
   .description('Count documents by type')
   .argument('<types>', 'Comma-separated document types')

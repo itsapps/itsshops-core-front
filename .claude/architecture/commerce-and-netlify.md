@@ -69,6 +69,7 @@ Rules of thumb:
 | `newsletter-subscribe` / `-confirm` / `-unsubscribe` | `createNewsletter…Handler` | Double-opt-in newsletter |
 | `wc-api` | `createWcApiHandler` | WooCommerce API bridge — read by **Winenet** (third party: reads orders, updates their status, issues invoices / accounting). See "WooCommerce API bridge" below |
 | `supabase-keep-alive` | `createKeepAliveHandler` | Scheduled ping to keep Supabase warm |
+| `discount-rebuild` | `createDiscountRebuildHandler` | Scheduled (wrapper `netlify/functions/discount_rebuild.mts`, `schedule: '5 23 * * *'` — Netlify cron is **UTC**: 00:05 CET / 01:05 CEST). Shops with checkout. When an enabled automatic items/order discount's period starts today or ended yesterday (shop days, `SHOP_TIMEZONE`; legacy datetimes too), POSTs `NETLIFY_BUILD_HOOK` (Functions env, this site's build hook — not the Studio's secrets document, not a PAT) with `?trigger_title=Discount%20period`; no hook → warning, 200; errors → 500. No build-status check: Netlify queues a hook build behind a running one. Runs on the **production deploy only** (not on `staging` branch deploys) — test with the unit tests / `netlify functions:invoke`. A shop outside UTC+1/+2 sets its own schedule |
 | `order-meta-cleanup` | `createOrderMetaCleanupHandler` | Scheduled (wrapper: `schedule: '@daily'`): deletes `orderMeta` not updated for `ORDER_META_RETENTION_DAYS` (30, `config/constants`) — the privacy policy states this period |
 
 The full built set is the tsup `entry` map; the exposed set is the `exports` map in `package.json`.
@@ -157,7 +158,7 @@ HTTP entry points, one file per endpoint:
 - **newsletter**: `newsletter-subscribe.ts`, `newsletter-confirm.ts`, `newsletter-unsubscribe.ts`
 - **misc**: `preview.ts` + `preview-enable.ts` (Sanity preview, built to `dist/preview.js` /
   `dist/preview-enable.js`), `wc-api.ts`,
-  `supabase-keep-alive.ts`, `order-meta-cleanup.ts`
+  `supabase-keep-alive.ts`, `order-meta-cleanup.ts`, `discount-rebuild.ts`
 
 ### Netlify Functions vs. Edge Functions
 
@@ -257,14 +258,14 @@ Pure-ish logic, covered by `src/netlify/__tests__/` (vitest — `npm run test`):
   `evaluateDiscounts(PipelineInput): DiscountResult` — shared by checkout and the build:
   - **Data:** `CHECKOUT_QUERY` reads `codeDiscount` (the typed code, any state — only with
     `hasCoupons`, else no code lookup), `automaticDiscounts` (`enabled == true`; dates are checked
-    in `conditions.ts` for both), `shopSettings.discountExclusions` and all categories with their
+    in `conditions.ts` for both — see "Periods" below), `shopSettings.discountExclusions` and all categories with their
     parent (ancestors for the category criterion). One projection, `DISCOUNT_PROJECTION`
     (`projection.ts`), selector references flattened to id arrays. **The data is the switch:**
     core-front has no `automaticDiscounts` flag; `hasCoupons` gates only the code input + lookup.
   - **Selector** (`matchesSelector`): a line matches when (`include` empty or any include
     criterion) and no exclude criterion — kinds, categories (variant's if non-empty else the
     product's, **plus ancestors**; a bundle by its own categories only), manufacturers, products,
-    variants, `hasCompareAtPrice`. Bundle items are never matched. Each side builds a
+    variants (the compare-at criterion is gone, 7.0.0). Bundle items are never matched. Each side builds a
     `SelectorLine` with an adapter (`selectorLineFromVariant` in `cart-validator.ts`,
     `selectorLineFromResolved` in `data/resolve/variants.ts`).
   - **Eligible lines** for items/order discounts: matching `appliesTo` and not matched by
@@ -321,6 +322,21 @@ Pure-ish logic, covered by `src/netlify/__tests__/` (vitest — `npm run test`):
   discount (before 6.0.0 `product` beat `threshold`; old values `product` / `coupon` are migrated
   to `discount`). A shipping discount on an already free method stays in `appliedDiscounts` with
   `amount: 0` (counted on the webhook).
+  - **Periods** (7.0.0): `validFrom` / `validTo` are **date-only** (`YYYY-MM-DD`, core-back 8),
+    whole days in the shop zone (`SHOP_TIMEZONE`, default Europe/Vienna): valid from the start day
+    00:00 to the end day 23:59 inclusive. `conditions.ts` compares shop days as strings
+    (`toShopDay(validFrom) > calendarDay(now)` → `COUPON_NOT_YET_VALID`, `toShopDay(validTo) <
+    calendarDay(now)` → `COUPON_EXPIRED`; `src/shared/dates.ts`); a legacy datetime (before
+    `itsshops sanity migrate-pricing`) counts as its shop day. `PipelineInput.timeZone` — checkout
+    (`payment-create.ts`) passes `shopTimeZone()`, the build `config.shopTimeZone`.
+  - **On products** (7.0.0): unconditional automatic items/order discounts show as the price,
+    threshold ones as a hint (`data-layer.md` → "Price discounts"); codes never. The build is
+    display only — checkout re-evaluates live and the cart keeps the regular price.
+    **End-of-period gap (accepted):** a page shows a discount until the rebuild after midnight is
+    done (≤ ~1 h 10 in summer: cron 01:05 CEST + build), while checkout drops it at 00:00 —
+    the cart then shows the regular price; no checkout grace.
+  - **Rebuild on boundary days:** scheduled function `discount-rebuild` (below) posts the site's
+    build hook when an automatic items/order discount starts today or ended yesterday.
 - **Product free shipping** is an automatic shipping discount since 6.0.0 ("cart contains kind
   bundle → shipping free", migrated from the removed variant flag `grantsFreeShipping`). The
   build still exposes `ResolvedVariant.grantsFreeShipping` (card note, product-page tax line,

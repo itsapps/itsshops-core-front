@@ -121,8 +121,12 @@ No `Config` field — both runtimes must see the same value, so set them on the 
   `de:de-AT,en:en-GB`. Unset = bare `de`/`en` (no change). Visible: `de-AT` gives "€ 1.234,50",
   "Jänner", "1 234 567,5"; `en-GB` changes dates only ("5 January 2027"). Mechanism:
   [i18n.md](i18n.md) → "Language vs. region".
-- `SHOP_TIMEZONE` — IANA name for dates/times in mails (default `Europe/Vienna`; invalid → warning +
-  default). Helper: `formatShopDate` in `src/netlify/utils/i18n.ts`.
+- `SHOP_TIMEZONE` — IANA name for dates/times in mails and the discount periods (whole days in it;
+  default `Europe/Vienna`; invalid → warning + default). Build: `CoreConfig.shopTimeZone`
+  (`resolveTimeZone`, `src/shared/dates.ts`, env only like `formality`); functions:
+  `shopTimeZone()` / `formatShopDate` in `src/netlify/utils/i18n.ts`. Set it for **builds and
+  functions** when the shop isn't in Vienna (else product prices and checkout disagree on the
+  day a discount starts/ends).
 
 ### Env-only function settings (Netlify functions scope)
 No `Config` field; read by the Netlify functions at runtime (checked against `src/netlify/`).

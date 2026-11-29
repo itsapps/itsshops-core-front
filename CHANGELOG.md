@@ -4,6 +4,71 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## 7.0.0 (unreleased)
+
+Pair with core-back 8.0.0 (date-only discount periods, compare-at price removed).
+
+- **Automatic discounts show on products.** Unconditional automatic items/order discounts
+  (items, or order + percent; no minimum, no redemption limit; a period is fine) are the shown
+  price: struck regular price + current price + discount name ("Adventaktion −10 %"), per-litre
+  from the current price, an "Aktion" badge. Threshold discounts (minimum quantity / subtotal)
+  show as a hint on the product page ("Ab 6 Flaschen: Kistenrabatt −10 %"). Codes never.
+  Checkout's pipeline decides (stacking, largest saving, shop exclusions) — the build only
+  displays. New `ResolvedVariant.pricing` (`current`, `discounts`, `saving`, `percent`,
+  `validTo`, `hints`); **`price` stays the regular price** (cart, checkout, order unchanged).
+- **New macros** (`macros/product.njk`): `productPricing` (price → bundle line → hints, what the
+  core card/page call), `productBadges`, `productDiscountHints`, `productDiscountLabel`.
+  `productPrice` renders, with a discount, `{class}-regular` (`<s>`), `{class}-amount`,
+  `{class}-per-liter`, `{class}-discount` in this order; without one it is unchanged.
+- **Core card reworked** (a11y: one tab stop): image link `product-card__image-link`
+  (`aria-hidden`, `tabindex="-1"`) around `product_card_image`; the title link
+  `h2.product-card__title > a.product-card__link` is the one tab stop (name = title + variant
+  label); badges / price are plain text in a new wrapper `product-card__variant-info`. New block
+  `product_card_badges`. Core page: badges after the `h1`, `productPricing` in `product__purchase`.
+- **Discount periods are date-only** (whole days in `SHOP_TIMEZONE`, start 00:00 to end 23:59
+  inclusive); legacy datetimes are read as their shop day until migrated. New
+  `CoreConfig.shopTimeZone` (env `SHOP_TIMEZONE`, now also read by the build).
+- **New scheduled function `discount-rebuild`** (`./functions/discount-rebuild`): posts the
+  site's build hook (`NETLIFY_BUILD_HOOK`) when a discount period starts today or ended yesterday.
+- **Compare-at price removed** — field, the "has compare-at price" selector criterion,
+  `ResolvedVariant.compareAtPrice`, the `productPrice` branch, `product.price.was`,
+  `effectiveCompareAtPrice` (`shared/variant-fallbacks.ts` deleted). `productBundleItemsTotal` no
+  longer hides when one was set; its saving is against the current price.
+- Price filter (`data-filter-price`, range) and schema.org (`price`, new `priceValidUntil` from a
+  discount's end day; shipping rates with the discount for `afterDiscount` thresholds) use
+  `pricing.current`.
+- New CLI `itsshops sanity migrate-pricing [--dry-run] [-y]`.
+
+**Upgrading:**
+- **Card CSS:** `.product-card__link` is now the title link only — layout / hover rules on it move
+  to `.product-card` / `.product-card__image-link` (e.g. `.product-card__link:hover
+  .product-card__image img` → `.product-card:hover .product-card__image img`); the focus ring on
+  `.product-card__link:focus-visible` stays. The price parts sit in `__variant-info` (give it its
+  own `gap` — the body's no longer reaches them). Never wrap the card in a link.
+- **Collapsed lists:** hide the variant parts with one rule
+  `[data-filter-collapsed] .product-card__variant-info { display: none }` (replaces lists of
+  `__price` / `__label` / … — new parts would slip through).
+- **Renamed class:** the struck price `{class}-compare` → `{class}-regular`
+  (`.product__price-regular`, `.product-card__price-regular`).
+- **New parts need CSS** (core ships no look): `{class}-discount`, `product-card__badges` /
+  `product__badges` (`…-item`, `…-item--discount`, `…-item--{status}`),
+  `product__discount-hints`.
+- **Overrides:** never print price values; call `productPricing` or its parts. A card override
+  that replaces `product_card_price` or a page override that calls `productPrice` +
+  `productBundleItemsTotal` itself adds `productDiscountHints` / `productBadges` where wanted.
+  Without checkout `productBadges` shows `comingSoon` / `soldOut` / `unavailable` — a card that
+  shows no badges empties `product_card_badges`.
+- `product.compareAtPrice` → `product.pricing` (e.g. `pricing.saving > 0`); a customer price
+  filter reads `product.pricing.current`; `product.price.was` is gone (`product.price.regular`).
+- With checkout: wrapper `netlify/functions/discount_rebuild.mts`
+  (`createDiscountRebuildHandler()`, `schedule: '5 23 * * *'`) + Netlify env
+  `NETLIFY_BUILD_HOOK` (Functions scope, the production site's build hook). Runs on the
+  production deploy only.
+- `SHOP_TIMEZONE` (only if not Vienna) for **all scopes**, builds included.
+- **Rollout order:** (1) frontend on core-front 7 deployed → (2) `npx itsshops sanity -e <env>
+  migrate-pricing` on the dataset → (3) backend on core-back 8 deployed. A dataset that still
+  needs `migrate-discounts` runs that first.
+
 ## 6.3.0
 
 - **Removed: the webhook transition for an `orderMeta` written before 6.0.0** (`appliedCoupons`,
