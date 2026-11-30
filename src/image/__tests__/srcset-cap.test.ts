@@ -85,6 +85,29 @@ describe('srcset is capped at the source width', () => {
   })
 })
 
+describe('a box fit (`max`/`clip`) with a fixed height', () => {
+  // A bottle shot (479×2048) in an 8:11 box: the box's height, not its width, meets the source.
+  const bottle = () => img(479, 2048)
+  const box: PictureSize = { sizes: [[1600, 2200], [800, 1100], [400, 552]], widths: '50vw', fit: 'max' }
+
+  it('caps by the tighter side, so a tall image keeps its height-bound entries', () => {
+    const srcset = srcsetOf(bottle(), box)
+    expect(widthsOf(srcset)).toEqual([1489, 800, 400])
+    expect(candidate(srcset, 1489)).toContain('h=2048')
+    expect(candidate(srcset, 800)).toContain('h=1100')
+  })
+
+  it('still caps by width when the image is width-bound in the box', () => {
+    const wide = img(1500, 1000)
+    expect(widthsOf(srcsetOf(wide, box))).toEqual([1500, 800, 400])
+  })
+
+  it('caps by width without `fit` (the image is cropped to the box)', () => {
+    const cropped: PictureSize = { ...box, fit: undefined }
+    expect(widthsOf(srcsetOf(bottle(), cropped))).toEqual([479, 400])
+  })
+})
+
 describe('a raw (unresolved) image', () => {
   it('works with an asset that has `_id` instead of `_ref` (portable-text image blocks)', () => {
     const raw: SanityImageInput = { asset: { _id: 'image-abc-3939x4971-jpg', dimensions: { width: 3939, height: 4971, aspectRatio: 3939 / 4971 } } }

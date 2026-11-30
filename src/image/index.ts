@@ -89,24 +89,40 @@ function buildSanityUrl(builder: ImageUrlBuilder, image: SanityImageInput, w: nu
 
 type SrcsetEntry = { w: number; hSpec: number | null; quality: number | undefined }
 
+/** Fits that scale the whole image *into* the w×h box, so the result can be narrower than the box. */
+const BOX_FITS: ReadonlySet<PictureSize['fit']> = new Set(['max', 'clip'])
+
 /**
- * Sanity upscales on request, so widths above the source (the cropped width, if cropped) add bytes
- * but no detail. Drops them and offers the source width instead, keeping the ratio and quality of the nearest dropped entry.
+ * Sanity upscales on request, so entries above the source (the cropped size, if cropped) add bytes
+ * but no detail. Drops them and offers the source size instead, keeping the ratio and quality of the
+ * nearest dropped entry. An entry is "above the source" by its width — except for a box fit
+ * (`max`/`clip`) with a fixed height, where the tighter side decides: a tall bottle shot in a wider
+ * box is height-bound, so capping its box at the source *width* would serve a far too small image.
  * SVGs (nominal dimensions only) and images without known dimensions keep every entry.
  */
-function capToSourceWidth(image: SanityImageInput, entries: SrcsetEntry[], fit: PictureSize['fit']): SrcsetEntry[] {
-  const cropped = sourceDimensions(image, fit)?.width
-  const sourceWidth = cropped ? Math.floor(cropped) : undefined
+function capToSource(image: SanityImageInput, entries: SrcsetEntry[], fit: PictureSize['fit']): SrcsetEntry[] {
+  const source = sourceDimensions(image, fit)
   // Resolved images carry `_ref`; raw ones (e.g. portable-text image blocks rendered straight from
   // the query, `asset->{ _id, … }`) only `_id`.
   const ref = image.asset._ref ?? image.asset._id ?? ''
-  if (!sourceWidth || ref.endsWith('-svg')) return entries
+  if (!source || ref.endsWith('-svg')) return entries
+  const sourceWidth = Math.floor(source.width)
+  const sourceHeight = Math.floor(source.height)
 
-  const kept = entries.filter(e => e.w <= sourceWidth)
-  const dropped = entries.filter(e => e.w > sourceWidth)
-  if (!dropped.length || kept.some(e => e.w === sourceWidth)) return kept
+  const heightBound = (e: SrcsetEntry) =>
+    BOX_FITS.has(fit) && e.hSpec !== null && e.hSpec / sourceHeight < e.w / sourceWidth
+  // How far an entry scales the source: > 1 means Sanity would upscale.
+  const scale = (e: SrcsetEntry) => (heightBound(e) ? e.hSpec! / sourceHeight : e.w / sourceWidth)
 
-  const nearest = dropped.reduce((a, b) => (b.w < a.w ? b : a))
+  const kept = entries.filter(e => scale(e) <= 1)
+  const dropped = entries.filter(e => scale(e) > 1)
+  if (!dropped.length || kept.some(e => scale(e) === 1)) return kept
+
+  const nearest = dropped.reduce((a, b) => (scale(b) < scale(a) ? b : a))
+  if (heightBound(nearest)) {
+    const s = scale(nearest)
+    return [{ w: Math.round(nearest.w / s), hSpec: sourceHeight, quality: nearest.quality }, ...kept]
+  }
   const hSpec = nearest.hSpec === null ? null : Math.round(nearest.hSpec * sourceWidth / nearest.w)
   return [{ w: sourceWidth, hSpec, quality: nearest.quality }, ...kept]
 }
@@ -115,7 +131,7 @@ function buildSanitySrcset(builder: ImageUrlBuilder, image: SanityImageInput, si
   const fmt = size.format ?? 'webp'
   const q = quality ?? size.quality
   const entries = size.sizes.map(([w, hSpec], i) => ({ w, hSpec, quality: resolveQuality(q, i) }))
-  return capToSourceWidth(image, entries, size.fit).map(({ w, hSpec, quality: entryQuality }) => {
+  return capToSource(image, entries, size.fit).map(({ w, hSpec, quality: entryQuality }) => {
     const h = resolveHeight(hSpec, w, image, size.fit) ?? null
     return `${buildSanityUrl(builder, image, w, h, fmt, entryQuality, size.fit)} ${w}w`
   }).join(', ')

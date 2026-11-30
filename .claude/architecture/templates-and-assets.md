@@ -303,7 +303,9 @@ reordered) and check computed styles (`workflows/compare-customer-builds.md`).
   `asset.dimensions.width` (minus the crop) are dropped and the source width is offered instead (same ratio and quality
   as the nearest dropped entry). SVGs and images without dimensions keep every entry. A preset's large
   widths only pay off with a large enough upload. The limit uses the full asset width, so an image
-  with an editor crop (`rect=`) can still be upscaled.
+  with an editor crop (`rect=`) can still be upscaled. With a box fit (`max`/`clip`) and a fixed
+  height the tighter side decides: a tall image (bottle shot) in a wider box is height-bound, so
+  its entries are kept up to the source height (`capToSource` in `src/image/index.ts`).
 - **`widths` (the `sizes` attribute) must describe the rendered box, not the container.** A
   full-viewport `object-fit: cover` image is height-driven on portrait screens: for 3:2 images use
   `'(max-aspect-ratio: 3/2) 150vh, 100vw'`, not `100vw` (phones would pick a file ~2.5× too small).

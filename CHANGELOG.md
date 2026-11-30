@@ -4,6 +4,16 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## 7.1.1
+
+Pair with core-back 8.x (no core-back change). Nothing to change on upgrade.
+
+- **Fixed: sharp tall images with a box fit.** The `srcset` cap compared every entry with the
+  source *width*. With `fit: 'max'`/`'clip'` and a fixed height, a tall image (e.g. a 479×2048
+  bottle shot in an 8:11 box) is bound by its height, so it was capped at the 479 px box and
+  served ~150×650 px for a large box. The tighter side now decides; width-bound images and
+  presets without `fit` keep their URLs.
+
 ## 7.1.0
 
 Pair with core-back 8.x (no core-back change).
