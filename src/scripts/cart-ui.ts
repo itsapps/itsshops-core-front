@@ -1,6 +1,7 @@
 import { addItem, removeItem, updateQuantity, getCart, getCount, getTotal } from './cart-store'
 import { cloneTemplate } from './template-utils'
 import { fillCartItem } from './cart-item-render'
+import { syncRows } from './cart-rows'
 import { createPriceFormatter, pageFormatLocale } from './price'
 import { lockInertOutside } from './inert-lock'
 import { reconcilePendingPayment } from './pending-payment'
@@ -25,6 +26,18 @@ function updateCount(): void {
   })
 }
 
+/** A drawer row with its buttons wired; handlers read the stored cart, never a captured item. */
+function createRow(id: string): HTMLElement | null {
+  const el = cloneTemplate('cart-item-template')
+  if (!el) return null
+  const qty = () => getCart().find(i => i.id === id)?.quantity ?? 0
+  el.querySelector('[data-qty-decrease]')?.addEventListener('click', () => updateQuantity(id, qty() - 1))
+  el.querySelector('[data-qty-increase]')?.addEventListener('click', () => updateQuantity(id, qty() + 1))
+  el.querySelector('[data-cart-remove]')?.addEventListener('click', () => removeItem(id))
+  return el
+}
+
+/** Keyed update: existing rows are kept (focus stays on −/+), removed lines move focus on. */
 function renderItems(): void {
   if (!cartItemsEl) return
   const items = getCart()
@@ -32,27 +45,10 @@ function renderItems(): void {
   if (cartEmptyEl) cartEmptyEl.hidden = items.length > 0
   if (cartTotalEl) cartTotalEl.textContent = formatPrice(getTotal())
 
-  cartItemsEl.querySelectorAll('[data-cart-item]').forEach(el => el.remove())
-
+  const rows = syncRows(cartItemsEl, items.map(i => i.id), createRow, cartSidebar)
   for (const item of items) {
-    const el = cloneTemplate('cart-item-template')
-    if (!el) continue
-
-    el.dataset.cartItemId = item.id
-
-    fillCartItem(el, item, formatPrice, { width: imgWidth, height: imgHeight })
-
-    el.querySelector('[data-qty-decrease]')?.addEventListener('click', () => {
-      updateQuantity(item.id, item.quantity - 1)
-    })
-    el.querySelector('[data-qty-increase]')?.addEventListener('click', () => {
-      updateQuantity(item.id, item.quantity + 1)
-    })
-    el.querySelector('[data-cart-remove]')?.addEventListener('click', () => {
-      removeItem(item.id)
-    })
-
-    cartItemsEl.appendChild(el)
+    const el = rows.get(item.id)
+    if (el) fillCartItem(el, item, formatPrice, { width: imgWidth, height: imgHeight })
   }
 }
 

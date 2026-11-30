@@ -225,16 +225,22 @@ export async function initCheckout(): Promise<void> {
     return stored
   }
 
-  /** The cart is empty: the empty message, keeping the change notice (focused, so it's read). */
-  function showEmptyCart(changes: CartChanges = emptyCartChanges()): void {
+  /**
+   * The cart is empty: the empty message, keeping the change notice (focused, so it's read).
+   * Without a notice the message takes the focus only with `focus` (the customer removed the
+   * last line — its button is gone); a cart the server emptied leaves the focus alone.
+   */
+  function showEmptyCart(changes: CartChanges = emptyCartChanges(), { focus = false } = {}): void {
     const empty = document.createElement('p')
     empty.setAttribute('data-checkout-empty', '')
+    empty.tabIndex = -1
     empty.textContent = t.cartEmpty
     if (changesEl && hasCartChanges(changes)) {
       container.replaceChildren(changesEl, empty)
       changesEl.focus()
     } else {
       container.replaceChildren(empty)
+      if (focus) empty.focus()
     }
   }
 
@@ -271,7 +277,7 @@ export async function initCheckout(): Promise<void> {
       cartItems = cartItems.filter(i => i.variantId !== variantId)
       localCartMap.delete(variantId)
       if (cartItems.length === 0) {
-        showEmptyCart()
+        showEmptyCart(undefined, { focus: true })
         return
       }
       debouncedRecalculate()
