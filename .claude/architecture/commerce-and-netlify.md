@@ -331,11 +331,8 @@ Pure-ish logic, covered by `src/netlify/__tests__/` (vitest — `npm run test`):
     (`payment-create.ts`) passes `shopTimeZone()`, the build `config.shopTimeZone`.
   - **On products** (7.0.0): unconditional automatic items/order discounts show as the price,
     threshold ones as a hint (`data-layer.md` → "Price discounts"); codes never. The build is
-    display only — checkout re-evaluates live and the cart keeps the regular price. **Why the
-    cart drawer doesn't show the current price** (weighed 2026-11-30): a stored cart (local
-    storage) can't follow a discount that starts after the item was added, ends early or changes
-    in the Studio, nor thresholds or codes — only checkout (server) knows; the regular price is
-    never wrong, the discount shows as a checkout totals row.
+    display only — checkout re-evaluates live and the cart keeps the regular price (why:
+    `decisions/cart-keeps-regular-price.md`).
     **End-of-period gap (accepted):** a page shows a discount until the rebuild after midnight is
     done (≤ ~1 h 10 in summer: cron 01:05 CEST + build), while checkout drops it at 00:00 —
     the cart then shows the regular price; no checkout grace.
