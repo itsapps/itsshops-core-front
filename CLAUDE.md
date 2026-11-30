@@ -19,7 +19,7 @@ this file stays the always-loaded router.
 | Checkout/Stripe, refunds, draft preview (`preview` + `preview-enable`, session), users/Supabase, newsletter, email, orders/tax/shipping/free shipping/discounts (codes + automatic)/store pickup (Netlify functions + client scripts; Functions vs. Edge Functions); generated legal texts (withdrawal, privacy policy); integration test helpers (`test-utils`, `TEST_LIVE`) | `.claude/architecture/commerce-and-netlify.md` |
 | WooCommerce API for ERPs (`wc-api`, read by wineNET): routes, status mapping, WC rounding, known gaps | `.claude/architecture/wc-api.md` |
 | Releasing a new version / relinking into a customer project | `.claude/workflows/relink-and-release.md` |
-| How customers consume core (git dep + lockfile pin, tag pins), release to production and deploy (Netlify branches, push identity, Node.js version) | `.claude/workflows/consuming-core-and-deploy.md` |
+| How customers consume core (git dep + lockfile pin, tag pins), release to production and deploy (Netlify branches, push identity, Node.js version, registering the Studio with Sanity's Dashboard / Content Agent) | `.claude/workflows/consuming-core-and-deploy.md` |
 | What changed between core versions / what a customer must change when upgrading | `CHANGELOG.md` |
 | Checking that a customer still renders the same after a core CSS change (side-by-side builds, HTML + computed-style diff, dead rules) | `.claude/workflows/compare-customer-builds.md` |
 | What every shop needs before go-live (env, settings, legal pages, approvals, tests) and right after (relaunch redirects, Search Console/Bing) | `.claude/workflows/go-live-checklist.md` |

@@ -45,6 +45,10 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
 - [ ] **Integrations** (toolbar plug icon, as administrator) in the **production** Studio: the
       production `SERVER_FUNCTIONS_SECRET`, the production build hook, the Vinofact token
       (vinofact shops). Check: Deploy → "Build requested"; a test mail from an order.
+- [ ] **Register the production Studio with Sanity** (`sanity deploy --external`, app id into
+      `sanity.cli.ts`): without it the Dashboard's Content Agent and Media Library don't work.
+      Repeat after every production Studio release. Steps: `consuming-core-and-deploy.md` →
+      "Registering the production Studio with Sanity".
 
 - [ ] **Settings → Company:** name, address, email, phone, **VAT ID** (no placeholder), owner;
       register number + court only if registered. Shown in every mail footer and in the generated
