@@ -62,8 +62,9 @@ Pair with core-back 8.0.0 (date-only discount periods, compare-at price removed)
   filter reads `product.pricing.current`; `product.price.was` is gone (`product.price.regular`).
 - With checkout: wrapper `netlify/functions/discount_rebuild.mts`
   (`createDiscountRebuildHandler()`, `schedule: '5 23 * * *'`) + Netlify env
-  `NETLIFY_BUILD_HOOK` (Functions scope, the production site's build hook). Runs on the
-  production deploy only.
+  `NETLIFY_BUILD_HOOK` (Functions scope, the production site's build hook). Runs on a Netlify
+  project's published production deploy — a staging site that is its own project runs it too
+  (no hook there → only a warning).
 - `SHOP_TIMEZONE` (only if not Vienna) for **all scopes**, builds included.
 - **Rollout order:** (1) frontend on core-front 7 deployed → (2) `npx itsshops sanity -e <env>
   migrate-pricing` on the dataset → (3) backend on core-back 8 deployed. A dataset that still

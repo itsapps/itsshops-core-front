@@ -9,7 +9,8 @@
  * this site's build, unlike an account-wide token), `SHOP_TIMEZONE` (default Europe/Vienna).
  * Without a hook: warning, 200.
  *
- * Netlify runs scheduled functions on the production deploy only, and cron is **UTC**:
+ * Netlify runs scheduled functions on a project's published production deploy only (a staging
+ * site that is its own project runs them too), and cron is **UTC**:
  * '5 23 * * *' = 00:05 CET / 01:05 CEST, both after Vienna midnight. A shop in another time
  * zone sets a schedule just after its own midnight.
  *

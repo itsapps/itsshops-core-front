@@ -22,7 +22,8 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
       `captcha` options passed.
 - [ ] With checkout: `NETLIFY_BUILD_HOOK` (Functions scope, the production site's build hook) +
       `netlify/functions/discount_rebuild.mts` (`schedule: '5 23 * * *'`) — product pages follow
-      discount periods only through it (runs on the production deploy only).
+      discount periods only through it (scheduled functions run on a project's published production
+      deploy — a separate staging project runs it too, with or without its own hook).
 - [ ] Production frontend: its **own** `SERVER_FUNCTIONS_SECRET` and `PREVIEW_SESSION_SECRET`
       (Functions scope, not the staging values), `SERVER_FUNCTIONS_ALLOWED_ORIGINS` = the
       production Studio origin, a **build hook** for `production`.
