@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { fetchVinofactWines, vinofactEndpoint } from '../vinofact'
+import { fetchVinofactVintages, fetchVinofactWines, vinofactEndpoint } from '../vinofact'
 import { resolveLocaleMaps } from '../resolve/variants'
 
 const config = {
@@ -116,5 +116,33 @@ describe('resolveLocaleMaps', () => {
   it('recurses into arrays', () => {
     expect(resolveLocaleMaps({ certificates: [{ image: { url: 'u', alt: { de: 'Bio' } } }] }, 'de', 'de'))
       .toEqual({ certificates: [{ image: { url: 'u', alt: 'Bio' } }] })
+  })
+})
+
+describe('fetchVinofactVintages', () => {
+  const integration = config.integration
+
+  it('asks only for id, year and nonVintage; normalizes the values', async () => {
+    const fetch = stubFetch(ok([{ id: 1, year: '2022', nonVintage: true }, { id: 2, year: null, nonVintage: false }]))
+    const map = await fetchVinofactVintages(integration, ['1', '2'], { retryDelayMs: 0 })
+    expect(map.get('1')).toEqual({ year: '2022', nonVintage: true })
+    expect(map.get('2')).toEqual({ year: null, nonVintage: false })
+    const body = JSON.parse(fetch.mock.calls[0][1].body)
+    expect(body.query).toMatch(/\{ id year nonVintage \}/)
+    expect(body.variables).toEqual({ profileSlug: 'p', ids: ['1', '2'] })
+  })
+
+  it('retries once, then fails with its own message', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetch = stubFetch(status(503), status(503))
+    await expect(fetchVinofactVintages(integration, ['1'], { retryDelayMs: 0 }))
+      .rejects.toThrow(/VinoFact request failed after 2 attempts/)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('no ids: no request', async () => {
+    const fetch = stubFetch()
+    expect((await fetchVinofactVintages(integration, [])).size).toBe(0)
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

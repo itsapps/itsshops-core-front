@@ -24,6 +24,7 @@ Source: `src/bin/itsshops.ts` (commander) → built to `dist/itsshops.js`, expos
 | `sanity [-e <path>] query <groq>` | Runs a GROQ query, prints JSON to stdout. |
 | `sanity [-e <path>] count <type1,type2>` | Document count per type. |
 | `sanity [-e <path>] migrate-pricing [--dry-run] [-y\|--yes]` | One-off data migration for core-front 7 / core-back 8: discount `validFrom`/`validTo` datetime → date (the shop day in `SHOP_TIMEZONE` from the `-e` env), compare-at price removed (`compareAtPrice` on product/variant, `hasCompareAtPrice` in discount selectors and `shopSettings.discountExclusions`). Idempotent. See below. |
+| `sanity [-e <path>] vinofact-vintages [--dry-run] [-y\|--yes]` | Refreshes `wine.vintage` of every VinoFact wine variant (published, drafts, release versions) from VinoFact's `year` / `nonVintage` and the published `shopSettings.showNonVintage`. Needs `VINOFACT_API_TOKEN` + `VINOFACT_PROFILE_SLUG` (optional `VINOFACT_API_URL`). Changes variant URLs. Idempotent. See below. |
 | `sanity [-e <path>] migrate-discounts [--dry-run] [-y\|--yes] [--locales de,en]` | One-off data migration to the discounts model (core-back 7 / core-front 6): coupons → `discount-<id>`, `grantsFreeShipping` → one automatic shipping discount, orders get line discounts + `appliedDiscounts`. Plans and checks everything first; writes nothing on a problem. Idempotent. See below. |
 | `sanity [-e <path>] delete <type1,type2> [--dry-run] [-y\|--yes]` | Deletes **all** documents of those types — drafts and release versions too (raw perspective) — in **one transaction**, after a typed confirmation. |
 
@@ -115,7 +116,20 @@ SANITY_DATASET=development itsshops sanity count order
   `migrate-pricing` → (3) backend on core-back 8 deployed. A dataset that still needs
   `migrate-discounts` runs that **first** (it copies coupon datetimes into `validFrom`/`validTo`,
   which `migrate-pricing` then converts).
-- Apart from `migrate-discounts` / `migrate-pricing` there is **no write/patch command.** For bulk content edits use a one-off Node script with
+- `vinofact-vintages` (`src/netlify/lib/vinofact-vintages-run.ts`: `planVinofactVintages` /
+  `applyVinofactVintages` / `describeVinofactVintages`): reads `raw` — the published
+  `shopSettings.showNonVintage` and every `productVariant` with a `wine.vinofactWineId` — asks
+  VinoFact for `id year nonVintage` (`data/vinofact.ts` `fetchVinofactVintages`, integration built
+  from env, one retry on a transient failure) and patches `wine.vintage` (set or unset) where it
+  differs from `shared/vintage.ts` `vintageFromVinofact` (the rule core-back's Studio writes with:
+  N.V. → `"N.V."` with the switch on, unset with it off; else the year). Prints
+  `variant id — product: old → new` and a note that each change gives the variant a **new URL**
+  (the slug carries the vintage; no redirects are added). Wines VinoFact doesn't return are listed
+  as skipped, not touched. Missing VinoFact env → exit 1. Same confirmation / TTY / `--yes` /
+  chunk + `ifRevisionId` rules as `migrate-pricing`. Run it after turning the switch on or off,
+  or when a vintage was corrected in VinoFact (the Studio field is read-only for VinoFact wines);
+  dry run first on a live shop, then rebuild.
+- Apart from `migrate-discounts` / `migrate-pricing` / `vinofact-vintages` there is **no write/patch command.** For bulk content edits use a one-off Node script with
   `@sanity/client` (a dependency of core-front, not of the customer frontend — resolve it with
   `createRequire(path.join(process.cwd(), 'node_modules/@itsapps/itsshops-core-front/package.json'))`,
   which works linked and installed; run from the customer frontend with `node --env-file=.env`): fetch each doc, edit `internationalizedArray*` entries by

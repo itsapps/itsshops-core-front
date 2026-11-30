@@ -432,6 +432,71 @@ sanity
   });
 
 sanity
+  .command('vinofact-vintages')
+  .description('Refresh wine.vintage of VinoFact wine variants from VinoFact (year / N.V. + shopSettings.showNonVintage)')
+  .option('--dry-run', 'Print every change; write nothing')
+  .option('-y, --yes', 'Skip the confirmation prompt (for scripts)')
+  .action(async (options: { dryRun?: boolean; yes?: boolean }, command: Command) => {
+    loadEnv(command.optsWithGlobals().env);
+    const accessToken = process.env.VINOFACT_API_TOKEN;
+    const profileSlug = process.env.VINOFACT_PROFILE_SLUG;
+    if (!accessToken || !profileSlug) {
+      console.error('❌ VINOFACT_API_TOKEN and VINOFACT_PROFILE_SLUG must be set (env file or shell)');
+      process.exit(1);
+    }
+    // raw: drafts and release versions too — the field is read-only in the Studio, so nothing
+    // else can fix them
+    const client = await getSanityClient('raw');
+    const dataset = process.env.SANITY_DATASET!;
+    const { fetchVinofactVintages } = await import('../data/vinofact');
+    const { planVinofactVintages, applyVinofactVintages, describeVinofactVintages } =
+      await import('../netlify/lib/vinofact-vintages-run');
+    const integration = { endpoint: process.env.VINOFACT_API_URL, accessToken, profileSlug };
+
+    let plan;
+    try {
+      plan = await planVinofactVintages(client as never, {
+        fetchVintages: (ids) => fetchVinofactVintages(integration, ids),
+      });
+    } catch (err) {
+      console.error(`❌ ${(err as Error).message}`);
+      process.exit(1);
+    }
+    for (const line of describeVinofactVintages(plan)) console.log(line);
+    if (plan.patches.length === 0) {
+      console.log('\nNothing to do.');
+      return;
+    }
+    if (options.dryRun) return;
+
+    if (!options.yes) {
+      if (!process.stdin.isTTY) {
+        console.error('❌ Refusing to write without a terminal to confirm — pass --yes');
+        process.exit(1);
+      }
+      const { createInterface } = await import('node:readline/promises');
+      const rl = createInterface({ input: process.stdin, output: process.stderr });
+      const answer = await rl
+        .question(`\nUpdate ${plan.patches.length} vintage(s) in "${dataset}"? Type the dataset name to confirm: `)
+        .catch(() => '');
+      rl.close();
+      if (answer.trim() !== dataset) {
+        console.error('Aborted — nothing written.');
+        process.exit(1);
+      }
+    }
+
+    try {
+      await applyVinofactVintages(client as never, plan);
+    } catch (err) {
+      // Each chunk is its own transaction: what ran is done; re-run to finish.
+      console.error(`❌ Stopped: ${(err as Error).message} — run it again (idempotent)`);
+      process.exit(1);
+    }
+    console.log(`\n✅ Updated ${plan.patches.length} vintage(s) in "${dataset}" — rebuild the site`);
+  });
+
+sanity
   .command('count')
   .description('Count documents by type')
   .argument('<types>', 'Comma-separated document types')

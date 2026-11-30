@@ -113,6 +113,32 @@ async function requestWines(endpoint: string, accessToken: string, body: string)
 }
 
 /**
+ * `requestWines`, retried once after a transient failure (network error, timeout, 429, 5xx,
+ * unparsable body) and `retryDelayMs`; auth/4xx/GraphQL errors fail at once. `fail` builds the
+ * error thrown (the caller's message), with the number of attempts made.
+ */
+async function requestWinesWithRetry(
+  url: string,
+  accessToken: string,
+  body: string,
+  retryDelayMs: number,
+  fail: (err: unknown, attempts: number) => Error,
+): Promise<any[]> {
+  try {
+    return await requestWines(url, accessToken, body)
+  } catch (err) {
+    if (!(err instanceof TransientVinofactError)) throw fail(err, 1)
+    console.warn(`[itsshops] VinoFact ${err.message} — retrying in ${retryDelayMs / 1000}s…`)
+    await new Promise((r) => setTimeout(r, retryDelayMs))
+    try {
+      return await requestWines(url, accessToken, body)
+    } catch (err2) {
+      throw fail(err2, 2)
+    }
+  }
+}
+
+/**
  * Fetch specific wines from the Vinofact GraphQL API.
  * One request with all required IDs and locales — locale-keyed fields are
  * resolved per-locale in the variant resolver using ctx.resolveString.
@@ -152,19 +178,7 @@ export async function fetchVinofactWines(
     `  Error:    ${(err as Error)?.message ?? String(err)}`,
   ].join('\n'), { cause: err })
 
-  let wines: any[]
-  try {
-    wines = await requestWines(url, accessToken, body)
-  } catch (err) {
-    if (!(err instanceof TransientVinofactError)) throw fail(err, 1)
-    console.warn(`[itsshops] VinoFact ${err.message} — retrying in ${retryDelayMs / 1000}s…`)
-    await new Promise((r) => setTimeout(r, retryDelayMs))
-    try {
-      wines = await requestWines(url, accessToken, body)
-    } catch (err2) {
-      throw fail(err2, 2)
-    }
-  }
+  const wines = await requestWinesWithRetry(url, accessToken, body, retryDelayMs, fail)
 
   const map = new Map<string, any>(wines.map((w: any) => [String(w.id), w]))
   const missing = wineIds.filter((id) => !map.has(String(id)))
@@ -172,4 +186,38 @@ export async function fetchVinofactWines(
     console.warn(`[itsshops] VinoFact returned no data for ${missing.length} of ${wineIds.length} wine ID(s): ${missing.join(', ')} — those variants render without VinoFact data.`)
   }
   return map
+}
+
+/** What `fetchVinofactVintages` returns per wine. */
+export type VinofactVintage = { year: string | null; nonVintage: boolean }
+
+/**
+ * The vintage data (`year`, `nonVintage`) of the given wines, keyed by wine id — for
+ * `itsshops sanity vinofact-vintages`, which has no resolved config and builds `integration` from
+ * env. Its own small query, independent of the build's `fields` list. Ids VinoFact doesn't return
+ * are simply missing from the map (the caller reports them). Same retry as the build.
+ */
+export async function fetchVinofactVintages(
+  integration: NonNullable<VinofactConfig['integration']>,
+  wineIds: string[],
+  { retryDelayMs = 3000 }: { retryDelayMs?: number } = {},
+): Promise<Map<string, VinofactVintage>> {
+  if (wineIds.length === 0) return new Map()
+  const { endpoint, accessToken, profileSlug } = integration
+  const query = `
+    query ($profileSlug: String!, $ids: [ID!]) {
+      wines(profileSlug: $profileSlug, ids: $ids) { id year nonVintage }
+    }
+  `
+  const body = JSON.stringify({ query, variables: { profileSlug, ids: wineIds } })
+  const url = vinofactEndpoint(endpoint)
+  const fail = (err: unknown, attempts: number) => new Error(
+    `VinoFact request failed${attempts > 1 ? ` after ${attempts} attempts` : ''} (${url}, profile ${profileSlug}): ${(err as Error)?.message ?? String(err)}`,
+    { cause: err },
+  )
+  const wines = await requestWinesWithRetry(url, accessToken, body, retryDelayMs, fail)
+  return new Map(wines.map((w: any) => [
+    String(w.id),
+    { year: w.year == null ? null : String(w.year), nonVintage: w.nonVintage === true },
+  ]))
 }

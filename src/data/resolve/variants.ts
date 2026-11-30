@@ -11,6 +11,7 @@ import {
   type DiscountInput, type DiscountLine, type ProductSelector, type SelectorLine,
 } from '../../shared/discounts'
 import { toShopDay } from '../../shared/dates'
+import { compareVintage } from '../../shared/vintage'
 
 // ---------------------------------------------------------------------------
 // Slug generation
@@ -358,9 +359,10 @@ export function resolveVariants(
     const variantAxes: ResolvedVariant['variantAxes'] = []
     if (kind === 'wine') {
       const distinct = (key: string) =>
-        [...new Set(productVariants.map(v => v.combo.get(key)).filter(v => v != null))] as number[]
-      const vintages = distinct('vintage').sort((a, b) => b - a) // newest first
-      const volumes  = distinct('volume').sort((a, b) => a - b)  // smallest first
+        [...new Set(productVariants.map(v => v.combo.get(key)).filter(v => v != null))]
+      // Vintages are strings: newest year first, then "N.V.", then other text (`compareVintage`)
+      const vintages = distinct('vintage').sort(compareVintage)
+      const volumes  = (distinct('volume') as number[]).sort((a, b) => a - b)  // smallest first
       if (vintages.length > 1) {
         variantAxes.push({
           key: 'vintage', title: null, displayMode: null, format: null,

@@ -4,6 +4,25 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## Unreleased
+
+Pair with core-back (unreleased, `shopSettings.showNonVintage`) for the Studio side; the frontend
+part works on its own.
+
+- **Non-vintage (N.V.) wines:** a vintage of `"N.V."` sorts after the years, then other text,
+  then none — the vintage variant axis, the vintage filter values and `sortByVintage` /
+  `representativeVariant` (which still picks the newest year). Before, "N.V." sorted before the
+  years. Vintage sorting ignores stega characters in preview builds. schema.org leaves out
+  "Jahrgang" for "N.V.".
+- **New CLI command `itsshops sanity vinofact-vintages [--dry-run] [-y|--yes]`:** sets
+  `wine.vintage` of every VinoFact wine variant from VinoFact (year, or "N.V." / none per the
+  shop's `shopSettings.showNonVintage`), drafts and release versions included. Each change gives
+  that variant a new URL. Needs `VINOFACT_API_TOKEN` + `VINOFACT_PROFILE_SLUG`.
+- **`wine.year`** (VinoFact's raw year, when a shop lists `'year'` in `shop.vinofact.fields`) is
+  VinoFact's leftover year for non-vintage wines — templates should show `wine.vintage`.
+- **Upgrading:** nothing to change. A template that sorts by `wine.vintage` itself (e.g. Nunjucks
+  `sort(…, 'wine.vintage')`) puts "N.V." first — use `sortByVintage` instead.
+
 ## 7.1.1
 
 Pair with core-back 8.x (no core-back change). Nothing to change on upgrade.

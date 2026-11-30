@@ -1,6 +1,7 @@
 import { slugify } from "../data/slugify"
 import { escapeHTML } from "@portabletext/to-html"
 import { stegaClean } from "@sanity/client/stega"
+import { compareVintage } from "../shared/vintage"
 import type { CoreContext, TranslatorParams } from "../types";
 import { imageUrl, imageSizeUrl, image, imageSrcsetData, vinofactImageUrl, vinofactSrcset } from "../image"
 import { renderPortableText } from "../data/portableText"
@@ -119,19 +120,17 @@ function findByProductId(arr: any[], id: string): any {
 }
 
 /**
- * Sort variants by vintage descending (newest first), 0.75 l bottles first within
- * a vintage; variants without a vintage sink to the end. Stable, so non-wine
+ * Sort variants by vintage: newest year first, then "N.V.", then other text,
+ * variants without a vintage last (`shared/vintage.ts` `compareVintage`);
+ * 0.75 l bottles first within a vintage. Stable, so non-wine
  * variants keep their order.
  * Usage: {% set listProducts = cms[_locale].products | sortByVintage %}
  */
 export function sortByVintage(variants: any[]): any[] {
   if (!Array.isArray(variants)) return variants
   return [...variants].sort((a, b) => {
-    const av = a?.wine?.vintage ?? ''
-    const bv = b?.wine?.vintage ?? ''
-    if (!av && bv) return 1
-    if (av && !bv) return -1
-    const vintageOrder = bv.localeCompare(av)
+    // Newest year first, then "N.V.", then other text, then no vintage
+    const vintageOrder = compareVintage(a?.wine?.vintage, b?.wine?.vintage)
     if (vintageOrder !== 0) return vintageOrder
     return (a?.wine?.volume === 750 ? 0 : 1) - (b?.wine?.volume === 750 ? 0 : 1)
   })

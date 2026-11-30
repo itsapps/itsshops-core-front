@@ -100,7 +100,16 @@ The largest resolver. `resolveVariants` does, per variant:
   `unavailable`. Resolved `bundleItems` silently drop missing items — the status is what tells.
 - **Categories**: resolved from `categoryMap`.
 - **Vinofact merge**: when the variant's `wine.vinofactWineId` is in `vinofactMap`, the VinoFact
-  fields (locale-resolved) are merged onto the resolved wine.
+  fields (locale-resolved) are merged onto the resolved wine. VinoFact's `year` lands as
+  `wine.year` — the **raw** VinoFact year (VinoFact defaults it to 2022, also for non-vintage
+  wines): never display it, use `wine.vintage`.
+- **Vintage values** (`wine.vintage`, a string from Sanity): a year, `"N.V."` (non-vintage wine;
+  core-back writes it from VinoFact's `nonVintage` when the shop's `shopSettings.showNonVintage` is
+  on — same text in every locale, so no translation), rarely other hand-typed text, or unset.
+  It flows into the slug (`…-750ml-n-v`), label, axes, filters and order lines like a year.
+  Order everywhere = `src/shared/vintage.ts` `compareVintage`: years newest first, then "N.V.",
+  then other text, then none (stega-cleaned first) — the vintage `variantAxes`, filter values and
+  `sortByVintage`/`representativeVariant`. schema.org skips "Jahrgang" for "N.V.".
 - **Filter attributes**: accumulated into `filterAcc` (`buildFilterAttributes` / `accumulateFilterGroups`)
   to later form `filterGroups`; bundles then take their items' attributes (see "Filter groups").
 - **Free shipping / bundle total**: `grantsFreeShipping` is **derived** (core-front 6.0.0, no
@@ -248,7 +257,7 @@ translation exists. Tests: `src/data/__tests__/{menus,portableText}.test.ts`.
 
 Variant filter attributes accumulate during `resolveVariants` and `buildFilterGroups(acc)` emits the
 `FilterGroup[]`. Each group has a `key`, `label`, and sorted `values` (`{value,label,count}`). Sort is
-key-aware: `vintage` descending, `volume` numeric, `category` by `sortOrder`, else by label. These
+key-aware: `vintage` by `compareVintage` (years desc, then "N.V."), `volume` numeric, `category` by `sortOrder`, else by label. These
 drive the product-list filter UI (`src/scripts/product-filter.ts`, `filterGroupsForProducts` filter).
 **Bundles** have no wine data of their own, so after all variants are resolved
 `mergeBundleFilterAttributes` gives each bundle the union of its items' attributes (wine fields and
@@ -298,6 +307,8 @@ VinoFact release (a future date answers 400). Why: ADR `vinofact-dated-api-versi
 images; the Studio imports the bottle shot into the variant's `image`). **A failed request
 fails the build** — a shop without wine data must not be published; the last good deploy stays
 live. Transient failures (network, 30 s timeout, 429, 5xx, bad JSON) are retried once after 3 s;
-401/4xx/GraphQL errors throw immediately. IDs the API doesn't return only warn. Tests:
+401/4xx/GraphQL errors throw immediately (`requestWinesWithRetry`, shared with
+`fetchVinofactVintages` — `id year nonVintage` only, for the `vinofact-vintages` CLI command).
+IDs the API doesn't return only warn. Tests:
 `src/data/__tests__/vinofact.test.ts`. Image helpers (`vinofactImageUrl`, `vinofactSrcset`,
 `vinofactImage`) are in `src/image` and re-exported.

@@ -1,5 +1,6 @@
 import { slugify } from '../slugify'
 import { stegaClean } from '@sanity/client/stega'
+import { compareVintage } from '../../shared/vintage'
 import { formatVolumeMl } from '../../filters'
 import type { ResolveContext } from '../../types'
 import type { FilterGroup, ResolvedCategory, ResolvedFilterKey, ResolvedWine } from '../../types/data'
@@ -199,7 +200,7 @@ export function buildFilterGroups(acc: FilterAccumulator): FilterGroup[] {
       .map(([value, { label: vLabel, count, sortOrder }]) => ({ value, label: vLabel, count, sortOrder }))
       .sort((a, b) =>
         key === 'vintage'
-          ? b.value.localeCompare(a.value)
+          ? compareVintage(a.value, b.value)
           : key === 'volume'
             ? Number(a.value) - Number(b.value)
             : key === 'category'

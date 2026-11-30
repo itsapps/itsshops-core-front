@@ -1,4 +1,5 @@
 import { stegaClean } from '@sanity/client/stega'
+import { NON_VINTAGE } from '../shared/vintage'
 import type {
   ResolvedVariant, ResolvedCategory, ResolvedPage, ResolvedPost, ResolvedSettings,
   ResolvedShopSettings, ResolvedShippingMethod,
@@ -208,7 +209,8 @@ function buildProductSchema(variant: ResolvedVariant, ctx: SchemaContext): strin
   if (variant.wine?.alcohol != null) {
     additionalProperty.push({ '@type': 'PropertyValue', name: 'Alkohol', value: `${variant.wine.alcohol}%` })
   }
-  if (variant.wine?.vintage) {
+  // "N.V." is no vintage year — schema.org gets nothing rather than a non-year "Jahrgang"
+  if (variant.wine?.vintage && stegaClean(variant.wine.vintage) !== NON_VINTAGE) {
     additionalProperty.push({ '@type': 'PropertyValue', name: 'Jahrgang', value: variant.wine.vintage })
   }
   if (variant.wine?.volume != null) {
