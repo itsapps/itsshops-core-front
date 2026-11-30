@@ -4,6 +4,33 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## Unreleased (7.1.0)
+
+- **Cart drawer shows current prices.** Each build writes `/cart-prices.json` (`cms.cartPrices`,
+  `buildCartPrices`: variants with a running price discount → regular, current, end day). The
+  drawer fetches it once per page and shows the struck regular line total + the current one, and
+  sums current prices; an entry drops at the shop's midnight after its end day, or when the
+  stored regular price differs. Display only: `CartItem.price`, server sync and checkout are
+  unchanged (checkout: regular subtotal + discount rows). `fillCartItem` takes an optional 5th
+  argument `currentUnitPrice`. New `CartPrices` type. Drawer note (`cart.subtotalNote`) now says
+  shipping, quantity discounts and codes are calculated at checkout.
+- **Fixed: drawer and checkout keep focus on −/+/remove** (WCAG 2.4.3). Rows are updated in
+  place, not rebuilt (`scripts/cart-rows.ts`), so a focused button survives a quantity change
+  (checkout: also the debounced calculate) and the qty `<output aria-live>` is announced; removing
+  a line moves focus to the next line's remove button (else previous, else the drawer / the empty
+  checkout message). A customer script that relied on fresh row nodes per update must re-check.
+
+**Upgrading**
+- A shop overriding `macros/cart.njk` adds, before the `price` span:
+  `<s class="cart-item__price-regular" data-cart-price-regular hidden><span class="sr-only">{{ 'product.price.regular' | trans }}: </span><span data-slot="regular-price"></span></s>`
+  and `<span class="sr-only" data-cart-price-now hidden>{{ 'product.price.now' | trans }}: </span>`
+  (without them the drawer shows the current price, no struck one).
+- Customer CSS: `.cart-item__price-regular` is a new flex child of `.cart-item__row` before
+  `.cart-item__price` — style it (muted) and, when the price pushes itself to the end with
+  `margin-inline-start: auto`, move that to the struck price while it shows (starter `cart.css`).
+- Check that nothing customer-side sets a long `Cache-Control` on `/*.json` (`netlify.toml`
+  `[[headers]]`) — the map must revalidate.
+
 ## 7.0.0
 
 Pair with core-back 8.0.0 (date-only discount periods, compare-at price removed).

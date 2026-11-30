@@ -36,7 +36,7 @@ export default {
     ariaClose: "Close shopping cart",
     empty: "Your cart is empty.",
     subtotal: "Subtotal",
-    subtotalNote: "Incl. VAT, plus shipping – calculated at checkout.",
+    subtotalNote: "Incl. VAT, plus shipping. Shipping, quantity discounts and codes are calculated at checkout.",
     removeProduct: "Remove",
     ariaRemoveProduct: "Remove from cart",
     counter: {

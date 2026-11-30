@@ -29,3 +29,11 @@ describe('search index gate', () => {
     expect(ignored({}, 'pages.njk')).toBe(false)
   })
 })
+
+describe('cart price map gate', () => {
+  it('writes cart-prices.json only with shop + checkout (like the drawer)', () => {
+    expect(ignored({}, 'cart-prices.njk')).toBe(true)
+    expect(ignored({ features: { shop: { checkout: false } } }, 'cart-prices.njk')).toBe(true)
+    expect(ignored({ features: { shop: { checkout: true } } }, 'cart-prices.njk')).toBe(false)
+  })
+})

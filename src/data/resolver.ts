@@ -21,7 +21,7 @@ import { makeCtx } from './resolve/context'
 import { resolveCategories } from './resolve/categories'
 import { resolvePages } from './resolve/pages'
 import { resolvePosts } from './resolve/posts'
-import { resolveVariants, applyBuildShippingDiscounts, applyBuildPriceDiscounts } from './resolve/variants'
+import { resolveVariants, applyBuildShippingDiscounts, applyBuildPriceDiscounts, buildCartPrices } from './resolve/variants'
 import { resolveMenus, ensureSystemPageLink, addSystemUrls } from './resolve/menus'
 import { resolveSettings, resolveShopSettings, resolveShippingMethods } from './resolve/settings'
 import { buildFilterGroups, type FilterAccumulator } from './resolve/filters'
@@ -121,7 +121,10 @@ export async function buildCmsData(
   // One instant for every locale, so all agree on which discounts are running.
   const buildNow = new Date()
 
-  const cms: CmsData = { products: [], categories: [], pages: [], posts: [], sitemaps: [], llms: '' }
+  const cms: CmsData = {
+    products: [], categories: [], pages: [], posts: [], sitemaps: [], llms: '',
+    cartPrices: { timeZone: config.shopTimeZone, variants: {} },
+  }
 
   const localesToProcess = isPreview && config.preview.locale
     ? [config.preview.locale]
@@ -256,6 +259,9 @@ export async function buildCmsData(
 
   cms.sitemaps = buildSitemaps(cms, config)
   cms.llms = buildLlmsTxt(cms, config)
+  // Every locale resolves the same variants and amounts (one `buildNow`) — one locale suffices.
+  const priceLocale = (cms[config.defaultLocale] ?? cms[localesToProcess[0]]) as CmsLocaleData | undefined
+  cms.cartPrices = buildCartPrices(priceLocale?.products ?? [], config.shopTimeZone)
 
   extensions.onCmsBuilt?.(cms)
 

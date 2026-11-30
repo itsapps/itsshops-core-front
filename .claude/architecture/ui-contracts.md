@@ -79,13 +79,25 @@ hidden, whatever its `display`. Consequences:
   `[data-cart-overlay]`. The sidebar exists only with `shop.checkout` (`layouts/base.njk`), so a
   toggle must too — core's `overridable/partials/cart-toggle.njk` renders it only then and not on the
   checkout page. Lines come from the `cartItem` macro (`[data-cart-item]`,
-  `[data-qty-decrease|value|increase]`, `[data-cart-remove]`). Add to cart: `[data-add-to-cart]`
+  `[data-qty-decrease|value|increase]`, `[data-cart-remove]`, price parts
+  `[data-cart-price-regular]` (`<s class="cart-item__price-regular">` with slot `regular-price`),
+  `[data-cart-price-now]` (sr-only "Jetzt: "), slot `price`). `data-cart-prices-url` on
+  `#cart-sidebar` (core: `/cart-prices.json`) → fetched once per page when the cart has items;
+  without it the drawer shows regular prices. Add to cart: `[data-add-to-cart]`
   inside `[data-product-actions]` or `.product-card__actions`, optional `[data-qty-control]`.
 - **States:** `.cart-sidebar.is-open`, overlay `.is-visible`, `[data-cart-empty]` `hidden`, Escape
   closes; the add button gets `.is-added` briefly. No cart page exists — the sidebar is the only cart
-  UI.
+  UI. A running price discount un-hides `[data-cart-price-regular]` + `[data-cart-price-now]`.
+- **Rows are kept across updates** (drawer and checkout, `cart-rows.ts`): a `cart:updated` /
+  server answer updates the existing `[data-cart-item]` nodes (keyed by `data-cart-item-id`), so a
+  focused −/+ keeps the focus and the qty `<output aria-live>` is announced. Removing a line that
+  holds the focus moves it to the next line's remove button, else the previous one's, else
+  `#cart-sidebar` (checkout: the empty-cart message, `tabindex="-1"`). A customer script must not
+  rely on fresh row nodes per update.
 - **CSS:** the sidebar's open/closed look on `.is-open`, the overlay on `.is-visible`
-  (`shop.css` draws only the close/remove icon).
+  (`shop.css` draws only the close/remove icon); `.cart-item__price-regular` is a new flex child
+  of `.cart-item__row` before `.cart-item__price` (no core look; starter: muted, placed before the
+  price).
 - **A11y in markup:** the toggle's name includes the count — default partial: sr-only
   "Zum Warenkorb, " + the visible count, no `aria-label` (an `aria-label` would replace the count).
 

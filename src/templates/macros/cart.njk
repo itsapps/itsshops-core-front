@@ -30,6 +30,8 @@
       {%- else %}
       <span class="cart-item__qty"><span class="sr-only">{{ 'cart.counter.quantity' | trans }}: </span><span class="cart-item__qty-count" data-qty-value>1</span><span aria-hidden="true"> ×</span></span>
       {%- endif %}
+      <s class="cart-item__price-regular" data-cart-price-regular hidden><span class="sr-only">{{ 'product.price.regular' | trans }}: </span><span data-slot="regular-price"></span></s>
+      <span class="sr-only" data-cart-price-now hidden>{{ 'product.price.now' | trans }}: </span>
       <span class="cart-item__price" data-slot="price"></span>
       {%- if editable %}
       <button type="button" class="cart-item__remove" data-cart-remove aria-label="{{ 'cart.ariaRemoveProduct' | trans }}"></button>

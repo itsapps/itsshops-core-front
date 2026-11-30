@@ -146,9 +146,14 @@ The largest resolver. `resolveVariants` does, per variant:
   - **Rounding**: shown unit price = regular − `floor(unit × % / 100)`; checkout rounds the
     percent over the whole line (`floor(qty × unit × % / 100)`), so at qty n the cart is at most
     n−1 cents **cheaper** than n × the shown price — never dearer. Accepted.
-  - The cart drawer and `addToCartButton` keep the regular price (else `cart-store.ts` would
+  - `addToCartButton` and `CartItem.price` keep the regular price (else `cart-store.ts` would
     report every discounted line as "price changed" against the server); `siblings[].price` stays
-    regular (the variant selector prints no price).
+    regular (the variant selector prints no price). The **cart drawer displays** the current
+    price via `cms.cartPrices` (`buildCartPrices` in `resolve/variants.ts`, run in the resolver
+    after the locale loop on the default locale's variants): `{ timeZone, variants: { [_id]: {
+    price, current, validTo } } }`, only `saving > 0`; written as `/cart-prices.json`
+    (`pages/standard/cart-prices.njk`, gated like the drawer: shop + checkout). Client:
+    `scripts/cart-prices.ts` (ADR `cart-shows-build-prices.md`).
 - **Description**: `description` (core-back `i18nText`, any kind) → plain string or `null`, by
   `ctx.resolveInherited` (O2 order: variant[locale] → product[locale] → variant[default] →
   product[default] → variant[first] → product[first], blank entries skipped — so a variant with

@@ -182,3 +182,8 @@ export function getCount(): number {
 export function getTotal(): number {
   return getCart().reduce((sum, i) => sum + i.price * i.quantity, 0)
 }
+
+/** The drawer's subtotal: `prices` (current unit prices, `displayPrices`) where set, else regular. */
+export function getDisplayTotal(prices: Map<string, number>): number {
+  return getCart().reduce((sum, i) => sum + (prices.get(i.id) ?? i.price) * i.quantity, 0)
+}

@@ -222,6 +222,7 @@ export function shouldIgnoreTemplate({
     if ((file === 'checkout.njk' || (file === 'order-thanks.njk')) && !features.shop.checkout) return true
     if (file.startsWith('order-withdraw') && !(features.shop.enabled && features.shop.checkout)) return true
     if (file === 'search-index.njk' && !features.shop.search) return true
+    if (file === 'cart-prices.njk' && !(features.shop.enabled && features.shop.checkout)) return true
   }
   if (dir === 'maintenance') return true
   if (dir === 'preview') return true

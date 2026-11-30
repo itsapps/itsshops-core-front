@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyBuildPriceDiscounts, noPricing } from '../resolve/variants'
+import { applyBuildPriceDiscounts, buildCartPrices, noPricing } from '../resolve/variants'
 import type { DiscountInput } from '../../shared/discounts'
 import type { ResolvedVariant } from '../../types/data'
 
@@ -126,5 +126,21 @@ describe('applyBuildPriceDiscounts', () => {
   it('hint not shown for a variant it does not apply to, or outside its period', () => {
     expect(run(variant(), [auto({ minQuantity: 6, appliesTo: { include: { kinds: ['physical'] } } })]).hints).toEqual([])
     expect(run(variant(), [auto({ minQuantity: 6, validTo: '2026-12-01' })]).hints).toEqual([])
+  })
+})
+
+describe('buildCartPrices', () => {
+  it('only discounted variants, with regular price, current and validTo', () => {
+    const on = variant({ _id: 'on' })
+    const off = variant({ _id: 'off', categories: [] as never })
+    applyBuildPriceDiscounts([on, off], [auto({ appliesTo: { include: { categoryIds: ['wine'] } }, validTo: '2026-12-24' })], null, parents, NOW, TZ)
+    expect(buildCartPrices([on, off], TZ)).toEqual({
+      timeZone: TZ,
+      variants: { on: { price: 4800, current: 4320, validTo: '2026-12-24' } },
+    })
+  })
+
+  it('empty for no products', () => {
+    expect(buildCartPrices([], TZ)).toEqual({ timeZone: TZ, variants: {} })
   })
 })

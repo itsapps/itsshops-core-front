@@ -36,7 +36,7 @@ export default {
     ariaClose: "Warenkorb schließen",
     empty: "Ihr Warenkorb ist leer.",
     subtotal: "Zwischensumme",
-    subtotalNote: "Inkl. MwSt., zzgl. Versandkosten – diese werden an der Kasse berechnet.",
+    subtotalNote: "Inkl. MwSt., zzgl. Versandkosten. Versand, Mengenrabatte und Gutscheine werden an der Kasse berechnet.",
     removeProduct: "Löschen",
     ariaRemoveProduct: "Aus dem Warenkorb löschen",
     counter: {

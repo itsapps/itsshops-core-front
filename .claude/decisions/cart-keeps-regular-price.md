@@ -1,6 +1,7 @@
 # The cart drawer keeps the regular price
 
-Status: accepted
+Status: superseded by [cart-shows-build-prices.md](cart-shows-build-prices.md) (2026-11-30 — the
+owner reversed it after weighing the customer view; the price is looked up, not stored)
 Date: 2026-11-30
 
 ## Context

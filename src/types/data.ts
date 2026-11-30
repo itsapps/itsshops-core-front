@@ -502,5 +502,22 @@ export type CmsData = {
   posts:      (ResolvedPost     & { locale: string })[]
   sitemaps:   Sitemap[]
   llms:    string
+  /** `/cart-prices.json` — the cart drawer's display prices (`buildCartPrices`). */
+  cartPrices: CartPrices
   [locale: string]: CmsLocaleData | unknown
+}
+
+/**
+ * The cart drawer's display prices (`buildCartPrices`, served as `/cart-prices.json`). Display
+ * only — `CartItem.price` and checkout stay on the regular price.
+ */
+export type CartPrices = {
+  /** The shop's time zone — `validTo` is a shop day in it. */
+  timeZone: string
+  /**
+   * By variant `_id` (= `CartItem.id`); only variants with `pricing.saving > 0`, missing = the
+   * regular price. `price` = the regular price the entry belongs to (a stale cart line whose
+   * regular price differs shows regular).
+   */
+  variants: Record<string, { price: number; current: number; validTo: string | null }>
 }

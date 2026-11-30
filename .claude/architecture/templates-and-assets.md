@@ -345,7 +345,9 @@ bundle** by providing its own `assets/scripts/index.ts` (typically re-exporting/
 
 The browser modules in `src/scripts/`, grouped by feature:
 
-- **cart**: `cart-store.ts`, `cart-ui.ts`, `variant-select.ts`
+- **cart**: `cart-store.ts`, `cart-ui.ts`, `cart-prices.ts` (the build's price map →
+  display prices), `cart-rows.ts` (keyed row updates + focus on remove; drawer and checkout),
+  `variant-select.ts`
 - **checkout**: `checkout*.ts` (api, changes, coupon, express, form, shipping, stripe, summary)
 - **users**: `user-*.ts` (login, register, recover, reset, confirm, withdraw), `user-store.ts`
 - **newsletter**: `newsletter-*.ts`
@@ -365,7 +367,12 @@ quantity as text) and `totalsRow()` (a `<dt>/<dd>` pair inside `<dl class="check
 Import them `with context` — `trans` needs `page.lang`, otherwise labels fall back to the default
 locale. Cart sidebar (`cart-item-template`) and checkout (`checkout-item-template`,
 `checkout-totals-row-template`) share them; don't add another hand-written copy. Values are filled
-via `textContent` only (coupon codes, titles are user/editor input).
+via `textContent` only (coupon codes, titles are user/editor input). `fillCartItem(el, item,
+formatPrice, image?, currentUnitPrice?)` — the 5th argument (drawer only) below `item.price`
+un-hides `[data-cart-price-regular]` (`<s>`, slot `regular-price` = regular line total) and the
+sr-only `[data-cart-price-now]` and fills `price` with the current line total; otherwise both stay
+hidden. It is safe on a reused row: drawer and checkout keep their rows across renders
+(`cart-rows.ts` `syncRows`), so button handlers read fresh state, never a captured item.
 
 **Product filter panel** (`product-filter.ts`): `[data-toggle-products-filter]` toggles `is-open` on
 `[data-filter-panel]` and syncs `aria-expanded` — by default a plain inline disclosure. Adding `data-filter-panel-modal` opts the panel into a **modal dialog** for layouts where
@@ -496,9 +503,10 @@ Translations: `product.price.regular|now|percentOff|amountOff`, `product.badges.
 `product.discountHint.minQuantity|minQuantityWine|minSubtotal` (`product.price.was` is gone, 7.0.0).
 The price filter (`data-filter-price`, the range in `partials/product-filters.njk`) and schema.org
 use `pricing.current`. Core ships **no look** for the new parts (struck price, discount name,
-badges, hints) — the starter has a default. The cart drawer shows no struck price (the cart keeps
-the regular price; the saving appears in the checkout totals). Why no compare-at price: ADR
-`no-compare-at-price.md`.
+badges, hints) — the starter has a default. The cart drawer shows a struck regular line total +
+the current one from `/cart-prices.json` (display only; `CartItem.price` and checkout stay
+regular, the saving appears as a checkout totals row — ADR `cart-shows-build-prices.md`). Why no
+compare-at price: ADR `no-compare-at-price.md`.
 
 ### Bundle: sum of single prices
 

@@ -1,7 +1,9 @@
-import { addItem, removeItem, updateQuantity, getCart, getCount, getTotal } from './cart-store'
+import { addItem, removeItem, updateQuantity, getCart, getCount, getDisplayTotal } from './cart-store'
 import { cloneTemplate } from './template-utils'
 import { fillCartItem } from './cart-item-render'
 import { syncRows } from './cart-rows'
+import { displayPrices, loadCartPrices } from './cart-prices'
+import type { CartPrices } from '../types/data'
 import { createPriceFormatter, pageFormatLocale } from './price'
 import { lockInertOutside } from './inert-lock'
 import { reconcilePendingPayment } from './pending-payment'
@@ -15,6 +17,7 @@ let cartEmptyEl: HTMLElement | null = null
 let formatPrice = createPriceFormatter({ locale: 'de', currency: 'EUR' })
 let imgWidth = 80
 let imgHeight = 80
+let priceMap: CartPrices | null = null
 
 function updateCount(): void {
   const count = getCount()
@@ -41,15 +44,24 @@ function createRow(id: string): HTMLElement | null {
 function renderItems(): void {
   if (!cartItemsEl) return
   const items = getCart()
+  const prices = displayPrices(priceMap, items)
 
   if (cartEmptyEl) cartEmptyEl.hidden = items.length > 0
-  if (cartTotalEl) cartTotalEl.textContent = formatPrice(getTotal())
+  if (cartTotalEl) cartTotalEl.textContent = formatPrice(getDisplayTotal(prices))
 
   const rows = syncRows(cartItemsEl, items.map(i => i.id), createRow, cartSidebar)
   for (const item of items) {
     const el = rows.get(item.id)
-    if (el) fillCartItem(el, item, formatPrice, { width: imgWidth, height: imgHeight })
+    if (el) fillCartItem(el, item, formatPrice, { width: imgWidth, height: imgHeight }, prices.get(item.id))
   }
+}
+
+/** Fetch the build's price map once (`data-cart-prices-url`); re-render when it arrives. */
+function startPriceLoad(url: string): void {
+  void loadCartPrices(url).then(map => {
+    priceMap = map
+    if (map) renderItems()
+  })
 }
 
 function setCartTogglesExpanded(expanded: boolean): void {
@@ -105,6 +117,15 @@ export function initCart(): void {
 
   updateCount()
   renderItems()
+
+  const pricesUrl = cartSidebar.dataset.cartPricesUrl
+  let pricesStarted = false
+  const maybeLoadPrices = () => {
+    if (!pricesUrl || pricesStarted || getCart().length === 0) return
+    pricesStarted = true
+    startPriceLoad(pricesUrl)
+  }
+  maybeLoadPrices()
 
   document.querySelectorAll<HTMLButtonElement>('[data-cart-toggle]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -216,5 +237,6 @@ export function initCart(): void {
   document.addEventListener('cart:updated', () => {
     updateCount()
     renderItems()
+    maybeLoadPrices()
   })
 }

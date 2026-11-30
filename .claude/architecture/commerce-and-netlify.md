@@ -331,8 +331,9 @@ Pure-ish logic, covered by `src/netlify/__tests__/` (vitest — `npm run test`):
     (`payment-create.ts`) passes `shopTimeZone()`, the build `config.shopTimeZone`.
   - **On products** (7.0.0): unconditional automatic items/order discounts show as the price,
     threshold ones as a hint (`data-layer.md` → "Price discounts"); codes never. The build is
-    display only — checkout re-evaluates live and the cart keeps the regular price (why:
-    `decisions/cart-keeps-regular-price.md`).
+    display only — checkout re-evaluates live; `CartItem.price` stays regular and the drawer only
+    *displays* the build's current price from `/cart-prices.json` (why:
+    `decisions/cart-shows-build-prices.md`).
     **End-of-period gap (accepted):** a page shows a discount until the rebuild after midnight is
     done (≤ ~1 h 10 in summer: cron 01:05 CEST + build), while checkout drops it at 00:00 —
     the cart then shows the regular price; no checkout grace.

@@ -1,7 +1,7 @@
 import { slugify as coreSlugify } from '../slugify'
 import { stegaClean } from '@sanity/client/stega'
 import type { Locale, ResolveContext, ResolveHooks, PermalinkTranslations } from '../../types'
-import type { ResolvedCategory, ResolvedVariant } from '../../types/data'
+import type { CartPrices, ResolvedCategory, ResolvedVariant } from '../../types/data'
 import { resolveString } from '../localizers'
 import { formatVolumeMl } from '../../filters'
 import { buildFilterAttributes, accumulateFilterGroups, mergeBundleFilterAttributes, type FilterAccumulator } from './filters'
@@ -635,4 +635,18 @@ export function applyBuildPriceDiscounts(
 
     v.pricing = pricing
   }
+}
+
+/**
+ * The cart drawer's price map (`/cart-prices.json`): every variant with a product-visible price
+ * discount (`pricing.saving > 0`) → regular price, current price and the discount's end (shop day).
+ * Pure; run on `applyBuildPriceDiscounts`' output.
+ */
+export function buildCartPrices(variants: ResolvedVariant[], timeZone: string): CartPrices {
+  const map: CartPrices = { timeZone, variants: {} }
+  for (const v of variants) {
+    if (!(v.pricing?.saving > 0)) continue
+    map.variants[v._id] = { price: v.price, current: v.pricing.current, validTo: v.pricing.validTo }
+  }
+  return map
 }
