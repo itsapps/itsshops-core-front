@@ -13,10 +13,13 @@
  # @param editable   quantity −/+ and remove buttons (cart sidebar, checkout); false renders the
  #                   quantity as text (order thanks)
  # @param stockNote  slot for the "only N available" note (checkout)
+ # The image gets width/height from `imageSizes.cart.sizes[0]` (global data, hence `with context`).
  #}
 {% macro cartItem(editable=true, stockNote=false) %}
+{%- set _imgSize = imageSizes.cart.sizes[0] if (imageSizes and imageSizes.cart) else null %}
 <div class="cart-item{{ ' cart-item--static' if not editable }}" data-cart-item>
-  <img src="" alt="" class="cart-item__image" loading="lazy" data-slot="image">
+  <img src="" alt="" class="cart-item__image" loading="lazy" data-slot="image"
+    {%- if _imgSize %} width="{{ _imgSize[0] }}"{% if _imgSize[1] %} height="{{ _imgSize[1] }}"{% endif %}{% endif %}>
   <div class="cart-item__body">
     <a href="#" class="cart-item__title" data-slot="title"></a>
     <span class="cart-item__subtitle" data-slot="subtitle" hidden></span>

@@ -41,6 +41,8 @@
               <input
                 type="checkbox"
                 class="sr-only"
+                name="{{ group.key }}"
+                value="{{ val.value }}"
                 data-filter-key="{{ group.key }}"
                 data-filter-value="{{ val.value }}"
               >
@@ -57,18 +59,18 @@
         <summary class="product-filters__label">{{ 'filters.price' | trans }}</summary>
         <div class="product-filters__price-range" data-filter-price-range data-price-min="{{ _priceMin }}" data-price-max="{{ _priceMax }}">
           <div class="product-filters__price-slider" aria-hidden="true">
-            <input type="range" data-filter-price-slider-min min="{{ _priceMinEur }}" max="{{ _priceMaxEur }}" value="{{ _priceMinEur }}" step="1">
-            <input type="range" data-filter-price-slider-max min="{{ _priceMinEur }}" max="{{ _priceMaxEur }}" value="{{ _priceMaxEur }}" step="1">
+            <input type="range" name="price-slider-min" data-filter-price-slider-min min="{{ _priceMinEur }}" max="{{ _priceMaxEur }}" value="{{ _priceMinEur }}" step="1">
+            <input type="range" name="price-slider-max" data-filter-price-slider-max min="{{ _priceMinEur }}" max="{{ _priceMaxEur }}" value="{{ _priceMaxEur }}" step="1">
           </div>
           <div class="product-filters__price-inputs">
             <label class="product-filters__price-field">
               <span class="sr-only">{{ 'filters.priceMin' | trans }}</span>
-              <input type="number" data-filter-price-min placeholder="{{ _priceMin | formatPrice }}" min="{{ _priceMinEur }}" max="{{ _priceMaxEur }}" step="1">
+              <input type="number" name="price-min" data-filter-price-min placeholder="{{ _priceMin | formatPrice }}" min="{{ _priceMinEur }}" max="{{ _priceMaxEur }}" step="1">
             </label>
             <span class="product-filters__price-sep" aria-hidden="true">-</span>
             <label class="product-filters__price-field">
               <span class="sr-only">{{ 'filters.priceMax' | trans }}</span>
-              <input type="number" data-filter-price-max placeholder="{{ _priceMax | formatPrice }}" min="{{ _priceMinEur }}" max="{{ _priceMaxEur }}" step="1">
+              <input type="number" name="price-max" data-filter-price-max placeholder="{{ _priceMax | formatPrice }}" min="{{ _priceMinEur }}" max="{{ _priceMaxEur }}" step="1">
             </label>
           </div>
         </div>

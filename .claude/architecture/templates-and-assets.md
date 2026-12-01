@@ -372,7 +372,8 @@ The browser modules in `src/scripts/`, grouped by feature:
 `macros/cart.njk`: `cartItem({ editable, stockNote })` (editable = qty −/+ and remove; read-only =
 quantity as text) and `totalsRow()` (a `<dt>/<dd>` pair inside `<dl class="checkout-totals">`).
 Import them `with context` — `trans` needs `page.lang`, otherwise labels fall back to the default
-locale. Cart sidebar (`cart-item-template`) and checkout (`checkout-item-template`,
+locale; `cartItem`'s image also carries `width`/`height` from `imageSizes.cart.sizes[0]` (global
+data). Cart sidebar (`cart-item-template`) and checkout (`checkout-item-template`,
 `checkout-totals-row-template`) share them; don't add another hand-written copy. Values are filled
 via `textContent` only (coupon codes, titles are user/editor input). `fillCartItem(el, item,
 formatPrice, image?, currentUnitPrice?)` — the 5th argument (drawer only) below `item.price`

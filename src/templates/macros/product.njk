@@ -254,6 +254,9 @@
  #     options: { mode: "axes", control: "cms" },
  #     default: { mode: "combined", control: "dropdown" } }
  # ("options" is an alias covering both physical and digital.)
+ # In axes mode, `showLabels: false` hides each axis label visually (`sr-only`);
+ # it stays in the DOM as the group's and the select's accessible name
+ # (aria-labelledby). Default true = visible label.
  #
  # Every value's URL is precomputed (resolver), so switching is plain navigation;
  # dropdowns reuse [data-variant-select]. Non-active targets render greyed with
@@ -279,7 +282,7 @@
       {%- set _labelId = class + '-label-' + axis.key -%}
       {%- set _title = axis.title or (('product.wine.' + axis.key) | trans({ lng: product.locale })) -%}
       <div class="{{ class }}__axis {{ class }}__axis--{{ _ctl }}" role="group" aria-labelledby="{{ _labelId }}">
-        {%- if _showLabels %}<span class="{{ class }}__label" id="{{ _labelId }}">{{ _title }}</span>{% endif %}
+        <span class="{{ class }}__label{% if not _showLabels %} sr-only{% endif %}" id="{{ _labelId }}">{{ _title }}</span>
         {%- if _ctl == 'list' %}
           <div class="{{ class }}__list">
             {%- for opt in axis.options %}
@@ -292,7 +295,7 @@
             {%- endfor %}
           </div>
         {%- else %}
-          <select class="{{ class }}__select" aria-labelledby="{{ _labelId }}" data-variant-select>
+          <select class="{{ class }}__select" name="{{ class }}-{{ axis.key }}" aria-labelledby="{{ _labelId }}" data-variant-select>
             {%- for opt in axis.options %}
               {%- set _label = (opt.value | formatVolume) if axis.format == 'volume' else opt.label -%}
               <option value="{{ opt.url }}"{% if opt.selected %} selected{% endif %}>{{ _label }}{% if opt.status != 'active' %} — {{ ('product.states.' + opt.status) | trans({ lng: product.locale }) }}{% endif %}</option>
@@ -312,7 +315,7 @@
         {%- endfor %}
       </div>
     {%- else %}
-      <select class="{{ class }}__select" data-variant-select aria-label="{{ 'product.ariaVariants' | trans({ lng: product.locale }) }}">
+      <select class="{{ class }}__select" name="{{ class }}" data-variant-select aria-label="{{ 'product.ariaVariants' | trans({ lng: product.locale }) }}">
         <option value="{{ product.url }}" selected>{{ product.label }}</option>
         {%- for s in product.siblings %}
           <option value="{{ s.url }}">{{ s.label }}{% if s.status != 'active' %} — {{ ('product.states.' + s.status) | trans({ lng: product.locale }) }}{% endif %}</option>

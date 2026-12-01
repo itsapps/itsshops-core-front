@@ -9,6 +9,16 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 - **Module templates get `_moduleIndex`** (0-based position, next to `_isFirstModule`) from
   `core/partials/modules.njk` — e.g. to load a grid's first images eagerly only when the module
   sits near the top of the page (LCP).
+- **Fixed: variant selector without visible labels.** `showLabels: false` now keeps each
+  axis label as `sr-only` text — before, the label wasn't rendered and the select's
+  `aria-labelledby` pointed nowhere (no accessible name).
+- **Form fields named:** the variant selects, the search input, the filter checkboxes and price
+  fields and the checkout's "billing = shipping" checkbox now have a `name` (Chrome's "form field
+  has neither an id nor a name" issue); a test keeps every core field named.
+- **Fixed: cart item image size.** The `cartItem` macro's image carries `width`/`height` from
+  `imageSizes.cart` — in checkout and on the order thanks page it had none (layout shift when it
+  loaded). If a shop's `.cart-item__image` CSS sets only `max-width`/`max-height`, checkout and
+  thanks rows now get the drawer's image box.
 - **Upgrading:** nothing to change.
 
 ## 7.2.0

@@ -184,7 +184,7 @@
             {#- The fieldset's name must be its first child; the visible heading is in the div. -#}
             <legend class="sr-only">{{ 'checkout.sections.billing' | trans }}</legend>
             <label class="form-field__checkbox">
-              <input type="checkbox" data-checkout-same-billing checked>
+              <input type="checkbox" name="sameBilling" data-checkout-same-billing checked>
               {{ 'forms.checkout.useShippingAsBilling' | trans }}
             </label>
             <div data-checkout-billing-fields class="checkout__billing" hidden>
