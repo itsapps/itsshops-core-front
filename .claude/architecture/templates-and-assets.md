@@ -71,7 +71,8 @@ og/twitter tags or WebSite/Organization JSON-LD (only the page's own flag counts
 
 **SEO head** (`core/head/seo.njk`, values from `pageDoc` = the CMS doc of the page):
 - `<title>` = `seo.metaTitle` → doc `title` → `titleKey | trans`, then `" - " + settings.siteTitle`
-  (omitted if equal to the site title). The suffix counts toward the ~60-char limit, so a meta
+  (omitted if equal to the site title). The suffix counts toward the ~60-char limit (core-back
+  therefore recommends max. 45 characters for `seo.metaTitle`), so a meta
   title should only be set when it says something different from the page title — a copy of the
   title goes stale when the page is renamed. **`settings.siteTitle` must be the brand name**
   (e.g. "Muster Innenarchitektur"), never a keyword title: it is the suffix on every page, and also
