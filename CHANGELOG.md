@@ -4,9 +4,9 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
-## Unreleased
+## 7.2.0
 
-Pair with core-back (unreleased, `shopSettings.showNonVintage`) for the Studio side; the frontend
+Pair with core-back 8.2.0 (`shopSettings.showNonVintage`) for the Studio side; the frontend
 part works on its own.
 
 - **Non-vintage (N.V.) wines:** a vintage of `"N.V."` sorts after the years, then other text,
