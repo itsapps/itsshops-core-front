@@ -4,6 +4,13 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## Unreleased
+
+- **Module templates get `_moduleIndex`** (0-based position, next to `_isFirstModule`) from
+  `core/partials/modules.njk` — e.g. to load a grid's first images eagerly only when the module
+  sits near the top of the page (LCP).
+- **Upgrading:** nothing to change.
+
 ## 7.2.0
 
 Pair with core-back 8.2.0 (`shopSettings.showNonVintage`) for the Studio side; the frontend

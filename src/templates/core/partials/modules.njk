@@ -6,9 +6,13 @@
   overridable/modules/{_type}.njk — customer-overridable, ignore missing.
   Core built-ins live in overridable/modules/ and can be overridden per project.
   Custom module types: drop src/_includes/overridable/modules/{type}.njk.
+
+  Each module template sees `_isFirstModule` (bool) and `_moduleIndex` (0-based position) — e.g.
+  load images eagerly only in a module that is likely above the fold.
 #}
 {% for module in modules %}
   {%- set _isFirstModule = loop.first -%}
+  {%- set _moduleIndex = loop.index0 -%}
   {%- set _moduleContent -%}
     {%- include "overridable/modules/" + module._type + ".njk" ignore missing -%}
   {%- endset -%}
