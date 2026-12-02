@@ -42,7 +42,7 @@ describe('preview', () => {
     expect(html).toContain('"x-preview-session":t')
     expect(html).toContain('role="status"')
     expect(toJSON).not.toHaveBeenCalled()
-    expect(res.headers.get('content-security-policy')).toBe('frame-ancestors https://studio.example')
+    expect(res.headers.get('content-security-policy')).toBe('frame-ancestors https://studio.example https://www.sanity.io')
   })
 
   it('invalid or empty header → 401', async () => {
@@ -68,7 +68,7 @@ describe('preview', () => {
     const res = await call()
     expect(res.status).toBe(200)
     expect(await res.text()).toBe('<p>ok</p>')
-    expect(res.headers.get('content-security-policy')).toBe('frame-ancestors https://studio.example')
+    expect(res.headers.get('content-security-policy')).toBe('frame-ancestors https://studio.example https://www.sanity.io')
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
     expect(res.headers.get('cache-control')).toBe('private, no-store')
     expect(process.env.PREVIEW_PERSPECTIVE).toBe('drafts')
@@ -82,12 +82,26 @@ describe('preview', () => {
     expect(process.env.PREVIEW_ID).toBe('')
   })
 
-  it('keeps published, maps anything else to drafts', async () => {
+  it('keeps published and version stacks, maps anything else to drafts', async () => {
     await call({ query: '?sanity-preview-perspective=published' })
     expect(process.env.PREVIEW_PERSPECTIVE).toBe('published')
     await call({ query: '?sanity-preview-perspective=rABC,drafts' })
+    expect(process.env.PREVIEW_PERSPECTIVE).toBe('rABC,drafts')
+    await call({ query: '?sanity-preview-perspective=agent-P2tD4M' })
+    expect(process.env.PREVIEW_PERSPECTIVE).toBe('agent-P2tD4M,drafts')
+    await call({ query: '?sanity-preview-perspective=drafts' })
+    expect(process.env.PREVIEW_PERSPECTIVE).toBe('drafts')
+    await call()
     expect(process.env.PREVIEW_PERSPECTIVE).toBe('drafts')
   })
+
+  it.each(['raw', 'a b,drafts', 'x'.repeat(65), 'a"b', Array(11).fill('r1').join(',')])(
+    'malformed perspective %s → drafts',
+    async (p) => {
+      await call({ query: `?sanity-preview-perspective=${encodeURIComponent(p)}` })
+      expect(process.env.PREVIEW_PERSPECTIVE).toBe('drafts')
+    },
+  )
 
   it('an Eleventy throw → generic 500 without the input', async () => {
     toJSON.mockRejectedValue(new Error('boom abc-123'))

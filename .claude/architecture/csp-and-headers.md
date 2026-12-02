@@ -115,8 +115,11 @@ instead of site-wide `extra`.
 
 Function responses don't get `_headers`. `preview` and `preview-enable` set their own on every
 response (`src/netlify/utils/preview-headers.ts`): `Content-Security-Policy: frame-ancestors
-<SERVER_FUNCTIONS_ALLOWED_ORIGINS>` (only the Studio may frame the preview; empty list →
-`'none'`, fail closed), `X-Robots-Tag: noindex`, `Cache-Control: private, no-store`. The
+<SERVER_FUNCTIONS_ALLOWED_ORIGINS> https://www.sanity.io` (only the Studio may frame the preview;
+`https://www.sanity.io` because Sanity's Dashboard embeds the registered Studio, and
+`frame-ancestors` checks every ancestor — without it Presentation inside the Dashboard shows
+"Unable to connect to visual editing"; empty list → `'none'`, fail closed; the CORS allowlist
+stays Studio origins only), `X-Robots-Tag: noindex`, `Cache-Control: private, no-store`. The
 `preview-enable` page adds `default-src 'none'; script-src 'nonce-…'`; the `preview` loader keeps
 `frame-ancestors` only, because `document.write` keeps the loader's document and CSP, so a stricter
 policy would also block the rendered page's scripts (visual-editing overlay). A URL that hits no

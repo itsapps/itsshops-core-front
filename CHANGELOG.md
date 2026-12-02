@@ -4,6 +4,20 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## 7.3.1
+
+Pair with core-back 8.x (no core-back change).
+
+- **Fixed: Presentation inside Sanity's Dashboard.** The preview's `frame-ancestors` now also
+  allows `https://www.sanity.io`: the Dashboard embeds a registered Studio, and `frame-ancestors`
+  checks every ancestor, so the preview was refused ("Unable to connect to visual editing"). The
+  CORS allowlist is unchanged.
+- **Preview of versions:** a perspective stack from Presentation (a release or a Content Agent
+  proposal, e.g. `agent-…,drafts`) is passed through instead of falling back to `drafts`, so a page
+  the Content Agent proposed renders in the "Proposed changes" view. Malformed or reserved values
+  (`raw`) still preview drafts.
+- **Upgrading:** nothing to change.
+
 ## 7.3.0
 
 Pair with core-back 8.x (no core-back change).

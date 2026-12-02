@@ -42,7 +42,28 @@ const LOCALE_RE = /^[a-z]{2}$/
 const DOCUMENT_ID_RE = /^[A-Za-z0-9_.-]{1,128}$/
 /** The types `pageDoc` (config/templates.ts) resolves. */
 const DOCUMENT_TYPES = new Set(['page', 'post', 'productVariant', 'category'])
-const EXPIRED_TITLE = 'Preview session expired — reload the Presentation tool in the Studio'
+const PERSPECTIVE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/
+/** Sanity's own perspective names — never a version id (`raw` would show every draft and version). */
+const RESERVED_PERSPECTIVES = new Set(['raw', 'previewDrafts'])
+
+/**
+ * Presentation's `sanity-preview-perspective` → the value for `PREVIEW_PERSPECTIVE`.
+ * `published` stays; a stack of version ids (a release, or a Content Agent proposal like
+ * `agent-P2tD4M,drafts`) stays as a comma list ending in `drafts`, so a document that exists only
+ * in that version renders; anything missing or malformed previews drafts.
+ */
+export function previewPerspective(raw: string | null): string {
+  if (raw === 'published') return 'published'
+  const ids = (raw ?? '').split(',').filter((id) => id && id !== 'drafts' && id !== 'published')
+  if (
+    !ids.length ||
+    ids.length > 10 ||
+    !ids.every((id) => PERSPECTIVE_ID_RE.test(id) && !RESERVED_PERSPECTIVES.has(id))
+  ) return 'drafts'
+  return [...ids, 'drafts'].join(',')
+}
+
+const EXPIRED_TITLE ='Preview session expired — reload the Presentation tool in the Studio'
 
 function page(title: string, body = `<h1>${title}</h1>`, head = ''): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>${head}</head><body>${body}</body></html>`
@@ -93,8 +114,7 @@ export const preview = async (props: PreviewParams) => {
   if (!verifyPreviewSession(token)) return htmlResponse(401, page(EXPIRED_TITLE))
 
   const url = new URL(props.request.url)
-  // `published` stays; anything else (missing, `drafts`, a release stack) previews drafts.
-  const perspective = url.searchParams.get('sanity-preview-perspective') === 'published' ? 'published' : 'drafts'
+  const perspective = previewPerspective(url.searchParams.get('sanity-preview-perspective'))
 
   // Safe: a function instance serves one request at a time, and every request sets all four.
   process.env.IS_PREVIEW = 'true'
