@@ -44,6 +44,10 @@ otherwise run `npm run build` in the core repo, then restart the customer dev se
 `sanity dev`). See the core repos' own CLAUDE.md for their dev commands and the
 backend's `sanity.cli.ts` dedupe gotcha.
 
+**Every `npm install` / `npm uninstall` in the customer repo replaces the link** with the version
+from the lockfile (`ls -la node_modules/@itsapps/` shows no `->` any more) — re-run
+`npm link @itsapps/itsshops-core-<front|back>` afterwards.
+
 ## Updating core — two deliberate modes
 
 Always **commit and push core to GitHub first** — the local `npm link` can hide uncommitted core, so
