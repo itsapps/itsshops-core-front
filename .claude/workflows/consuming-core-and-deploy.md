@@ -182,7 +182,7 @@ links need the manifest too. Fix (seen 2026-11-30 on a live shop):
 
 1. From the backend folder, with the **production** env (deploy uses `.env.production` → dataset
    `production`):
-   `npx sanity@latest deploy --external --url https://<production-studio-host>`. This registers
+   `npx sanity deploy --external --url https://<production-studio-host>` (the project's own CLI, so the manifest matches the Studio's `sanity` version; `sanity@latest` makes npx install the newest release separately and can fail on its dependencies). This registers
    the Studio (an app id, e.g. `wwwmtw…`) and uploads its manifest. It **doesn't build or upload**
    anything to Netlify. Typegen is not needed: the manifest is extracted from `sanity.config.ts`.
 2. Put the app id the command prints into the backend's `sanity.cli.ts` →
