@@ -12,8 +12,13 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
   `scripts/`, `shared/` and `types/` now carry `.js`, `src/types` ships to `dist/types`, and
   `SearchImageData` moved to `types/data.ts` (still exported from the package root). No runtime
   change.
+- **Own `EleventyConfig` type** (exported) instead of the `11ty.ts` package: Eleventy 3 has no
+  type declarations, and `11ty.ts` typed filters as string-only (and only showed up when core was
+  `npm link`ed). Filters/shortcodes may return anything now, without casts.
 - **Upgrading:** nothing to change. A customer's own `src/assets/scripts/` should use `.js` on
   relative imports too (`import('./map.js')`).
+  A customer that installed `11ty.ts` itself can remove it, and drop `as any` casts on its own
+  `addFilter` calls in `eleventy.config.mts`.
 
 ## 7.3.1
 

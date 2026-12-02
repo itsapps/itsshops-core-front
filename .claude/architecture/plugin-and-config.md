@@ -17,6 +17,11 @@
 `createEleventyConfig(projectConfig, extra?)` is a convenience wrapper returning the full Eleventy
 config object (dir `src`→`dist`, `njk` engines) with the plugin pre-registered.
 
+`eleventyConfig` is typed by core's own `EleventyConfig` (`src/types/eleventy.ts`, exported):
+Eleventy 3 has no type declarations. Filters and shortcodes may return anything — register them
+without casts; a method core starts using gets a line there
+(`decisions/own-eleventy-config-type.md`).
+
 Each setup module lives in `src/config/<name>.ts` and takes the `CoreContext`. When adding a new
 cross-cutting concern, add a `setupX` module and call it from `index.ts` — don't inline into it.
 

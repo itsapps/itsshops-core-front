@@ -35,8 +35,20 @@ Rules of thumb:
   Sanity token, `SERVER_FUNCTIONS_*` etc.) — set them on the Netlify site, not in client config.
   (`SANITY_STUDIO_*` vars are Studio-side and **public**: they're compiled into the Studio bundle.
   See core-back `CLAUDE.md` → "Config".)
-- `netlify.toml` controls bundling: the preview function declares `included_files` and excludes the
-  bundler/React/Stripe node_modules it doesn't need (see the customer's `netlify.toml`).
+- `netlify.toml` controls bundling: the **preview** function renders pages with Eleventy at
+  request time, so it ships the project (`src/**`, `eleventy.config.mts`, `itsshops.config.mts`) and
+  **all of `node_modules/**`**, minus a `!node_modules/<pkg>/**` list of what it never loads
+  (bundlers/test tools, `@types`, native binaries for another arch, the React/PDF/email stack,
+  Stripe/Mailgun/Supabase, browser-only libraries). The list is the same in every customer
+  (starter `base/frontend/netlify.toml`) and keeps the function under Lambda's size limit.
+  **When a customer adds a dependency**, decide where it goes:
+  - loaded by the build (`eleventy.config.mts`, `itsshops.config.mts`, `src/_config/**`,
+    extensions, filters/shortcodes): **keep it** — excluding it breaks the preview at render time;
+  - only bundled into browser JS (`src/assets/scripts/`, e.g. a map or slider library) or only used
+    by tests/tooling/other functions: **add an exclude** (and put types/tools in
+    `devDependencies`).
+  A new dependency of core itself that the preview doesn't load goes into the starter's list and
+  every customer's `netlify.toml`.
 - **pdfkit's standard fonts must be shipped by hand** (`@react-pdf/renderer` ≥ 4.9, which uses
   upstream `pdfkit` 0.20 instead of `@react-pdf/pdfkit`): pdfkit loads the font metrics
   (Helvetica, … — `InvoicePdf.tsx` uses Helvetica) from `pdfkit/js/standard-fonts/*.cjs` via a

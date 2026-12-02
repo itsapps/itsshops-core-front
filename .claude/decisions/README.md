@@ -10,6 +10,8 @@ deliberately chose) — never a speculative or invented "why". Record a decision
 would otherwise re-litigate it: why a subsystem is shaped a certain way, why an obvious-looking
 alternative was rejected, a constraint discovered the hard way.
 
+- [own-eleventy-config-type.md](own-eleventy-config-type.md) — `EleventyConfig` declared in core
+  (Eleventy 3 has no types; `11ty.ts` typed filters string-only and only showed up under `npm link`).
 - [css-shipped-via-dist-no-exports.md](css-shipped-via-dist-no-exports.md) — CSS consumed via `dist/`
   paths; `exports` subpaths removed (postcss-import ignores `exports`).
 - [payment-permissions-policy-checkout-only.md](payment-permissions-policy-checkout-only.md) — Stripe

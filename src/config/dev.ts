@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { CoreConfig } from '../types';
-import type { EleventyConfig } from '11ty.ts'
+import type { EleventyConfig } from '../types/eleventy.js'
 
 export const setupDev = (eleventyConfig: EleventyConfig, config: CoreConfig) => {
   // Server options apply whenever --serve is used (Eleventy ignores them otherwise)

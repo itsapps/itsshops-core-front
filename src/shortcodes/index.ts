@@ -31,7 +31,7 @@ export const createShortcodes = (ctx: CoreContext) => {
   )
   eleventyConfig.addShortcode("vinofactImage", ((image: any, size: PictureSize, options?: PictureOptions) =>
     vinofactImage(image, size, options)
-  ) as any)
+  ))
 
   // Lightbox gallery: { gallery images, size, options }
   eleventyConfig.addShortcode("gallery", function (this: any, images: any[], size: PictureSize, options: GalleryOptions = {}) {
@@ -39,5 +39,5 @@ export const createShortcodes = (ctx: CoreContext) => {
     const t = (k: string) => translate(`gallery.${k}`, {}, locale)
     const chrome = { view: t('view'), close: t('close'), prev: t('previous'), next: t('next'), download: t('download'), dialog: t('carousel') }
     return renderGallery(imageBuilder, images, size, options, chrome)
-  } as any)
+  })
 }

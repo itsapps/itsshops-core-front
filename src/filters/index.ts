@@ -293,16 +293,16 @@ export const createFilters = (ctx: CoreContext) => {
   eleventyConfig.addFilter("formatVolumeList", function (mls: number[]) {
     return formatVolumeList(mls, config.units.volume, fmt(undefined, this.page))
   });
-  eleventyConfig.addFilter("filterByCategory", filterByCategory as any);
-  eleventyConfig.addFilter("filterGroupsForProducts", filterGroupsForProducts as any);
+  eleventyConfig.addFilter("filterByCategory", filterByCategory);
+  eleventyConfig.addFilter("filterGroupsForProducts", filterGroupsForProducts);
   eleventyConfig.addFilter("hasModule", (modules: any[], type: string) =>
     (modules ?? []).some((m: any) => m._type === type) as any
   );
-  eleventyConfig.addFilter("resolveProductRefs", resolveProductRefs as any);
-  eleventyConfig.addFilter("findById", findById as any);
-  eleventyConfig.addFilter("findByProductId", findByProductId as any);
-  eleventyConfig.addFilter("sortByVintage", sortByVintage as any);
-  eleventyConfig.addFilter("representativeVariant", representativeVariant as any);
+  eleventyConfig.addFilter("resolveProductRefs", resolveProductRefs);
+  eleventyConfig.addFilter("findById", findById);
+  eleventyConfig.addFilter("findByProductId", findByProductId);
+  eleventyConfig.addFilter("sortByVintage", sortByVintage);
+  eleventyConfig.addFilter("representativeVariant", representativeVariant);
   eleventyConfig.addFilter("imageUrl", (image, width, height, format, fit, bg) =>
     imageUrl(ctx.imageBuilder, image, width, height, format, fit, bg)
   );
@@ -311,13 +311,13 @@ export const createFilters = (ctx: CoreContext) => {
   );
   eleventyConfig.addFilter("imageSrcsetData", ((image: any, size: any) =>
     imageSrcsetData(ctx.imageBuilder, image, size)
-  ) as any);
+  ));
   eleventyConfig.addFilter("vinofactImageUrl", (url: string, width: number, height: number) =>
     vinofactImageUrl(url, width, height)
   );
   eleventyConfig.addFilter("vinofactSrcset", ((image: any, size: any) =>
     vinofactSrcset(image, size)
-  ) as any);
+  ));
   eleventyConfig.addFilter("stegaClean", stegaClean);
   eleventyConfig.addFilter("focalPoint", ((image: any) => {
     const hx = image?.hotspot?.x ?? 0.5
@@ -329,8 +329,8 @@ export const createFilters = (ctx: CoreContext) => {
     const x = (hx - cl) / (1 - cl - cr)
     const y = (hy - ct) / (1 - ct - cb)
     return { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) }
-  }) as any);
-  eleventyConfig.addFilter('limit', limit as any)
+  }));
+  eleventyConfig.addFilter('limit', limit)
   eleventyConfig.addFilter('formatDate', function (date: string, style?: Intl.DateTimeFormatOptions['dateStyle']) {
     return formatDate(date, fmt(undefined, this.page), style)
   })
@@ -345,10 +345,10 @@ export const createFilters = (ctx: CoreContext) => {
       const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb))
       return reverse ? -cmp : cmp
     })
-  }) as any)
+  }))
   eleventyConfig.addFilter('nl2br', nl2br)
   eleventyConfig.addFilter('paragraphs', paragraphs)
-  eleventyConfig.addFilter('postalCode', postalCode as any)
+  eleventyConfig.addFilter('postalCode', postalCode)
   eleventyConfig.addFilter('countryName', function (code: string) {
     return countryName(code, this.page?.lang || config.defaultLocale)
   })
@@ -382,7 +382,7 @@ export const createFilters = (ctx: CoreContext) => {
         ctx.translate(`shared:${key}`, { ...params, interpolation: { escapeValue: false } } as any, locale)),
       missing: missingWithdrawalData(input),
     }
-  }) as any)
+  }))
   // Generated privacy policy (privacyPolicyModule) from features, function-side services and
   // settings.company. Returns { policy, missing } — policy null when company data is incomplete.
   eleventyConfig.addFilter('privacyPolicy', (function (this: any, localeData: CmsLocaleData, module: any) {
@@ -422,10 +422,10 @@ export const createFilters = (ctx: CoreContext) => {
         ctx.translate(key, { ...params, interpolation: { escapeValue: false } } as any, locale)),
       missing: missingPrivacyData(input),
     }
-  }) as any)
+  }))
   eleventyConfig.addFilter('countryList', (function (this: any, locale?: string) {
     return countryList(locale || this.page?.lang || config.defaultLocale)
-  }) as any)
+  }))
   const portableTextExtCtx = {
     imageBuilder: ctx.imageBuilder,
     imageSizes: ctx.imageSizes,
@@ -464,8 +464,8 @@ export const createFilters = (ctx: CoreContext) => {
     const locale = this.page?.lang || config.defaultLocale
     return buildWebSiteSchema(settings, config, locale, schemaShopData((this as any).ctx?.cms?.[locale]), (img, w, h) => imageUrl(ctx.imageBuilder, img, w, h))
   })
-  eleventyConfig.addFilter('map', map as any)
-  eleventyConfig.addFilter('truncate', truncate as any)
+  eleventyConfig.addFilter('map', map)
+  eleventyConfig.addFilter('truncate', truncate)
 
   /** Resolves a Sanity document ID to its URL via urlMap.
    * Usage: {{ item._id | pageUrl }} */

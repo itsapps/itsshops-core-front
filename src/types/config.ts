@@ -1,7 +1,7 @@
 import type { ClientConfig } from '@sanity/client'
 import type { Locale, PermalinkTranslations } from './localization.js'
 import type { ResolveContext } from './context.js'
-import type { EleventyConfig } from '11ty.ts'
+import type { EleventyConfig } from './eleventy.js'
 import type { TranslatorFunction } from './t9n.js'
 import { type ImageUrlBuilder } from '@sanity/image-url'
 import type { VinofactField } from './vinofact.js'
