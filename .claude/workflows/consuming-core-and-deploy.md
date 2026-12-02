@@ -187,15 +187,21 @@ links need the manifest too. Fix (seen 2026-11-30 on a live shop):
    anything to Netlify. Typegen is not needed: the manifest is extracted from `sanity.config.ts`.
 2. Put the app id the command prints into the backend's `sanity.cli.ts` →
    `deployment: { appId: '<id>' }`. Without it the next run asks which registration to update, and a
-   wrong answer creates a second Studio entry in the Dashboard. The id is no secret. It is the **production** Studio's
-   id. The staging Studio shares `sanity.cli.ts` and isn't registered (only production needs
-   Dashboard / Content Agent). So never run the command with the staging URL.
+   wrong answer creates a second Studio entry in the Dashboard. The id is no secret.
+   **Staging Studio (optional, own registration):** staging shares `sanity.cli.ts`, so a fixed
+   production `appId` makes a run with the staging URL **overwrite the production registration**
+   (with the staging dataset's manifest). Pick the id by environment instead:
+   `appId: process.env.SANITY_ACTIVE_ENV === 'staging' ? '<staging-id>' : '<production-id>'`.
+   Register staging once with `SANITY_ACTIVE_ENV=staging npx sanity deploy --external --url
+   https://<staging-studio-host>` with `undefined` for staging (the CLI registers a new Studio and
+   prints its id), then put that id in. `SANITY_ACTIVE_ENV=staging` loads `.env` (+ `.env.staging`
+   if it exists) instead of `.env.production`, so the manifest uses the staging dataset.
 3. Open the Studio once from the Dashboard with an account that may deploy Studios. Check: the
    Content Agent no longer shows the version message. `npx sanity schema list` may still say "No
    schemas found" (seen 2026-11-30 with the Content Agent working), so don't use it as the check.
    Only if the agent doesn't know the content types: `npx sanity schema deploy` with the
    production env.
-4. **Repeat step 1 after every production Studio release** (schema change, `sanity` upgrade).
+4. **Repeat step 1 after every production Studio release** (staging: after a staging release, with `SANITY_ACTIVE_ENV=staging`) (schema change, `sanity` upgrade).
    Otherwise the Dashboard's manifest/schema goes stale. `--url` is only needed when the URL changes.
    We do it by hand. Automating it in the Studio's Netlify build (`sanity build && sanity deploy
    --external`) would need a Sanity **deploy token** as `SANITY_AUTH_TOKEN` in the production
