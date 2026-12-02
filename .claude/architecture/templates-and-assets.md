@@ -351,6 +351,14 @@ customer's `src/assets/scripts/index.ts` **if it exists**, else core's default (
 a full rebuild from that entry. Skipped in preview. So a customer can **override the whole client
 bundle** by providing its own `assets/scripts/index.ts` (typically re-exporting/extending core's).
 
+**Shipped as TypeScript source:** `src/scripts`, `src/shared` and `src/types` are copied to `dist/`
+as `.ts` (tsup `onSuccess`), and a customer's `tsc` (`moduleResolution: NodeNext`) checks them
+through `import '@itsapps/itsshops-core-front/scripts'`. So in those three folders every relative
+import carries a **`.js` extension** (`'./menu.js'`, `'../types/data.js'`; `/index.js` for a
+folder) — esbuild, tsup and vitest map it to the `.ts` file — and they import nothing outside the
+three folders: `types/data.ts` holds what the scripts need (e.g. `SearchImageData`, re-exported from
+`config.ts`), so the copied `config.ts`/`context.ts` stay unreachable from the scripts.
+
 The browser modules in `src/scripts/`, grouped by feature:
 
 - **cart**: `cart-store.ts`, `cart-ui.ts`, `cart-prices.ts` (the build's price map →
@@ -418,7 +426,8 @@ ship.
 
 ### A new deferred (browser) script
 1. Add `src/scripts/<name>.ts` exporting an `init…()`.
-2. Wire it into `src/scripts/index.ts` with a `data-*` DOM guard + lazy `import()`.
+2. Wire it into `src/scripts/index.ts` with a `data-*` DOM guard + lazy `import('./<name>.js')`
+   (relative imports with `.js`, see above).
 3. That's it for shipping — `onSuccess` copies `src/scripts` → `dist/scripts` (the fallback default
    entry), and esbuild bundles the entry on the customer build. No tsup entry / no `exports` needed.
 4. If it needs styles, add a CSS file per above.

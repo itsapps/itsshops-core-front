@@ -1,4 +1,4 @@
-import type { ValidatedCartItemResponse } from '../shared/checkout-api'
+import type { ValidatedCartItemResponse } from '../shared/checkout-api.js'
 
 const STORAGE_KEY = `itsshops_cart_${location.host}`
 const COUPON_STORAGE_KEY = `itsshops_coupon_${location.host}`

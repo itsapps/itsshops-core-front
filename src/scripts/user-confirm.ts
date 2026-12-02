@@ -1,5 +1,5 @@
-import type { ConfirmInput, ConfirmResult } from '../shared/user-api'
-import { setLocalUser } from './user-store'
+import type { ConfirmInput, ConfirmResult } from '../shared/user-api.js'
+import { setLocalUser } from './user-store.js'
 
 /**
  * Confirmation requires an explicit button click. Auto-firing on page load

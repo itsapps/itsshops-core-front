@@ -1,11 +1,11 @@
-import { clearCart } from './cart-store'
-import { cloneTemplate, fillSlot } from './template-utils'
-import { fillCartItem } from './cart-item-render'
-import { createPriceFormatter, pageFormatLocale } from './price'
-import { renderTotals } from './order-totals'
-import { takeOrderSnapshot, type OrderSnapshot } from './order-snapshot'
-import { clearPendingPayment } from './pending-payment'
-import { pollOrderNumber } from './order-status'
+import { clearCart } from './cart-store.js'
+import { cloneTemplate, fillSlot } from './template-utils.js'
+import { fillCartItem } from './cart-item-render.js'
+import { createPriceFormatter, pageFormatLocale } from './price.js'
+import { renderTotals } from './order-totals.js'
+import { takeOrderSnapshot, type OrderSnapshot } from './order-snapshot.js'
+import { clearPendingPayment } from './pending-payment.js'
+import { pollOrderNumber } from './order-status.js'
 
 const STRIPE_PARAMS = ['payment_intent', 'payment_intent_client_secret', 'redirect_status'] as const
 

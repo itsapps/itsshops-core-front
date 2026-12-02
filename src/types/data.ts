@@ -1,5 +1,14 @@
-import type { WithdrawalPeriodStart } from '../shared/withdrawal-instructions'
-import type { VinofactWine } from './vinofact'
+import type { WithdrawalPeriodStart } from '../shared/withdrawal-instructions.js'
+import type { VinofactWine } from './vinofact.js'
+
+/** Responsive image data for a search entry (`SearchBuildContext.imageSrcset`). */
+export type SearchImageData = {
+  src: string
+  srcset: string
+  sizes: string
+  width: number
+  height: number | undefined
+}
 
 type SanityImageHotspot = {
   _type: 'sanity.imageHotspot'
@@ -36,7 +45,7 @@ export type SearchItem = SearchEntry & {
   subtitle?: string | null
   /** Price in cents */
   price?: number | null
-  image?: import('./config').SearchImageData | null
+  image?: SearchImageData | null
 }
 
 /**

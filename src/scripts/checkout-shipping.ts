@@ -1,4 +1,4 @@
-import type { ShippingMethodResponse } from '../shared/checkout-api'
+import type { ShippingMethodResponse } from '../shared/checkout-api.js'
 
 export class CheckoutShipping {
   private container: HTMLElement

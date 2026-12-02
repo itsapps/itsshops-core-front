@@ -1,4 +1,4 @@
-import { initNewsletterForm } from './newsletter-subscribe'
+import { initNewsletterForm } from './newsletter-subscribe.js'
 
 /**
  * Footer newsletter trigger → `<dialog>` modal.

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { initOrderThanks } from '../order-thanks'
-import { saveOrderSnapshot, type OrderSnapshot } from '../order-snapshot'
+import { initOrderThanks } from '../order-thanks.js'
+import { saveOrderSnapshot, type OrderSnapshot } from '../order-snapshot.js'
 
 // Mirrors templates/overridable/order-thanks.njk + macros/cart.njk (rendered, de).
 const PAGE = `

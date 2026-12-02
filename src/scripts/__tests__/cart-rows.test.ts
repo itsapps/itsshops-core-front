@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest'
-import { focusAfterRemoval, syncRows } from '../cart-rows'
+import { focusAfterRemoval, syncRows } from '../cart-rows.js'
 
 const row = (id: string) => {
   const el = document.createElement('div')

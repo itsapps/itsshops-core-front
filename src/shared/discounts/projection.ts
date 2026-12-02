@@ -1,4 +1,4 @@
-import type { DiscountInput, ProductSelector } from './types'
+import type { DiscountInput, ProductSelector } from './types.js'
 
 /** One selector side with its references flattened to id arrays (`SelectorCriteria`). */
 const CRITERIA_PROJECTION = `{

@@ -8,7 +8,7 @@
  * know (a map, an embed) comes from the module's `extraSections` and renders after the embedded
  * content section. Bump `PRIVACY_POLICY_UPDATED` whenever the wording or a section condition changes.
  */
-import type { WithdrawalAddress, WithdrawalRichText, WithdrawalSegment } from './withdrawal-instructions'
+import type { WithdrawalAddress, WithdrawalRichText, WithdrawalSegment } from './withdrawal-instructions.js'
 
 /** "Stand" of the generated text (YYYY-MM). */
 export const PRIVACY_POLICY_UPDATED = '2026-11'

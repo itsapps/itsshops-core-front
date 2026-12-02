@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isHandedOver, pickupDeadline, wasReadyForPickup } from '../pickup'
+import { isHandedOver, pickupDeadline, wasReadyForPickup } from '../pickup.js'
 
 const TZ = 'Europe/Vienna'
 const shipped = (timestamp: string) => ({ type: 'fulfillment', status: 'shipped', timestamp })

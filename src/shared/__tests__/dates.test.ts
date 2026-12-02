@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { addDays, calendarDay, resolveTimeZone, toShopDay } from '../dates'
+import { addDays, calendarDay, resolveTimeZone, toShopDay } from '../dates.js'
 
 const TZ = 'Europe/Vienna'
 

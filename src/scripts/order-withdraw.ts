@@ -1,5 +1,5 @@
-import type { WithdrawInput } from '../shared/order-api'
-import { checkWithdrawText, validateEmail } from '../shared/validation'
+import type { WithdrawInput } from '../shared/order-api.js'
+import { checkWithdrawText, validateEmail } from '../shared/validation.js'
 
 type ErrorBody = { redirectUrl?: string; error?: { message?: string; details?: Record<string, string> } }
 

@@ -45,6 +45,9 @@ export default defineConfig({
     copySync('src/templates',          'dist/templates', { overwrite: true });
     copySync('src/scripts',            'dist/scripts',   { overwrite: true });
     copySync('src/shared',             'dist/shared',    { overwrite: true });
+    // Type-only imports of the shipped client scripts (`../types/data.js`, …) — consumers
+    // typecheck dist/scripts as source, so the types must sit next to them.
+    copySync('src/types',              'dist/types',     { overwrite: true });
     copySync('src/assets/css/base.css', 'dist/base.css', { overwrite: true });
     copySync('src/assets/css/carousel.css', 'dist/carousel.css', { overwrite: true });
     copySync('src/assets/css/theme.css', 'dist/theme.css', { overwrite: true });

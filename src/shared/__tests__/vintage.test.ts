@@ -1,7 +1,7 @@
 import { stegaEncodeSourceMap } from '@sanity/client/stega'
 import { describe, expect, it } from 'vitest'
 
-import { compareVintage, vintageFromVinofact } from '../vintage'
+import { compareVintage, vintageFromVinofact } from '../vintage.js'
 
 describe('compareVintage', () => {
   it('years desc, then N.V., then other text, then empty', () => {

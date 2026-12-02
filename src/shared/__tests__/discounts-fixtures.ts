@@ -1,4 +1,4 @@
-import type { DiscountInput, DiscountLine, SelectorLine } from '../discounts/types'
+import type { DiscountInput, DiscountLine, SelectorLine } from '../discounts/types.js'
 
 export function sel(overrides: Partial<SelectorLine> = {}): SelectorLine {
   return {

@@ -1,4 +1,4 @@
-import type { DiscountInput } from './types'
+import type { DiscountInput } from './types.js'
 
 /**
  * Two discounts stack iff each one's `combinesWith` contains the other's target. Two shipping

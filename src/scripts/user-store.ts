@@ -1,4 +1,4 @@
-import type { ExposedUser } from '../shared/user-api'
+import type { ExposedUser } from '../shared/user-api.js'
 
 const KEY = 'itsshops_user'
 

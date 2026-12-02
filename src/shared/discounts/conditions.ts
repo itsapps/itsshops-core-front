@@ -1,5 +1,5 @@
-import { calendarDay, DEFAULT_SHOP_TIMEZONE, toShopDay } from '../dates'
-import type { DiscountErrorCode, DiscountInput, DiscountLine } from './types'
+import { calendarDay, DEFAULT_SHOP_TIMEZONE, toShopDay } from '../dates.js'
+import type { DiscountErrorCode, DiscountInput, DiscountLine } from './types.js'
 
 /** What a condition sees: the discount, the cart, which lines the discount may apply to. */
 export interface ConditionContext {

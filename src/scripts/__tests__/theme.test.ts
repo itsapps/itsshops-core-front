@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { initThemeToggle } from '../theme-toggle'
+import { initThemeToggle } from '../theme-toggle.js'
 
 const LIGHT = '#FBFAF7'
 const DARK = '#26272E'
@@ -27,7 +27,7 @@ const flush = () => new Promise(r => setTimeout(r, 0)) // MutationObserver callb
 
 async function runInline() {
   vi.resetModules()
-  await import('../inline/theme')
+  await import('../inline/theme.js')
 }
 
 afterEach(() => { vi.restoreAllMocks() })

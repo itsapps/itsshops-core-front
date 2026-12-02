@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { safeRedirectPath } from '../safe-redirect'
+import { safeRedirectPath } from '../safe-redirect.js'
 
 const ORIGIN = 'https://shop.example'
 const FALLBACK = '/de/'

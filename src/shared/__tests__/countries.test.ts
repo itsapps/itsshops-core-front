@@ -1,7 +1,7 @@
 import isoCountries from 'i18n-iso-countries'
 import { describe, expect, it } from 'vitest'
 
-import { COUNTRY_CODES, isCountryCode } from '../countries'
+import { COUNTRY_CODES, isCountryCode } from '../countries.js'
 
 describe('COUNTRY_CODES', () => {
   it('equals the i18n-iso-countries alpha-2 list', () => {

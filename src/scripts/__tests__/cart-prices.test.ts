@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { displayPrices, loadCartPrices, resetCartPrices } from '../cart-prices'
-import { getDisplayTotal, getTotal, type CartItem } from '../cart-store'
-import type { CartPrices } from '../../types/data'
+import { displayPrices, loadCartPrices, resetCartPrices } from '../cart-prices.js'
+import { getDisplayTotal, getTotal, type CartItem } from '../cart-store.js'
+import type { CartPrices } from '../../types/data.js'
 
 const CART_KEY = `itsshops_cart_${location.host}`
 const item = (id: string, over: Partial<CartItem> = {}): CartItem => ({

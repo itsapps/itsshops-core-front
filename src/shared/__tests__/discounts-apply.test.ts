@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { evaluateDiscounts, waivesShipping } from '../discounts/apply'
-import { areCompatible } from '../discounts/combine'
-import type { PipelineInput } from '../discounts/types'
-import { bundleFreeShipping, discount, line } from './discounts-fixtures'
+import { evaluateDiscounts, waivesShipping } from '../discounts/apply.js'
+import { areCompatible } from '../discounts/combine.js'
+import type { PipelineInput } from '../discounts/types.js'
+import { bundleFreeShipping, discount, line } from './discounts-fixtures.js'
 
 const now = new Date('2026-11-20T12:00:00Z')
 const delivery = (price: number) => ({ price, methodType: 'delivery' as const })

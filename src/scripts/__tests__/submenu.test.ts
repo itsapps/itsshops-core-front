@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest'
-import { initSubmenus } from '../submenu'
+import { initSubmenus } from '../submenu.js'
 
 function setup() {
   document.body.innerHTML = `

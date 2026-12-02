@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { CheckoutSummary } from '../checkout-summary'
-import type { CartItem } from '../cart-store'
-import type { ValidatedCartItemResponse } from '../../shared/checkout-api'
+import { CheckoutSummary } from '../checkout-summary.js'
+import type { CartItem } from '../cart-store.js'
+import type { ValidatedCartItemResponse } from '../../shared/checkout-api.js'
 
 const ROW = `<div class="cart-item" data-cart-item>
   <img data-slot="image"><a data-slot="title"></a><span data-slot="subtitle" hidden></span>

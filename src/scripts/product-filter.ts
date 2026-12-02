@@ -30,7 +30,7 @@
  *   [data-filter-panel-close]  — closes the panel (close icon, "show results" button)
  */
 
-import { lockInertOutside } from './inert-lock'
+import { lockInertOutside } from './inert-lock.js'
 
 type FilterState = {
   attrs: Map<string, Set<string>>

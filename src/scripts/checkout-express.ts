@@ -11,8 +11,8 @@ import type {
   AddressInput,
   ValidatedCartItemResponse,
   AppliedDiscountResponse,
-} from '../shared/checkout-api'
-import type { CheckoutStripe } from './checkout-stripe'
+} from '../shared/checkout-api.js'
+import type { CheckoutStripe } from './checkout-stripe.js'
 
 // Stripe ExpressCheckout shapes (subset).
 type LineItem = { name: string; amount: number }

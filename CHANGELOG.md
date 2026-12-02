@@ -4,6 +4,17 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## Unreleased
+
+- **Fixed: customer `tsc` errors in core's client scripts.** A customer typechecking with
+  `moduleResolution: NodeNext` got TS2835 ("Relative import paths need explicit file extensions")
+  in `dist/scripts/index.ts`, and behind it missing `../types/data` modules. Relative imports in
+  `scripts/`, `shared/` and `types/` now carry `.js`, `src/types` ships to `dist/types`, and
+  `SearchImageData` moved to `types/data.ts` (still exported from the package root). No runtime
+  change.
+- **Upgrading:** nothing to change. A customer's own `src/assets/scripts/` should use `.js` on
+  relative imports too (`import('./map.js')`).
+
 ## 7.3.1
 
 Pair with core-back 8.x (no core-back change).

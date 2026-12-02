@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { initOrderWithdraw } from '../order-withdraw'
+import { initOrderWithdraw } from '../order-withdraw.js'
 
 const flush = () => new Promise((r) => setTimeout(r, 0))
 

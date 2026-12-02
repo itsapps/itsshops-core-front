@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { initGallery } from '../gallery' // vi.mock below is hoisted above this import
+import { initGallery } from '../gallery.js' // vi.mock below is hoisted above this import
 
 // Minimal embla stub: records event handlers and the selected index per instance.
 type Handler = () => void

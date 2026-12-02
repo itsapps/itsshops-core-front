@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
-import type { CartItem } from '../cart-store'
-import type { CartPrices } from '../../types/data'
-import { fillCartItem } from '../cart-item-render'
+import type { CartItem } from '../cart-store.js'
+import type { CartPrices } from '../../types/data.js'
+import { fillCartItem } from '../cart-item-render.js'
 
 const CART_KEY = `itsshops_cart_${location.host}`
 const item = (id: string, over: Partial<CartItem> = {}): CartItem => ({
@@ -72,7 +72,7 @@ describe('cart drawer', () => {
         <span data-cart-total></span>
       </div>
       <template id="cart-item-template">${ROW}</template>`
-    const { initCart } = await import('../cart-ui')
+    const { initCart } = await import('../cart-ui.js')
     initCart()
     // Let the inert drawer take focus in jsdom.
     document.getElementById('cart-sidebar')!.removeAttribute('inert')

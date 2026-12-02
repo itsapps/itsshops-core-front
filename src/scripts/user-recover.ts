@@ -1,5 +1,5 @@
-import type { RecoverInput, RecoverResult } from '../shared/user-api'
-import { hasCaptcha, ensureHcaptchaScript, getCaptchaToken, resetCaptcha } from './captcha'
+import type { RecoverInput, RecoverResult } from '../shared/user-api.js'
+import { hasCaptcha, ensureHcaptchaScript, getCaptchaToken, resetCaptcha } from './captcha.js'
 
 export function initUserRecover(): void {
   const root = document.querySelector<HTMLElement>('[data-user-recover]')

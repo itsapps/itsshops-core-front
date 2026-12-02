@@ -1,4 +1,4 @@
-import type { ProductSelector, SelectorCriteria, SelectorLine } from './types'
+import type { ProductSelector, SelectorCriteria, SelectorLine } from './types.js'
 
 const nonEmpty = (list: readonly unknown[] | null | undefined): boolean => !!list && list.length > 0
 

@@ -4,8 +4,8 @@ import {
   missingWithdrawalData,
   richToText,
   type WithdrawalInstructionsInput,
-} from '../withdrawal-instructions'
-import { serverT } from '../../netlify/utils/i18n'
+} from '../withdrawal-instructions.js'
+import { serverT } from '../../netlify/utils/i18n.js'
 
 const t = (key: string, params?: Record<string, string>) => serverT('de', key, params)
 

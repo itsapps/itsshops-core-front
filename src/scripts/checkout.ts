@@ -11,21 +11,21 @@ import {
   clearAppliedCouponCode,
   type CartItem,
   type CartChanges,
-} from './cart-store'
-import { mustReconfirm, expressMustReconfirm, renderChanges, changeMessages, type ChangeLabels } from './checkout-changes'
-import { calculatePayment, createPayment, CheckoutValidationError, CheckoutIOError } from './checkout-api'
-import { CheckoutForm } from './checkout-form'
-import { CheckoutShipping } from './checkout-shipping'
-import { CheckoutFulfillment } from './checkout-fulfillment'
-import { COUNTRY_CODES } from '../shared/countries'
-import { CheckoutSummary } from './checkout-summary'
-import { pageFormatLocale } from './price'
-import { CheckoutStripe } from './checkout-stripe'
-import { CheckoutExpress } from './checkout-express'
-import { CheckoutCoupon, shouldClearStoredCode, type CouponLabels } from './checkout-coupon'
-import { buildOrderSnapshot, saveOrderSnapshot, paymentIntentIdFromSecret } from './order-snapshot'
-import { savePendingPayment, reconcilePendingPayment } from './pending-payment'
-import type { CalculateResponse, CheckoutCartItem, CouponErrorResponse, SupportedCountry } from '../shared/checkout-api'
+} from './cart-store.js'
+import { mustReconfirm, expressMustReconfirm, renderChanges, changeMessages, type ChangeLabels } from './checkout-changes.js'
+import { calculatePayment, createPayment, CheckoutValidationError, CheckoutIOError } from './checkout-api.js'
+import { CheckoutForm } from './checkout-form.js'
+import { CheckoutShipping } from './checkout-shipping.js'
+import { CheckoutFulfillment } from './checkout-fulfillment.js'
+import { COUNTRY_CODES } from '../shared/countries.js'
+import { CheckoutSummary } from './checkout-summary.js'
+import { pageFormatLocale } from './price.js'
+import { CheckoutStripe } from './checkout-stripe.js'
+import { CheckoutExpress } from './checkout-express.js'
+import { CheckoutCoupon, shouldClearStoredCode, type CouponLabels } from './checkout-coupon.js'
+import { buildOrderSnapshot, saveOrderSnapshot, paymentIntentIdFromSecret } from './order-snapshot.js'
+import { savePendingPayment, reconcilePendingPayment } from './pending-payment.js'
+import type { CalculateResponse, CheckoutCartItem, CouponErrorResponse, SupportedCountry } from '../shared/checkout-api.js'
 
 function dispatch(name: string, detail?: unknown): void {
   document.dispatchEvent(new CustomEvent(name, { detail }))

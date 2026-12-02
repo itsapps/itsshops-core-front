@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { matchesSelector, isExcluded, withAncestors, hasCriteria } from '../discounts/selector'
-import { sel } from './discounts-fixtures'
+import { matchesSelector, isExcluded, withAncestors, hasCriteria } from '../discounts/selector.js'
+import { sel } from './discounts-fixtures.js'
 
 describe('matchesSelector', () => {
   it('an empty or missing selector matches every line', () => {

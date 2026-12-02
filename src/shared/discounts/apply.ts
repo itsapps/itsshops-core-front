@@ -1,7 +1,7 @@
-import { allocateLargestRemainder, allocateToChildren } from './allocate'
-import { areCompatible, pickCompatible, sortBySaving } from './combine'
-import { checkConditions } from './conditions'
-import { isExcluded, matchesSelector } from './selector'
+import { allocateLargestRemainder, allocateToChildren } from './allocate.js'
+import { areCompatible, pickCompatible, sortBySaving } from './combine.js'
+import { checkConditions } from './conditions.js'
+import { isExcluded, matchesSelector } from './selector.js'
 import type {
   AppliedDiscountResult,
   DiscountError,
@@ -13,7 +13,7 @@ import type {
   ProductSelector,
   ShippingDiscountResult,
   ShippingSelection,
-} from './types'
+} from './types.js'
 
 const TARGET_ORDER = { items: 0, order: 1, shipping: 2 } as const
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { syncCartFromServer, removeItems, getCart, emptyCartChanges, type CartItem } from '../cart-store'
-import { mustReconfirm, expressMustReconfirm, renderChanges, type ChangeLabels } from '../checkout-changes'
+import { syncCartFromServer, removeItems, getCart, emptyCartChanges, type CartItem } from '../cart-store.js'
+import { mustReconfirm, expressMustReconfirm, renderChanges, type ChangeLabels } from '../checkout-changes.js'
 
 const CART_KEY = `itsshops_cart_${location.host}`
 const item = (id: string, over: Partial<CartItem> = {}): CartItem => ({
@@ -134,7 +134,7 @@ describe('expressMustReconfirm', () => {
 
 describe('CheckoutExpress', () => {
   async function setup(over: Record<string, unknown> = {}) {
-    const { CheckoutExpress } = await import('../checkout-express')
+    const { CheckoutExpress } = await import('../checkout-express.js')
     const handlers: Record<string, (e: any) => any> = {}
     const element = { mount: vi.fn(), unmount: vi.fn(), update: vi.fn(), on: (name: string, fn: (e: any) => any) => { handlers[name] = fn } }
     const calc = {
@@ -220,7 +220,7 @@ describe('CheckoutExpress', () => {
 
 describe('CheckoutExpress — pickup', () => {
   async function setup() {
-    const { CheckoutExpress } = await import('../checkout-express')
+    const { CheckoutExpress } = await import('../checkout-express.js')
     const handlers: Record<string, (e: any) => any> = {}
     const element = { mount: vi.fn(), unmount: vi.fn(), destroy: vi.fn(), update: vi.fn(), on: (name: string, fn: (e: any) => any) => { handlers[name] = fn } }
     const create = vi.fn((_options: any) => element)
@@ -302,7 +302,7 @@ describe('CheckoutExpress — pickup', () => {
   })
 
   it('delivery mode: the sheet lists no pickup rate; only pickups → rejected', async () => {
-    const { buildPayloadFromCalculation } = await import('../checkout-express')
+    const { buildPayloadFromCalculation } = await import('../checkout-express.js')
     const { calc } = await setup()
     const payload = buildPayloadFromCalculation({ ...calc, selectedShippingMethodId: 'sm1' } as never, 'Versand')!
     expect(payload.shippingRates).toEqual([{ id: 'sm1', amount: 590, displayName: 'DPD' }])

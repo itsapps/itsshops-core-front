@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { CheckoutFulfillment } from '../checkout-fulfillment'
-import { CheckoutForm } from '../checkout-form'
-import { CheckoutShipping } from '../checkout-shipping'
-import type { ShippingMethodResponse } from '../../shared/checkout-api'
+import { CheckoutFulfillment } from '../checkout-fulfillment.js'
+import { CheckoutForm } from '../checkout-form.js'
+import { CheckoutShipping } from '../checkout-shipping.js'
+import type { ShippingMethodResponse } from '../../shared/checkout-api.js'
 
 const fmt = (c: number) => `€ ${(c / 100).toFixed(2)}`
 const labels = { delivery: 'Versand', free: 'kostenlos', readyIn: 'Abholbereit in: {time}', holdPeriod: '{days} Tage' }

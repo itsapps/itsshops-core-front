@@ -3,7 +3,7 @@
  * No runtime code — types only.
  */
 
-export type { UserRegistrationField } from '../types/user'
+export type { UserRegistrationField } from '../types/user.js'
 
 export type RegisterInput = {
   email: string

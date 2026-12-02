@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { CreatePaymentResponse } from '../../shared/checkout-api'
-import type { CartItem } from '../cart-store'
+import type { CreatePaymentResponse } from '../../shared/checkout-api.js'
+import type { CartItem } from '../cart-store.js'
 import {
   buildOrderSnapshot,
   paymentIntentIdFromSecret,
   saveOrderSnapshot,
   takeOrderSnapshot,
-} from '../order-snapshot'
+} from '../order-snapshot.js'
 
 const response = {
   clientSecret: 'pi_123_secret_abc',

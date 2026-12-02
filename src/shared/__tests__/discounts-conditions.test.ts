@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { checkConditions, isHintDiscount, isPriceDiscount, isUnconditional } from '../discounts/conditions'
-import type { DiscountInput, DiscountLine } from '../discounts/types'
-import { discount, line } from './discounts-fixtures'
+import { checkConditions, isHintDiscount, isPriceDiscount, isUnconditional } from '../discounts/conditions.js'
+import type { DiscountInput, DiscountLine } from '../discounts/types.js'
+import { discount, line } from './discounts-fixtures.js'
 
 const now = new Date('2026-11-20T12:00:00Z')
 

@@ -1,5 +1,5 @@
-import { hasCartChanges, type CartChanges } from './cart-store'
-import type { CalculateResponse } from '../shared/checkout-api'
+import { hasCartChanges, type CartChanges } from './cart-store.js'
+import type { CalculateResponse } from '../shared/checkout-api.js'
 
 export type ChangeLabels = {
   intro: string

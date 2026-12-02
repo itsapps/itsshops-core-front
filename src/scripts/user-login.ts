@@ -1,6 +1,6 @@
-import type { LoginInput, LoginResult } from '../shared/user-api'
-import { setLocalUser } from './user-store'
-import { safeRedirectPath } from '../shared/safe-redirect'
+import type { LoginInput, LoginResult } from '../shared/user-api.js'
+import { setLocalUser } from './user-store.js'
+import { safeRedirectPath } from '../shared/safe-redirect.js'
 
 export function initUserLogin(): void {
   const root = document.querySelector<HTMLElement>('[data-user-login]')

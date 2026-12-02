@@ -1,6 +1,6 @@
-import type { RegisterInput, RegisterResult } from '../shared/user-api'
-import { validateEmail, validatePassword } from '../shared/validation'
-import { hasCaptcha, ensureHcaptchaScript, getCaptchaToken, resetCaptcha } from './captcha'
+import type { RegisterInput, RegisterResult } from '../shared/user-api.js'
+import { validateEmail, validatePassword } from '../shared/validation.js'
+import { hasCaptcha, ensureHcaptchaScript, getCaptchaToken, resetCaptcha } from './captcha.js'
 
 const REQUIRED_INPUTS_FOR_FIELD: Record<string, string[]> = {
   prename: ['prename'],

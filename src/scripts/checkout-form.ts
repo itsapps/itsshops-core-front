@@ -1,5 +1,5 @@
-import type { AddressInput } from '../shared/checkout-api'
-import { validateEmail } from '../shared/validation'
+import type { AddressInput } from '../shared/checkout-api.js'
+import { validateEmail } from '../shared/validation.js'
 
 // Manual form requires prename + lastname for UX, then combines them into `name`
 // before sending to the server. The server only requires `name`.

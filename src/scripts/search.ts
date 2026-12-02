@@ -1,6 +1,6 @@
 import MiniSearch from 'minisearch'
-import type { SearchItem } from '../types/data'
-import { createPriceFormatter, pageFormatLocale } from './price'
+import type { SearchItem } from '../types/data.js'
+import { createPriceFormatter, pageFormatLocale } from './price.js'
 
 type SearchResult = SearchItem & { score: number }
 

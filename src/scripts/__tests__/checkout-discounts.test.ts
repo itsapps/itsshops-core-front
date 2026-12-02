@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest'
-import { CheckoutCoupon, shouldClearStoredCode, type CouponLabels } from '../checkout-coupon'
-import { renderTotals } from '../order-totals'
-import { buildLineItems } from '../checkout-express'
-import type { AppliedDiscountResponse, TotalsResponse } from '../../shared/checkout-api'
+import { CheckoutCoupon, shouldClearStoredCode, type CouponLabels } from '../checkout-coupon.js'
+import { renderTotals } from '../order-totals.js'
+import { buildLineItems } from '../checkout-express.js'
+import type { AppliedDiscountResponse, TotalsResponse } from '../../shared/checkout-api.js'
 
 const code = (over: Partial<AppliedDiscountResponse> = {}): AppliedDiscountResponse =>
   ({ title: 'Sommer', code: 'SUMMER', trigger: 'code', target: 'order', amount: 300, ...over })

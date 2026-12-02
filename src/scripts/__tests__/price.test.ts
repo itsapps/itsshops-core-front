@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createPriceFormatter } from '../price'
+import { createPriceFormatter } from '../price.js'
 
 // Intl output uses narrow no-break spaces in some locales — normalise for comparison.
 const norm = (s: string) => s.replace(/[  ]/g, ' ')

@@ -1,6 +1,6 @@
-import type { NewsletterSubscribeInput } from '../shared/newsletter-api'
-import { validateEmail } from '../shared/validation'
-import { hasCaptcha, ensureHcaptchaScript, getCaptchaToken, resetCaptcha } from './captcha'
+import type { NewsletterSubscribeInput } from '../shared/newsletter-api.js'
+import { validateEmail } from '../shared/validation.js'
+import { hasCaptcha, ensureHcaptchaScript, getCaptchaToken, resetCaptcha } from './captcha.js'
 
 /**
  * Standalone newsletter signup form. Progressive enhancement: posts the email

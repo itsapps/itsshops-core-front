@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest'
-import { initMenu } from '../menu'
+import { initMenu } from '../menu.js'
 
 // jsdom has no layout: stub the toggle's getClientRects to say whether it is rendered.
 function setRendered(btn: HTMLElement, rendered: boolean) {

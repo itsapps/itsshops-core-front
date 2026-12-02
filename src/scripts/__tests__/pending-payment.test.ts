@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { lookupOrderStatus } from '../order-status'
+import type { lookupOrderStatus } from '../order-status.js'
 import {
   cartSignature,
   savePendingPayment,
   clearPendingPayment,
   reconcilePendingPayment,
   resetPendingPaymentForTests,
-} from '../pending-payment'
+} from '../pending-payment.js'
 
 const CART_KEY = `itsshops_cart_${location.host}`
 const MARKER_KEY = `itsshops_pending_payment_${location.host}`

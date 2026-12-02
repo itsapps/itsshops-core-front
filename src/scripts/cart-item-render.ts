@@ -1,5 +1,5 @@
-import type { CartItem } from './cart-store'
-import { fillSlot, fillImageSlot, fillLinkSlot } from './template-utils'
+import type { CartItem } from './cart-store.js'
+import { fillSlot, fillImageSlot, fillLinkSlot } from './template-utils.js'
 
 /** The display fields of a cart line — what an item row (cart, checkout, order thanks) shows. */
 export type CartItemDisplay = Pick<CartItem, 'title' | 'subtitle' | 'imageUrl' | 'url' | 'price' | 'quantity'>

@@ -1,12 +1,12 @@
-import { addItem, removeItem, updateQuantity, getCart, getCount, getDisplayTotal } from './cart-store'
-import { cloneTemplate } from './template-utils'
-import { fillCartItem } from './cart-item-render'
-import { syncRows } from './cart-rows'
-import { displayPrices, loadCartPrices } from './cart-prices'
-import type { CartPrices } from '../types/data'
-import { createPriceFormatter, pageFormatLocale } from './price'
-import { lockInertOutside } from './inert-lock'
-import { reconcilePendingPayment } from './pending-payment'
+import { addItem, removeItem, updateQuantity, getCart, getCount, getDisplayTotal } from './cart-store.js'
+import { cloneTemplate } from './template-utils.js'
+import { fillCartItem } from './cart-item-render.js'
+import { syncRows } from './cart-rows.js'
+import { displayPrices, loadCartPrices } from './cart-prices.js'
+import type { CartPrices } from '../types/data.js'
+import { createPriceFormatter, pageFormatLocale } from './price.js'
+import { lockInertOutside } from './inert-lock.js'
+import { reconcilePendingPayment } from './pending-payment.js'
 
 let cartSidebar: HTMLElement | null = null
 let lastCartTrigger: HTMLElement | null = null

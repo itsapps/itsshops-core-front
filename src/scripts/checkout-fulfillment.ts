@@ -1,4 +1,4 @@
-import type { ShippingMethodResponse } from '../shared/checkout-api'
+import type { ShippingMethodResponse } from '../shared/checkout-api.js'
 
 /**
  * "Delivery or pickup" choice (`[data-checkout-fulfillment]`): a "Versand" radio plus one per

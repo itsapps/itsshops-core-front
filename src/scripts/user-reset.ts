@@ -1,5 +1,5 @@
-import type { ResetInput, ResetResult } from '../shared/user-api'
-import { deleteLocalUser } from './user-store'
+import type { ResetInput, ResetResult } from '../shared/user-api.js'
+import { deleteLocalUser } from './user-store.js'
 
 export function initUserReset(): void {
   const root = document.querySelector<HTMLElement>('[data-user-reset]')

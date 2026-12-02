@@ -1,6 +1,6 @@
-import type { CartPrices } from '../types/data'
-import type { CartItem } from './cart-store'
-import { calendarDay } from '../shared/dates'
+import type { CartPrices } from '../types/data.js'
+import type { CartItem } from './cart-store.js'
+import { calendarDay } from '../shared/dates.js'
 
 /** variantId → current unit price (cents), only for lines that show a discount. */
 export type DisplayPrices = Map<string, number>

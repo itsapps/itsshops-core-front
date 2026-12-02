@@ -1,7 +1,7 @@
-import type { AddressInput, CreatePaymentResponse } from '../shared/checkout-api'
-import type { CartItem } from './cart-store'
-import type { CartItemDisplay } from './cart-item-render'
-import type { TotalsData } from './order-totals'
+import type { AddressInput, CreatePaymentResponse } from '../shared/checkout-api.js'
+import type { CartItem } from './cart-store.js'
+import type { CartItemDisplay } from './cart-item-render.js'
+import type { TotalsData } from './order-totals.js'
 
 /**
  * Order summary handed from the checkout to the order-thanks page across the Stripe redirect.

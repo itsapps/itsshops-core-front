@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import de11ty from '../../i18n/translations/de_11ty'
-import en11ty from '../../i18n/translations/en_11ty'
-import de11tyInformal from '../../i18n/translations/de_11ty.informal'
-import { mergeTranslations } from '../../i18n/merge-translations'
+import de11ty from '../../i18n/translations/de_11ty.js'
+import en11ty from '../../i18n/translations/en_11ty.js'
+import de11tyInformal from '../../i18n/translations/de_11ty.informal.js'
+import { mergeTranslations } from '../../i18n/merge-translations.js'
 import {
   buildPrivacyPolicy,
   missingPrivacyData,
   type PrivacyPolicyInput,
   type PrivacyPolicy,
-} from '../privacy-policy'
-import { richToText } from '../withdrawal-instructions'
+} from '../privacy-policy.js'
+import { richToText } from '../withdrawal-instructions.js'
 
 /** Minimal i18next stand-in: dot-path lookup + {{param}} interpolation; the key when missing. */
 const translator = (strings: object) => (key: string, params: Record<string, string> = {}) => {

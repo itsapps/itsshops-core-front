@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { lookupOrderStatus, pollOrderNumber, type OrderStatusLookup } from '../order-status'
+import { lookupOrderStatus, pollOrderNumber, type OrderStatusLookup } from '../order-status.js'
 
 const PI = 'pi_3TRUr5ImdKLyyYu027p4gDQp'
 const json = (status: number, body: unknown) =>

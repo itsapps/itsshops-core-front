@@ -1,5 +1,5 @@
-import { clearCart, getCart, type CartItem } from './cart-store'
-import { lookupOrderStatus } from './order-status'
+import { clearCart, getCart, type CartItem } from './cart-store.js'
+import { lookupOrderStatus } from './order-status.js'
 
 /**
  * Pending-payment marker: clears a cart whose payment completed although the customer never reached

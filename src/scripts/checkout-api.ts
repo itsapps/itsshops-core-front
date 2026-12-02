@@ -4,7 +4,7 @@ import type {
   CheckoutCartItem,
   AddressInput,
   ErrorResponse,
-} from '../shared/checkout-api'
+} from '../shared/checkout-api.js'
 
 const MAX_RETRIES = 3
 const BASE_DELAY = 500

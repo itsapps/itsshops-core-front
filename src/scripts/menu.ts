@@ -1,4 +1,4 @@
-import { lockInertOutside } from './inert-lock'
+import { lockInertOutside } from './inert-lock.js'
 
 export function initMenu() {
   document.querySelectorAll<HTMLButtonElement>('[data-menu-toggle]').forEach(btn => {

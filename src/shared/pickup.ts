@@ -2,7 +2,7 @@
 // webhook. Browser-safe (no `process.env`): the time zone is a parameter. core-back has the same
 // `pickupDeadline` (`src/utils/pickup.ts`, same test table); the packages share no code.
 
-import { calendarDate } from './dates'
+import { calendarDate } from './dates.js'
 
 export type PickupMethodType = 'delivery' | 'pickup'
 

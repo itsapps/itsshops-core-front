@@ -1,5 +1,5 @@
-import type { AppliedDiscountResponse, CalculateResponse, CouponErrorResponse } from '../shared/checkout-api'
-import { fill } from './checkout-changes'
+import type { AppliedDiscountResponse, CalculateResponse, CouponErrorResponse } from '../shared/checkout-api.js'
+import { fill } from './checkout-changes.js'
 
 export type CouponLabels = {
   apply: string

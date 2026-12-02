@@ -1,5 +1,5 @@
-import type { CalculateResponse } from '../shared/checkout-api'
-import { cloneTemplate, fillSlot } from './template-utils'
+import type { CalculateResponse } from '../shared/checkout-api.js'
+import { cloneTemplate, fillSlot } from './template-utils.js'
 
 export type TotalsLabels = {
   subtotal: string

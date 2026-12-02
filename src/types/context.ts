@@ -1,6 +1,6 @@
-import type { BoundLocalizers } from '../data/localizers'
-import type { Locale } from './localization'
-import type { TranslatorParams } from './t9n'
+import type { BoundLocalizers } from '../data/localizers.js'
+import type { Locale } from './localization.js'
+import type { TranslatorParams } from './t9n.js'
 
 export type ResolvedAction = {
   title: string

@@ -1,14 +1,14 @@
 import type { ClientConfig } from '@sanity/client'
-import type { Locale, PermalinkTranslations } from './localization'
-import type { ResolveContext } from './context'
+import type { Locale, PermalinkTranslations } from './localization.js'
+import type { ResolveContext } from './context.js'
 import type { EleventyConfig } from '11ty.ts'
-import type { TranslatorFunction } from './t9n'
+import type { TranslatorFunction } from './t9n.js'
 import { type ImageUrlBuilder } from '@sanity/image-url'
-import type { VinofactField } from './vinofact'
+import type { VinofactField } from './vinofact.js'
 import type { PortableTextHtmlComponents } from '@portabletext/to-html'
-import type { CmsData, SearchEntry } from './data'
-import type { PictureSize, PictureOptions } from '../image'
-import type { ResolvedVariant, SanityImageInput } from './data'
+import type { CmsData, SearchEntry, SearchImageData } from './data.js'
+import type { PictureSize, PictureOptions } from '../image/index.js'
+import type { ResolvedVariant, SanityImageInput } from './data.js'
 
 export type PortableTextExtensionContext = {
   imageBuilder: ImageUrlBuilder
@@ -134,7 +134,7 @@ export type VinofactInput = Omit<VinofactConfig, 'integration'>
 
 // ─── Features ────────────────────────────────────────────────────────────────
 
-import type { UserRegistrationField } from './user'
+import type { UserRegistrationField } from './user.js'
 
 /** Fully resolved internal feature config — all fields guaranteed present. */
 export type Features = {
@@ -263,13 +263,8 @@ export type Js = {
 
 // ─── Search ───────────────────────────────────────────────────────────────────
 
-export type SearchImageData = {
-  src: string
-  srcset: string
-  sizes: string
-  width: number
-  height: number | undefined
-}
+// Lives in data.ts (the shipped client scripts read it there without pulling in config.ts).
+export type { SearchImageData } from './data.js'
 
 export type SearchBuildContext = {
   /** Build a Sanity CDN URL for a resolved image. Returns empty string when image is absent. */
@@ -531,10 +526,10 @@ export type CoreConfig = {
   features: Features
   permalinks: Partial<Record<Locale, PermalinkTranslations>>
   resolvedPermalinks: Record<Locale, Required<PermalinkTranslations>>
-  userPaths: Record<Locale, import('./localization').UserPaths>
+  userPaths: Record<Locale, import('./localization.js').UserPaths>
   translations: Record<string, any>
   /** German form of address, from `SHOP_FORMALITY` (see `i18n/formality.ts`) */
-  formality: import('../i18n/formality').Formality
+  formality: import('../i18n/formality.js').Formality
   /** Opt-in Intl tag per locale for formatting, from `SHOP_FORMAT_LOCALES` (see `i18n/format-locale.ts`) */
   formatLocales: Partial<Record<Locale, string>>
   /** Shop IANA time zone, from `SHOP_TIMEZONE` (default `Europe/Vienna`) — discount periods are whole days in it */

@@ -1,5 +1,5 @@
-import { ORDER_STATUS_PATH, type OrderStatusResult } from '../shared/order-api'
-import { isPaymentIntentId } from '../shared/validation'
+import { ORDER_STATUS_PATH, type OrderStatusResult } from '../shared/order-api.js'
+import { isPaymentIntentId } from '../shared/validation.js'
 
 export type OrderStatusLookup =
   /** The payment webhook has created the order. */
