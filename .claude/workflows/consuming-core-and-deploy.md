@@ -180,35 +180,43 @@ a registered **manifest** it knows neither its version nor its schema. Its **Con
 says *"Studio requires v5.1.0+ for Content Agent"*, even on Sanity 6. Media Library's "in use"
 links need the manifest too. Fix (seen 2026-11-30 on a live shop):
 
-1. From the backend folder, with the **production** env (deploy uses `.env.production` → dataset
-   `production`):
-   `npx sanity deploy --external --url https://<production-studio-host>` (the project's own CLI, so the manifest matches the Studio's `sanity` version; `sanity@latest` makes npx install the newest release separately and can fail on its dependencies). This registers
-   the Studio (an app id, e.g. `wwwmtw…`) and uploads its manifest. It **doesn't build or upload**
-   anything to Netlify. Typegen is not needed: the manifest is extracted from `sanity.config.ts`.
-2. Put the app id the command prints into the backend's `sanity.cli.ts` →
-   `deployment: { appId: '<id>' }`. Without it the next run asks which registration to update, and a
-   wrong answer creates a second Studio entry in the Dashboard. The id is no secret.
-   **Staging Studio (optional, own registration):** staging shares `sanity.cli.ts`, so a fixed
-   production `appId` makes a run with the staging URL **overwrite the production registration**
-   (with the staging dataset's manifest). Pick the id by environment instead:
-   `appId: process.env.SANITY_ACTIVE_ENV === 'staging' ? '<staging-id>' : '<production-id>'`.
-   Register staging once with `SANITY_ACTIVE_ENV=staging npx sanity deploy --external --url
-   https://<staging-studio-host>` with `undefined` for staging (the CLI registers a new Studio and
-   prints its id), then put that id in. `SANITY_ACTIVE_ENV=staging` loads `.env` (+ `.env.staging`
-   if it exists) instead of `.env.production`, so the manifest uses the staging dataset.
-3. Open the Studio once from the Dashboard with an account that may deploy Studios. Check: the
+Each registered Studio (production, optionally staging) has its own **app id**. The id is no
+secret and lives in the environment, not in code: `sanity.cli.ts` →
+`deployment: { appId: process.env.SANITY_STUDIO_APP_ID }`.
+
+1. **Once per Studio — create the registration by hand**, after the Studio is reachable on
+   Netlify. From the backend folder, with no app id set for that environment:
+   `npx sanity deploy --external --url https://<studio-host>` (the project's own CLI — so the
+   manifest matches the Studio's `sanity` version; `sanity@latest` makes npx install the newest
+   release separately and can fail on its dependencies). It registers the Studio, uploads schema
+   + manifest (extracted from `sanity.config.ts`, no typegen) and prints the app id. It **doesn't
+   build or upload** anything to Netlify. `deploy` runs in production mode, so it loads `.env` +
+   `.env.production` (dataset `production`); for the staging Studio prefix
+   `SANITY_ACTIVE_ENV=staging` (loads only `.env` → the staging dataset). Source:
+   `@sanity/cli` `injectEnvVariables` (`build`/`deploy` → `production`, else `development`,
+   `SANITY_ACTIVE_ENV` wins).
+2. **Put the id into the environment:** `SANITY_STUDIO_APP_ID=<id>` in that Studio's Netlify
+   project env, and locally `.env.production` (production) / `.env` (staging). Without an id
+   the next run asks which registration to update — a wrong answer overwrites the other Studio's
+   registration (seen 2026-12-02: a staging run with a hard-coded production id put the staging
+   manifest on the production registration).
+3. **Automatic from then on:** a Sanity **deploy token** (Manage → project → API → Tokens, role
+   "Deploy Studio") as `SANITY_AUTH_TOKEN` in each registered Studio's Netlify env, and the build
+   command in the backend's `netlify.toml`:
+   `npm run build && if [ -n "$SANITY_AUTH_TOKEN" ]; then npx sanity deploy --external; fi`.
+   Every build then refreshes schema + manifest; a failing registration fails the build (Studio
+   and Dashboard don't drift apart silently); without a token it only builds. The token is
+   allowed there: without the `SANITY_STUDIO_` prefix it isn't bundled (core-back `CLAUDE.md` →
+   credential rule); anyone with access to the customer's Netlify account can read it, and it can
+   only deploy Studios/schemas, not touch content. Without the token: run step 1's command (no
+   `--url`) by hand after every Studio release with a schema change or `sanity` upgrade.
+4. Open the Studio once from the Dashboard with an account that may deploy Studios. Check: the
    Content Agent no longer shows the version message. `npx sanity schema list` may still say "No
    schemas found" (seen 2026-11-30 with the Content Agent working), so don't use it as the check.
    Only if the agent doesn't know the content types: `npx sanity schema deploy` with the
-   production env.
-4. **Repeat step 1 after every production Studio release** (staging: after a staging release, with `SANITY_ACTIVE_ENV=staging`) (schema change, `sanity` upgrade).
-   Otherwise the Dashboard's manifest/schema goes stale. `--url` is only needed when the URL changes.
-   We do it by hand. Automating it in the Studio's Netlify build (`sanity build && sanity deploy
-   --external`) would need a Sanity **deploy token** as `SANITY_AUTH_TOKEN` in the production
-   Studio's Netlify env (staging: also `SANITY_ACTIVE_ENV=staging` in the branch context). That is
-   allowed: without the `SANITY_STUDIO_` prefix it isn't bundled (core-back `CLAUDE.md` → credential
-   rule); anyone with access to the customer's Netlify account can read it, and it can only deploy
-   Studios/schemas, not touch content. Not set up so far — a choice, not a rule.
+   production env. A registered Studio opens inside the Dashboard at
+   `https://www.sanity.io/@<org>/studio/<appId>/` (on 2026-12-02 the Dashboard's studio list
+   opened the bare Studio URL in a new tab instead).
 
 ### Node.js version
 

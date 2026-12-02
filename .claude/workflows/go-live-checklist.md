@@ -45,9 +45,10 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
 - [ ] **Integrations** (toolbar plug icon, as administrator) in the **production** Studio: the
       production `SERVER_FUNCTIONS_SECRET`, the production build hook, the Vinofact token
       (vinofact shops). Check: Deploy → "Build requested"; a test mail from an order.
-- [ ] **Register the production Studio with Sanity** (`sanity deploy --external`, app id into
-      `sanity.cli.ts`): without it the Dashboard's Content Agent and Media Library don't work.
-      Repeat after every production Studio release. Steps: `consuming-core-and-deploy.md` →
+- [ ] **Register the production Studio with Sanity** (`sanity deploy --external` once, app id
+      as `SANITY_STUDIO_APP_ID` in the Studio's Netlify env + `.env.production`, deploy token as
+      `SANITY_AUTH_TOKEN` so every build re-registers): without it the Dashboard's Content Agent and Media Library don't work.
+      Without the token: repeat by hand after every production Studio release. Steps: `consuming-core-and-deploy.md` →
       "Registering the production Studio with Sanity".
 
 - [ ] **Settings → Company:** name, address, email, phone, **VAT ID** (no placeholder), owner;
