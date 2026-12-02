@@ -46,7 +46,8 @@ site-wide hCaptcha CSP, privacy policy lists only the user forms); register/reco
 `checkout` gates the Stripe flow, the order pages and the withdrawal form (+ its menu link and legal
 texts); core-back's `features.shop.checkout` must match (it hides the checkout-only shop settings). `vinofact.fields` lists extra wine fields to fetch (`VinofactField` in `src/types/vinofact.ts`; an
 unknown name — e.g. the old `normClassifications`, now `qualityGrades` — is dropped silently, and
-the Eleventy build doesn't typecheck the config, so run `tsc` in the customer repo);
+the Eleventy build doesn't typecheck the config, so run `tsc` in the customer repo — how without its own `typescript`:
+`templates-and-assets.md` → "Shipped as TypeScript source");
 the connection comes from env only — `VINOFACT_API_TOKEN` + `VINOFACT_PROFILE_SLUG` (required),
 `VINOFACT_API_URL` (optional, only its origin counts, default `https://www.vinofact.com`; for a
 local VinoFact dev server). Backend feature flags are a superset — keep both

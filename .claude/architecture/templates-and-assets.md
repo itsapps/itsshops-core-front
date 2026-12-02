@@ -358,6 +358,9 @@ import carries a **`.js` extension** (`'./menu.js'`, `'../types/data.js'`; `/ind
 folder) — esbuild, tsup and vitest map it to the `.ts` file — and they import nothing outside the
 three folders: `types/data.ts` holds what the scripts need (e.g. `SearchImageData`, re-exported from
 `config.ts`), so the copied `config.ts`/`context.ts` stay unreachable from the scripts.
+A customer frontend usually doesn't install `typescript` (`npx tsc` then prints "This is not the
+tsc command you are looking for") — typecheck it with core-front's compiler,
+`<core-front>/node_modules/.bin/tsc --noEmit -p .`, or `npx -p typescript tsc --noEmit -p .`.
 
 The browser modules in `src/scripts/`, grouped by feature:
 
