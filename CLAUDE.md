@@ -174,8 +174,12 @@ module or the starter's `extensions.mts`, and core offers only generic infrastru
 click-to-load mechanism, the `schemas` bundle). Owner, 2026-11-19.
 
 **Tests:** core tests its own behaviour (macros, templates, data layer, functions — `npm run test`).
-A customer tests only what it changes itself (template overrides, extensions, own modules), not
-core again. Tests that only read built HTML run in Vitest on `dist/` (in `tests/site/` — a folder
+A customer tests only code of its own (template overrides, extensions, own functions), not core
+again — and nothing that `npm run build` or the Studio already checks: no "does it build" smoke
+test, no dataset content checks (menus, settings — core-back's validation covers them; the shop's
+configuration is checked by test orders, `workflows/go-live-checklist.md`). A customer runs core's
+integration suites (`./test-utils`) where it has checkout or `wc-api`. No own code → no tests,
+no Vitest. Tests that only read built HTML run in Vitest on `dist/` (in `tests/site/` — a folder
 named `dist` is gitignored; parse with `jsdom`, a `test:dist` script that builds first) — no browser runner (Playwright) for checks without
 interaction. Owner, 2026-12-02.
 

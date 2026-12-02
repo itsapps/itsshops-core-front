@@ -105,6 +105,9 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
 
 ## Tests on the live configuration
 
+- [ ] Every enabled country has a shipping method and a tax rule for each tax category in use
+      (Shop settings → countries / tax): a test order to a second country if more than one is
+      enabled.
 - [ ] Test orders (card, Apple/Google Pay, EPS; pickup if offered): confirmation shows order date,
       payment method, shipping method, full withdrawal instructions, warranty notice, company footer;
       the shop inbox gets the separate new-order mail (German, Studio button, Reply-To customer).
