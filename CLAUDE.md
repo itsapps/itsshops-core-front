@@ -173,6 +173,12 @@ module's type: anything a starter module needs on top (e.g. `FAQPage` JSON-LD) i
 module or the starter's `extensions.mts`, and core offers only generic infrastructure (e.g. a
 click-to-load mechanism, the `schemas` bundle). Owner, 2026-11-19.
 
+**Tests:** core tests its own behaviour (macros, templates, data layer, functions — `npm run test`).
+A customer tests only what it changes itself (template overrides, extensions, own modules), not
+core again. Tests that only read built HTML run in Vitest on `dist/` (parse with `jsdom`, a
+`test:dist` script that builds first) — no browser runner (Playwright) for checks without
+interaction. Owner, 2026-12-02.
+
 ## No credentials in the Studio bundle
 
 The Studio is a public SPA: every `SANITY_STUDIO_*` var and everything in a customer's
