@@ -46,7 +46,7 @@ export type EnvVars = {
 
   // Preview
   IS_PREVIEW:          string | undefined  // 'true' | 'false'
-  PREVIEW_PERSPECTIVE: string | undefined  // 'drafts' | 'published'
+  PREVIEW_PERSPECTIVE: string | undefined  // 'drafts' | 'published' | version stack 'agent-…,drafts'
   PREVIEW_TYPE:        string | undefined  // document type, e.g. 'page' | 'post'
   PREVIEW_ID:          string | undefined
   PREVIEW_LOCALE:      string | undefined

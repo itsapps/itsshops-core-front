@@ -60,7 +60,7 @@ describe('preview-enable', () => {
     expect(html).toContain(`location.replace(${JSON.stringify(redirectTo)})`)
     const nonce = html.match(/<script nonce="([^"]+)">/)?.[1]
     expect(res.headers.get('content-security-policy')).toBe(
-      `frame-ancestors https://studio.example; default-src 'none'; script-src 'nonce-${nonce}'`,
+      `frame-ancestors https://studio.example https://www.sanity.io; default-src 'none'; script-src 'nonce-${nonce}'`,
     )
     expect(res.headers.get('cache-control')).toBe('private, no-store')
   })

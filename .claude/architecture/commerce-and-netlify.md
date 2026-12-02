@@ -533,8 +533,11 @@ draft content. Flow (core-back `presentation/index.ts` sets `previewMode: { enab
    `settings.homePageId`) → 400. **No `x-preview-session` header → loader page** (no draft content):
    it reads the token, re-fetches the same URL with the header and `document.write`s the result;
    no token → "Preview session expired — reload the Presentation tool". Invalid/expired header →
-   401. Valid → Eleventy render (`process.env.PREVIEW_*`; perspective `published` stays, anything
-   else → `drafts`). Errors → fixed text, never input echoed into the HTML.
+   401. Valid → Eleventy render (`process.env.PREVIEW_*`; perspective via `previewPerspective()`:
+   `published` stays, a stack of version ids — a release or a Content Agent proposal
+   (`agent-…,drafts`) — stays as a comma list ending in `drafts` (the client gets it as an array, so
+   a document that exists only in that version renders); anything else, malformed or reserved
+   (`raw`) → `drafts`). Errors → fixed text, never input echoed into the HTML.
 
 Why `sessionStorage` + header and not a cookie: Safari drops every cookie in a cross-site iframe
 (`Partitioned` too), and a URL token is lost on Presentation's reloads —

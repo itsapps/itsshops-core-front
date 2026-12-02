@@ -27,7 +27,11 @@ export function resolveConfig(config: Config): CoreConfig {
   const features = resolveFeatures(config.features, env, !!config.extensions?.search)
 
   const previewEnabled = env.preview.enabled
-  const perspective = (previewEnabled ? (env.preview.perspective || 'drafts') : 'published') as ClientPerspective
+  // Preview: 'published', 'drafts' or a version stack as comma list ('agent-…,drafts' → array).
+  const previewPerspective = env.preview.perspective || 'drafts'
+  const perspective = (previewEnabled
+    ? (previewPerspective.includes(',') ? previewPerspective.split(',') : previewPerspective)
+    : 'published') as ClientPerspective
   const isMaintenanceMode = env.isMaintenanceMode
 
   // required — hard fail

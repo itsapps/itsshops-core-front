@@ -34,7 +34,7 @@ Precedence is **config value ?? env value ?? default**.
 - `parseBool` treats only the literal string `"true"` as true.
 
 `buildMode` (derived): `preview` if `IS_PREVIEW`, else `maintenance` if `MAINTENANCE`, else `normal`.
-The perspective is `drafts` (or `PREVIEW_PERSPECTIVE`) in preview, `published` otherwise.
+The perspective is `drafts` (or `PREVIEW_PERSPECTIVE`; a comma list = version stack → array) in preview, `published` otherwise.
 
 ## Feature flags (`resolveFeatures`)
 
