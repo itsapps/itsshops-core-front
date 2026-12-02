@@ -45,6 +45,12 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
 - [ ] **Integrations** (toolbar plug icon, as administrator) in the **production** Studio: the
       production `SERVER_FUNCTIONS_SECRET`, the production build hook, the Vinofact token
       (vinofact shops). Check: Deploy → "Build requested"; a test mail from an order.
+- [ ] **Sanity CORS origins** (Manage → project → API) include the live frontend domain(s)
+      (`https://<domain>`, `https://www.<domain>`), **without** credentials. `cdn.sanity.io`
+      checks them whenever the browser sends an `Origin` header with an image request and
+      answers `403 "CORS Origin not allowed"` otherwise — seen in Presentation inside Sanity's
+      Dashboard (Firefox sends `Origin` there): the preview showed no images. Harmless for a
+      private dataset (no credentials → anonymous reads return nothing).
 - [ ] **Register the production Studio with Sanity** (`sanity deploy --external` once, app id
       as `SANITY_STUDIO_APP_ID` in the Studio's Netlify env + `.env.production`, deploy token as
       `SANITY_AUTH_TOKEN` so every build re-registers): without it the Dashboard's Content Agent and Media Library don't work.
