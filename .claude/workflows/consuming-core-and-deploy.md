@@ -205,8 +205,10 @@ links need the manifest too. Fix (seen 2026-11-30 on a live shop):
    Otherwise the Dashboard's manifest/schema goes stale. `--url` is only needed when the URL changes.
    We do it by hand. Automating it in the Studio's Netlify build (`sanity build && sanity deploy
    --external`) would need a Sanity **deploy token** as `SANITY_AUTH_TOKEN` in the production
-   Studio's Netlify env. It's not `SANITY_STUDIO_*`, so not bundled, but it would be the only token
-   on a Studio project, so that setup isn't used yet.
+   Studio's Netlify env (staging: also `SANITY_ACTIVE_ENV=staging` in the branch context). That is
+   allowed: without the `SANITY_STUDIO_` prefix it isn't bundled (core-back `CLAUDE.md` → credential
+   rule); anyone with access to the customer's Netlify account can read it, and it can only deploy
+   Studios/schemas, not touch content. Not set up so far — a choice, not a rule.
 
 ### Node.js version
 
