@@ -44,7 +44,11 @@ site-wide hCaptcha CSP, privacy policy lists only the user forms); register/reco
 `captcha: false` to `createNewsletterSubscribeHandler` too and rate-limit that wrapper
 (`commerce-and-netlify.md` → per-IP limits).
 `checkout` gates the Stripe flow, the order pages and the withdrawal form (+ its menu link and legal
-texts); core-back's `features.shop.checkout` must match (it hides the checkout-only shop settings). `vinofact.fields` lists extra wine fields to fetch (`VinofactField` in `src/types/vinofact.ts`; an
+texts); core-back's `features.shop.checkout` must match (it hides the checkout-only shop settings). `vinofact.fields` lists extra wine fields to fetch (`VinofactField` in `src/types/vinofact.ts` —
+`year color flavor type description cuvee tastingNote foodPairing cellarTexts additionalTexts
+alcohol residualSugar tartaricAcid totalSulfur freeSulfur phValue histamine varietals
+classifications qualityGrades certificates awards bottleImage terroir factsheetPdfUrl
+factsheetHtmlUrl elabelUrl`; text formats: `data-layer.md` → "Vinofact"; an
 unknown name — e.g. the old `normClassifications`, now `qualityGrades` — is dropped silently, and
 the Eleventy build doesn't typecheck the config, so run `tsc` in the customer repo — how without its own `typescript`:
 `templates-and-assets.md` → "Shipped as TypeScript source");

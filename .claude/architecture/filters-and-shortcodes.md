@@ -14,7 +14,8 @@ Usage: `{{ value | filterName(args) }}`.
 | `trans(key, params?)` | Translate `key` at the current page locale (`this.page.lang`). See [i18n.md](i18n.md). |
 | `ogLocale` | Locale → `og:locale` (`de` → `de_DE`, from `localeRegions`). |
 | `nl2br` | Newlines → `<br>` (does **not** escape — trusted text only). |
-| `paragraphs` | Plain text → escaped HTML: blank lines → `<p>`s, single newlines → `<br>`. Use for editor text (e.g. `product.description`) with `\| safe`. |
+| `paragraphs` | Plain text → escaped HTML: blank lines → `<p>`s, single newlines → `<br>` (`\r\n` too). Use for editor text (e.g. `product.description`) and VinoFact plain texts (`wine.description`, `tastingNote`, `foodPairing`) with `\| safe`. |
+| `markdown` | Restricted Markdown → HTML (`markdown-it`) for third-party free texts (VinoFact `cellarTexts[].text`, `additionalTexts[].text`), with `\| safe`. Raw HTML escaped; a single newline → `<br>` (`breaks`); no headings (the template renders the `headline`), no images, no indented code/fences/tables; links same-tab without `target`/`rel` (`javascript:` etc. not linked). Paragraphs, emphasis, lists, blockquote, `hr` stay. `''` for anything but a non-blank string. |
 | `truncate(n)` | Shorten a string. |
 | `slugify` | URL-slug a string. |
 | `postalCode` | Format a postal code. |

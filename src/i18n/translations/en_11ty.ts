@@ -110,6 +110,7 @@ export default {
       phValue:         "pH value",
       histamine:       "Histamine",
       varietals:       "Grape variety",
+      cuvee: "Cuvée",
       classifications: "Classification",
       qualityGrades:   "Quality grade",
       certificates:    "Certificates",

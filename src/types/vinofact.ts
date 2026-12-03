@@ -64,9 +64,19 @@ export type VinofactImage = {
   height?: number | null
 }
 
+/**
+ * A VinoFact free text (`cellarTexts[]`, `additionalTexts[]`). `headline` is plain text, `text` is
+ * Markdown source with line breaks as entered — render it with the `markdown` filter.
+ */
+export type VinofactFreeText = {
+  headline: string | null
+  text: string | null
+}
+
 /** Fields that can be requested via VinofactConfig.fields (excludes always-fetched base fields). */
 export type VinofactField =
-  | 'year' | 'color' | 'flavor' | 'type' | 'description'
+  | 'year' | 'color' | 'flavor' | 'type' | 'description' | 'cuvee'
+  | 'tastingNote' | 'foodPairing' | 'cellarTexts' | 'additionalTexts'
   | 'alcohol' | 'residualSugar' | 'tartaricAcid' | 'totalSulfur' | 'freeSulfur' | 'phValue' | 'histamine'
   | 'varietals' | 'classifications' | 'qualityGrades' | 'certificates' | 'awards' | 'bottleImage' | 'terroir'
   | 'factsheetPdfUrl' | 'factsheetHtmlUrl' | 'elabelUrl'
@@ -82,7 +92,18 @@ export type VinofactWine = {
   color?: string | null
   flavor?: string | null
   type?: string | null
+  /** Plain text, line breaks kept (`\n` or `\r\n`) — render with the `paragraphs` filter. */
   description?: string | null
+  /** `true` if the winery marked the wine as a blend. */
+  cuvee?: boolean
+  /** Plain text, line breaks kept — render with `paragraphs`. */
+  tastingNote?: string | null
+  /** Plain text, line breaks kept — render with `paragraphs`. */
+  foodPairing?: string | null
+  /** In the winery's order; `[]` when empty. */
+  cellarTexts?: VinofactFreeText[]
+  /** In the winery's order; `[]` when empty. */
+  additionalTexts?: VinofactFreeText[]
   alcohol?: number | null
   residualSugar?: number | null
   tartaricAcid?: number | null

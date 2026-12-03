@@ -292,6 +292,9 @@ export type ResolvedShopSettings = {
 export type ResolvedWine = {
   volume: number | null
   vintage: string | null
+  /** Short varietal text for cards/cart subtitles: "Cuvée" for a blend, else the varietal names
+   *  joined with ", "; `null` when unknown. Derived from the fetched `cuvee` / `varietals`. */
+  varietalSummary: string | null
 } & Partial<VinofactWine>
 
 export type FilterValue = {
@@ -373,7 +376,7 @@ export type ResolvedVariant = {
   variantAxes: ResolvedVariantAxis[]
   bundleItems: ResolvedBundleItem[]
   /** Editor plain-text description (variant's, else product's); null when unset. For wines it takes
-   *  precedence over `wine.description` (VinoFact HTML). Render with the `paragraphs` filter. */
+   *  precedence over `wine.description` (VinoFact plain text). Render with the `paragraphs` filter. */
   description: string | null
   /** Label/value lines ("Material: 100% Baumwolle") — the variant's own list, else the product's. */
   specifications: ResolvedSpecification[]

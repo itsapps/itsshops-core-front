@@ -103,6 +103,12 @@ The largest resolver. `resolveVariants` does, per variant:
   fields (locale-resolved) are merged onto the resolved wine. VinoFact's `year` lands as
   `wine.year` — the **raw** VinoFact year (VinoFact defaults it to 2022, also for non-vintage
   wines): never display it, use `wine.vintage`.
+- **`wine.varietalSummary`** (`string | null`, always set, also without VinoFact data): one short
+  varietal text for cards and cart subtitles — `product.wine.cuvee` ("Cuvée") when VinoFact's
+  `cuvee` is `true`, else the varietal names joined with ", ", else `null`
+  (`wineVarietalSummary` in `resolve/variants.ts`). Uses whichever of `cuvee` / `varietals` the
+  shop fetches. `wine.varietals` stays the full list (product page, varietal filter — a Cuvée
+  still files under its grapes). Why: ADR `vinofact-varietal-summary.md`.
 - **Vintage values** (`wine.vintage`, a string from Sanity): a year, `"N.V."` (non-vintage wine;
   core-back writes it from VinoFact's `nonVintage` when the shop's `shopSettings.showNonVintage` is
   on — same text in every locale, so no translation), rarely other hand-typed text, or unset.
@@ -168,9 +174,10 @@ The largest resolver. `resolveVariants` does, per variant:
   product[default] → variant[first] → product[first], blank entries skipped — so a variant with
   only a German text shows the product's English one on the English page). `product.description`
   is the product's own text (`resolveString`). Rendered by the `productDescription` macro with the
-  `paragraphs` filter; for wines it beats `wine.description` (VinoFact), which is the macro's
-  fallback. Also the first fallback for `seo.metaDescription` (whitespace collapsed), before the
-  wine description.
+  `paragraphs` filter; for wines it beats `wine.description` (VinoFact plain text), which is the
+  macro's fallback (also through `paragraphs`). Also the first fallback for `seo.metaDescription`,
+  before the wine description — both whitespace-collapsed (the VinoFact description has line
+  breaks since API `2026-12-03`).
 - **Specifications**: `specifications` (core-back `productSpecification` label/value pairs, any
   kind) → `ResolvedSpecification[]` of plain strings; the variant's non-empty list replaces the
   product's, lines missing a label or value are dropped. Rendered by the `productSpecifications`
@@ -300,7 +307,16 @@ wine data from the VinoFact API (one GraphQL request for all IDs) and merges it 
 `https://www.vinofact.com` in `src/data/vinofact.ts`). `VINOFACT_API_URL` only overrides the
 origin (path ignored). The version lives in code because the query shape does: bump it (same date
 as core-back's constant) when VinoFact ships a change this core needs — never to a date after that
-VinoFact release (a future date answers 400). Why: ADR `vinofact-dated-api-version-in-code.md`. Localized fields, image `alt`s included, are
+VinoFact release (a future date answers 400). Why: ADR `vinofact-dated-api-version-in-code.md`.
+Current version **`2026-12-03`**: `description` keeps its line breaks (`\n` or `\r\n`; before,
+VinoFact joined the lines with `""`), and the dated schema has `cuvee`, `tastingNote`,
+`foodPairing`, `cellarTexts[]`, `additionalTexts[]` (`{ headline text }`, `[]` when empty, in the
+winery's order) — opt-in via `vinofact.fields` like every field. **Text formats:** `description`,
+`tastingNote`, `foodPairing` and the free texts' `headline` are plain text → `paragraphs` filter;
+`cellarTexts[].text` / `additionalTexts[].text` are Markdown source → the restricted `markdown`
+filter (`filters-and-shortcodes.md`). Core renders only `description` (`productDescription`); the
+other texts are data for customer templates, which render each `headline` at the right heading
+level. Not fetched yet: `gallery`, `terroir.gallery`. Localized fields, image `alt`s included, are
 `LocalizedString`s selected per locale (`alt { de en }`); `resolveLocaleMaps`
 (`resolve/variants.ts`) turns them into the page locale's string (fallback default locale, then
 `null`). `bottleImage` is for customer templates only — core renders none (schema.org uses Sanity

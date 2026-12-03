@@ -8,7 +8,7 @@ const BASE_FIELDS = 'id slug title'
  * (together with core-back's constant) when VinoFact releases a change this core needs; never to a
  * date after that VinoFact release (a future date answers 400).
  */
-export const VINOFACT_API_VERSION = '2026-11-14'
+export const VINOFACT_API_VERSION = '2026-12-03'
 export const VINOFACT_DEFAULT_ORIGIN = 'https://www.vinofact.com'
 
 /**
@@ -40,6 +40,11 @@ function fieldSelections(L: string): Record<VinofactField, string> {
     flavor:              `flavor ${L}`,
     type:                `type ${L}`,
     description:         `description ${L}`,
+    cuvee: 'cuvee',
+    tastingNote: `tastingNote ${L}`,
+    foodPairing: `foodPairing ${L}`,
+    cellarTexts: `cellarTexts { headline ${L} text ${L} }`,
+    additionalTexts: `additionalTexts { headline ${L} text ${L} }`,
     alcohol:             'alcohol',
     residualSugar:       'residualSugar',
     tartaricAcid:        'tartaricAcid',

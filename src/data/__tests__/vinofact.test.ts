@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { fetchVinofactVintages, fetchVinofactWines, vinofactEndpoint } from '../vinofact'
-import { resolveLocaleMaps } from '../resolve/variants'
+import { VINOFACT_API_VERSION, fetchVinofactVintages, fetchVinofactWines, vinofactEndpoint } from '../vinofact'
+import { resolveLocaleMaps, resolveVariants, wineVarietalSummary } from '../resolve/variants'
+import { makeCtx } from '../resolve/context'
 
 const config = {
   enabled: true,
@@ -61,25 +62,29 @@ describe('fetchVinofactWines', () => {
 })
 
 describe('VinoFact dated API', () => {
+  it('speaks the 2026-12-03 schema (descriptions keep their line breaks)', () => {
+    expect(VINOFACT_API_VERSION).toBe('2026-12-03')
+  })
+
   it('builds the dated endpoint from the origin only', () => {
-    expect(vinofactEndpoint('https://www.vinofact.com/api/v1/graphql')).toBe('https://www.vinofact.com/api/graphql/v2026-11-14/')
-    expect(vinofactEndpoint('http://192.168.178.48:8000/api/v1/graphql')).toBe('http://192.168.178.48:8000/api/graphql/v2026-11-14/')
-    expect(vinofactEndpoint('')).toBe('https://www.vinofact.com/api/graphql/v2026-11-14/')
-    expect(vinofactEndpoint(undefined)).toBe('https://www.vinofact.com/api/graphql/v2026-11-14/')
+    expect(vinofactEndpoint('https://www.vinofact.com/api/v1/graphql')).toBe(`https://www.vinofact.com/api/graphql/v${VINOFACT_API_VERSION}/`)
+    expect(vinofactEndpoint('http://192.168.178.48:8000/api/v1/graphql')).toBe(`http://192.168.178.48:8000/api/graphql/v${VINOFACT_API_VERSION}/`)
+    expect(vinofactEndpoint('')).toBe(`https://www.vinofact.com/api/graphql/v${VINOFACT_API_VERSION}/`)
+    expect(vinofactEndpoint(undefined)).toBe(`https://www.vinofact.com/api/graphql/v${VINOFACT_API_VERSION}/`)
     expect(() => vinofactEndpoint('not a url')).toThrow()
   })
 
   it('requests the dated endpoint of the configured origin', async () => {
     const fetch = stubFetch(ok([{ id: 1 }, { id: 2 }]))
     await run()
-    expect(fetch.mock.calls[0][0]).toBe('https://vinofact.test/api/graphql/v2026-11-14/')
+    expect(fetch.mock.calls[0][0]).toBe(`https://vinofact.test/api/graphql/v${VINOFACT_API_VERSION}/`)
   })
 
   it('defaults to www.vinofact.com without an endpoint', async () => {
     const fetch = stubFetch(ok([]))
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     await fetchVinofactWines({ enabled: true, integration: { accessToken: 't', profileSlug: 'p' } }, ['1'], ['de'])
-    expect(fetch.mock.calls[0][0]).toBe('https://www.vinofact.com/api/graphql/v2026-11-14/')
+    expect(fetch.mock.calls[0][0]).toBe(`https://www.vinofact.com/api/graphql/v${VINOFACT_API_VERSION}/`)
   })
 
   it('selects image alts per locale', async () => {
@@ -89,6 +94,21 @@ describe('VinoFact dated API', () => {
     const { query } = JSON.parse(fetch.mock.calls[0][1].body)
     expect(query).toContain('bottleImage { url alt { de } }')
     expect(query).toContain('image { url alt { de } }')
+  })
+
+  it('selects the cuvée flag and the wine texts', async () => {
+    const fetch = stubFetch(ok([]))
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await fetchVinofactWines({
+      ...config,
+      fields: ['cuvee', 'tastingNote', 'foodPairing', 'cellarTexts', 'additionalTexts'],
+    }, ['1'], ['de'])
+    const { query } = JSON.parse(fetch.mock.calls[0][1].body)
+    expect(query).toMatch(/\bcuvee\b/)
+    expect(query).toContain('tastingNote { de }')
+    expect(query).toContain('foodPairing { de }')
+    expect(query).toContain('cellarTexts { headline { de } text { de } }')
+    expect(query).toContain('additionalTexts { headline { de } text { de } }')
   })
 
   it('fails without a request on an invalid endpoint', async () => {
@@ -113,9 +133,56 @@ describe('resolveLocaleMaps', () => {
       .toEqual({ bottleImage: { url: 'u', alt: null } })
   })
 
+  it('resolves free texts per field, with fallback', () => {
+    const texts = { cellarTexts: [{ headline: { de: 'Ausbau', en: 'Ageing' }, text: { de: 'x', en: null } }] }
+    expect(resolveLocaleMaps(texts, 'en', 'de')).toEqual({ cellarTexts: [{ headline: 'Ageing', text: 'x' }] })
+  })
+
   it('recurses into arrays', () => {
     expect(resolveLocaleMaps({ certificates: [{ image: { url: 'u', alt: { de: 'Bio' } } }] }, 'de', 'de'))
       .toEqual({ certificates: [{ image: { url: 'u', alt: 'Bio' } }] })
+  })
+})
+
+describe('wineVarietalSummary', () => {
+  const translate = (key: string) => (key === 'product.wine.cuvee' ? 'Cuvée' : key)
+
+  it('says "Cuvée" for a blend, whatever the varietals', () => {
+    expect(wineVarietalSummary({ cuvee: true, varietals: [{ name: 'A' }] }, translate)).toBe('Cuvée')
+    expect(wineVarietalSummary({ cuvee: true }, translate)).toBe('Cuvée')
+  })
+
+  it('joins the varietal names otherwise, dropping blank ones', () => {
+    expect(wineVarietalSummary({ varietals: [{ name: 'A' }, { name: 'B' }] }, translate)).toBe('A, B')
+    expect(wineVarietalSummary({ cuvee: false, varietals: [{ name: 'A' }, { name: ' ' }, { name: null }] }, translate)).toBe('A')
+  })
+
+  it('is null when nothing is known', () => {
+    expect(wineVarietalSummary({}, translate)).toBeNull()
+    expect(wineVarietalSummary({ cuvee: false, varietals: [] }, translate)).toBeNull()
+  })
+})
+
+describe('resolveVariants — VinoFact wine', () => {
+  const resolveWineVariant = (vinofactWine: Record<string, unknown>, locale = 'de') => {
+    const product = { _id: 'p', kind: 'wine', title: [{ language: 'de', value: 'Wein' }], price: 1000 }
+    const variant = { _id: 'v', productId: 'p', status: 'active', wine: { vinofactWineId: '7', volume: 750 } }
+    const ctx = makeCtx(locale as never, 'de' as never, (k: string) => (k === 'product.wine.cuvee' ? 'Cuvée' : k))
+    return resolveVariants([variant], new Map([['p', product]]), ctx,
+      { de: { product: 'produkt' } } as never, new Map(), new Map([['p', [variant]]]),
+      new Map([['7', { id: '7', slug: 'wein', title: 'Wein', ...vinofactWine }]]))[0]
+  }
+
+  it('sets varietalSummary from the resolved data', () => {
+    expect(resolveWineVariant({ cuvee: true }).wine?.varietalSummary).toBe('Cuvée')
+    expect(resolveWineVariant({ varietals: [{ name: { de: 'Zweigelt' } }] }).wine?.varietalSummary).toBe('Zweigelt')
+    expect(resolveWineVariant({}).wine?.varietalSummary).toBeNull()
+  })
+
+  it('collapses the line breaks of the description in the meta description fallback', () => {
+    const r = resolveWineVariant({ description: { de: 'Am Gaumen.\r\nLanger Abgang.\n\nTrinken.' } })
+    expect(r.wine?.description).toBe('Am Gaumen.\r\nLanger Abgang.\n\nTrinken.')
+    expect(r.seo.metaDescription).toBe('Am Gaumen. Langer Abgang. Trinken.')
   })
 })
 
