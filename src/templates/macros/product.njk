@@ -626,8 +626,8 @@
 
 
 {# ─── Description ─────────────────────────────────────────────────────────────
- # The editor's plain-text description (paragraphs), else — for wines — the VinoFact
- # description (HTML from VinoFact).
+ # The editor's plain-text description, else — for wines — the VinoFact description
+ # (plain text from VinoFact, line breaks kept). Both render escaped with `paragraphs`.
  #
  # @param product   ResolvedVariant
  # @param class     optional CSS class (default: "product__description")
@@ -636,7 +636,7 @@
 {%- if product.description %}
   <div class="{{ class }}">{{ product.description | paragraphs | safe }}</div>
 {%- elif product.wine and product.wine.description %}
-  <div class="{{ class }}">{{ product.wine.description | safe }}</div>
+  <div class="{{ class }}">{{ product.wine.description | paragraphs | safe }}</div>
 {%- endif %}
 {% endmacro %}
 

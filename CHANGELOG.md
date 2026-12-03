@@ -4,6 +4,36 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## 7.5.0
+
+Pair with core-back 8.x — together with the core-back release that moves to VinoFact API
+`2026-12-03` (both cores speak the same date).
+
+- **VinoFact API `2026-12-03`.** The wine `description` now keeps its line breaks (before,
+  VinoFact joined the lines without a space: "…am Gaumen.Langer Abgang").
+- **Fixed: VinoFact description rendered unescaped.** `productDescription` output
+  `wine.description | safe`, as if it were HTML; it is plain text. It now goes through
+  `paragraphs` (escaped, blank line → new paragraph, single newline → `<br>`). The meta
+  description / JSON-LD fallback collapses its whitespace.
+- **New VinoFact fields** (opt-in via `vinofact.fields`): `cuvee`, `tastingNote`, `foodPairing`
+  (plain text), `cellarTexts`, `additionalTexts` (`{ headline, text }[]`, `text` is Markdown) —
+  data only, no core markup. New type `VinofactFreeText`.
+- **`wine.varietalSummary`**: "Cuvée" for a blend (`cuvee`), else the varietal names joined with
+  ", ", else `null` — for cards and cart subtitles. New translation `product.wine.cuvee`.
+- **New `markdown` filter**: restricted Markdown for the free texts (raw HTML escaped, newline →
+  `<br>`, no headings/images/code blocks/tables, links same-tab). `markdown-it` is now a direct
+  dependency.
+- **Upgrading:**
+  - Check a product page with a multi-line VinoFact description — it now shows paragraphs and
+    line breaks.
+  - A template that outputs `wine.description | safe` itself: change it to
+    `wine.description | paragraphs | safe`.
+  - Cards / cart subtitles that join `wine.varietals` names can use `wine.varietalSummary`; add
+    `cuvee` to `vinofact.fields` for "Cuvée".
+  - New texts: add `tastingNote`, `foodPairing` (render with `paragraphs`) or `cellarTexts`,
+    `additionalTexts` (headline at the right heading level, `text | markdown | safe`) to
+    `vinofact.fields` and to your own template.
+
 ## 7.4.0
 
 Pair with core-back 8.x (no core-back change).

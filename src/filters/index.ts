@@ -1,5 +1,6 @@
 import { slugify } from "../data/slugify"
 import { escapeHTML } from "@portabletext/to-html"
+import MarkdownIt from "markdown-it"
 import { stegaClean } from "@sanity/client/stega"
 import { compareVintage } from "../shared/vintage"
 import type { CoreContext, TranslatorParams } from "../types";
@@ -239,7 +240,7 @@ function countryList(locale: string): Array<{ code: string; name: string }> {
  * Plain text → HTML paragraphs: escapes the text, blank lines separate <p>s, single newlines
  * become <br>. Safe for editor text — pipe through | safe in templates.
  */
-function paragraphs(text: string): string {
+export function paragraphs(text: string): string {
   if (!text) return ''
   return escapeHTML(text)
     .split(/\r?\n\s*\r?\n/)
@@ -247,6 +248,23 @@ function paragraphs(text: string): string {
     .filter(Boolean)
     .map((p) => `<p>${p.replace(/\r?\n/g, '<br>')}</p>`)
     .join('')
+}
+
+/**
+ * Restricted Markdown for third-party free texts (VinoFact `cellarTexts[].text`,
+ * `additionalTexts[].text`): raw HTML escaped; a single newline is a line break (`breaks`), as in
+ * the plain texts. Headings are off (the template renders the text's headline at the right level),
+ * images off (external hosts vs. CSP, no meaningful `alt`), indented code, fences and tables off
+ * (a pasted indented text must not become `<pre>`). Links stay same-tab, without `target`/`rel`;
+ * markdown-it rejects `javascript:`/`vbscript:`/`file:` URLs.
+ */
+const restrictedMarkdown = new MarkdownIt({ html: false, linkify: false, breaks: true, typographer: false })
+  .disable(['heading', 'lheading', 'image', 'table', 'code', 'fence'])
+
+/** Markdown source → restricted HTML (see `restrictedMarkdown`); `''` for anything but a non-blank string. Pipe through | safe. */
+export function markdown(text: unknown): string {
+  if (typeof text !== 'string' || !text.trim()) return ''
+  return restrictedMarkdown.render(text)
 }
 
 /** Convert newlines to <br> — pipe result through | safe in templates */
@@ -348,6 +366,7 @@ export const createFilters = (ctx: CoreContext) => {
   }))
   eleventyConfig.addFilter('nl2br', nl2br)
   eleventyConfig.addFilter('paragraphs', paragraphs)
+  eleventyConfig.addFilter('markdown', markdown)
   eleventyConfig.addFilter('postalCode', postalCode)
   eleventyConfig.addFilter('countryName', function (code: string) {
     return countryName(code, this.page?.lang || config.defaultLocale)

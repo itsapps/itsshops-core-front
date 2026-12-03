@@ -170,7 +170,26 @@ function resolveWine(
     volume:  sanityWine.volume  ?? null,
     vintage: sanityWine.vintage ?? null,
     ...resolved,
+    varietalSummary: wineVarietalSummary(resolved, ctx.translate),
   }
+}
+
+/**
+ * One short varietal text for cards and cart subtitles (`wine.varietalSummary`): "Cuvée" when the
+ * winery marked the wine as a blend, else the locale-resolved varietal names joined with ", ";
+ * `null` when neither is known. Works with whichever of `cuvee` / `varietals` the shop fetches.
+ * Exported for tests only (not re-exported from the package).
+ */
+export function wineVarietalSummary(
+  wine: Record<string, unknown>,
+  translate: (key: string) => string,
+): string | null {
+  if (wine.cuvee === true) return translate('product.wine.cuvee')
+  const varietals = Array.isArray(wine.varietals) ? wine.varietals : []
+  const names = varietals
+    .map((v) => (v as { name?: unknown } | null)?.name)
+    .filter((name): name is string => typeof name === 'string' && name.trim() !== '')
+  return names.length ? names.join(', ') : null
 }
 
 // ---------------------------------------------------------------------------
@@ -516,7 +535,7 @@ export function resolveVariants(
     if (!resolved.seo.metaDescription && resolved.wine) {
       const wineDesc = (resolved.wine as any).description
       if (typeof wineDesc === 'string' && wineDesc) {
-        resolved.seo = { ...resolved.seo, metaDescription: wineDesc }
+        resolved.seo = { ...resolved.seo, metaDescription: wineDesc.replace(/\s+/g, ' ').trim() }
       }
     }
 

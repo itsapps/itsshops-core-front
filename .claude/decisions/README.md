@@ -115,6 +115,8 @@ alternative was rejected, a constraint discovered the hard way.
   items' attributes and categories; category pages keep the bundle's own categories.
 - [vinofact-dated-api-version-in-code.md](vinofact-dated-api-version-in-code.md) — VinoFact's API
   date is a constant in each core; `VINOFACT_API_URL` only overrides the origin; no config field.
+- [vinofact-varietal-summary.md](vinofact-varietal-summary.md) — one derived `wine.varietalSummary`
+  ("Cuvée" or the varietal names) for cards and cart subtitles, instead of each template deciding.
 - [pickup-tax-country-is-pickup-location.md](pickup-tax-country-is-pickup-location.md) — pickup
   orders taxed by the pickup location's country; pickup open to every address country.
 - [pickup-reuses-shipped-delivered-states.md](pickup-reuses-shipped-delivered-states.md) — pickup
