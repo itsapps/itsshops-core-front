@@ -25,6 +25,16 @@ export function loadCartPrices(url: string): Promise<CartPrices | null> {
   return pending
 }
 
+/** variantId → product page URL in `locale` (the page's), from the build's map. */
+export function cartUrls(map: CartPrices | null, locale: string): Record<string, string> {
+  const urls: Record<string, string> = {}
+  for (const [id, byLocale] of Object.entries(map?.urls ?? {})) {
+    const url = byLocale?.[locale]
+    if (url) urls[id] = url
+  }
+  return urls
+}
+
 /** Test hook: forget the memoized fetch. */
 export function resetCartPrices(): void {
   pending = null

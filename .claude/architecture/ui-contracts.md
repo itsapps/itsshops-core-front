@@ -83,7 +83,7 @@ hidden, whatever its `display`. Consequences:
   `[data-cart-price-regular]` (`<s class="cart-item__price-regular">` with slot `regular-price`),
   `[data-cart-price-now]` (sr-only "Jetzt: "), slot `price`). `data-cart-prices-url` on
   `#cart-sidebar` (core: `/cart-prices.json`) → fetched once per page when the cart has items;
-  without it the drawer shows regular prices. Add to cart: `[data-add-to-cart]`
+  without it the drawer shows regular prices and the lines keep the links stored when added. Add to cart: `[data-add-to-cart]`
   inside `[data-product-actions]` or `.product-card__actions`, optional `[data-qty-control]`.
 - **States:** `.cart-sidebar.is-open`, overlay `.is-visible`, `[data-cart-empty]` `hidden`, Escape
   closes; the add button gets `.is-added` briefly. No cart page exists — the sidebar is the only cart

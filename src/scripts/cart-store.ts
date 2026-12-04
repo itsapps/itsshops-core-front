@@ -44,6 +44,20 @@ export function addItem(item: Omit<CartItem, 'quantity'>, quantity = 1): void {
   save(items)
 }
 
+/**
+ * Replace stored line URLs (`CartItem.url` is the page the line was added on) with current ones,
+ * by `id`; lines without an entry keep theirs. One save (one `cart:updated`) when anything changed.
+ */
+export function refreshUrls(urls: Record<string, string>): void {
+  const items = getCart()
+  let changed = false
+  for (const item of items) {
+    const url = urls[item.id]
+    if (url && url !== item.url) { item.url = url; changed = true }
+  }
+  if (changed) save(items)
+}
+
 export function removeItem(id: string): void {
   save(getCart().filter(i => i.id !== id))
 }

@@ -6,8 +6,8 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 
 ## 7.5.0
 
-Pair with core-back 8.x — together with the core-back release that moves to VinoFact API
-`2026-12-03` (both cores speak the same date).
+Pair with core-back 8.4.0 — it moves to VinoFact API `2026-12-03` too (both cores speak the
+same date) and adds the product `slug` this version reads.
 
 - **VinoFact API `2026-12-03`.** The wine `description` now keeps its line breaks (before,
   VinoFact joined the lines without a space: "…am Gaumen.Langer Abgang").
@@ -20,6 +20,13 @@ Pair with core-back 8.x — together with the core-back release that moves to Vi
   data only, no core markup. New type `VinofactFreeText`.
 - **`wine.varietalSummary`**: "Cuvée" for a blend (`cuvee`), else the varietal names joined with
   ", ", else `null` — for cards and cart subtitles. New translation `product.wine.cuvee`.
+- **Product URL-Name:** core-back's new optional product `slug` replaces the title as the base
+  of the product address (`<slug>-750ml-2024`), e.g. for two products with the same name that
+  got `-2` before. A variant's own title still wins; unset = addresses unchanged.
+- **Fixed: dead links in the cart.** A cart line stored the product URL of the page it was added
+  on; after a slug change it pointed nowhere, and after a language switch to the other language.
+  `/cart-prices.json` now carries every variant's URL per locale (`urls`), and the drawer
+  replaces the stored ones when the map arrives (`refreshUrls`).
 - **Fixed: a soil listed twice** ("Löss, Kalk, Löss"). VinoFact stores a soil per layer
   (topsoil, subsoil), the API returns only the soil; `wine.terroir.soils` now has each name once.
 - **Wine list labels in singular / plural:** `productWineDetails` passes `count`, so

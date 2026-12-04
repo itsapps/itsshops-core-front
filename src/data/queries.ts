@@ -82,6 +82,7 @@ export function buildProductQuery(extensions?: Config['extensions']): string {
   _id,
   kind,
   ${proj.i18nStringField('title')},
+  "slug": ${proj.i18nSlugField('slug')},
   ${proj.i18nStringField('description')},
   price,
   weight,

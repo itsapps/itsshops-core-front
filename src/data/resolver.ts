@@ -123,7 +123,7 @@ export async function buildCmsData(
 
   const cms: CmsData = {
     products: [], categories: [], pages: [], posts: [], sitemaps: [], llms: '',
-    cartPrices: { timeZone: config.shopTimeZone, variants: {} },
+    cartPrices: { timeZone: config.shopTimeZone, variants: {}, urls: {} },
   }
 
   const localesToProcess = isPreview && config.preview.locale
@@ -261,7 +261,7 @@ export async function buildCmsData(
   cms.llms = buildLlmsTxt(cms, config)
   // Every locale resolves the same variants and amounts (one `buildNow`) — one locale suffices.
   const priceLocale = (cms[config.defaultLocale] ?? cms[localesToProcess[0]]) as CmsLocaleData | undefined
-  cms.cartPrices = buildCartPrices(priceLocale?.products ?? [], config.shopTimeZone)
+  cms.cartPrices = buildCartPrices(priceLocale?.products ?? [], config.shopTimeZone, cms.products)
 
   extensions.onCmsBuilt?.(cms)
 

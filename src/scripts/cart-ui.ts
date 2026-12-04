@@ -1,8 +1,8 @@
-import { addItem, removeItem, updateQuantity, getCart, getCount, getDisplayTotal } from './cart-store.js'
+import { addItem, removeItem, updateQuantity, getCart, getCount, getDisplayTotal, refreshUrls } from './cart-store.js'
 import { cloneTemplate } from './template-utils.js'
 import { fillCartItem } from './cart-item-render.js'
 import { syncRows } from './cart-rows.js'
-import { displayPrices, loadCartPrices } from './cart-prices.js'
+import { cartUrls, displayPrices, loadCartPrices } from './cart-prices.js'
 import type { CartPrices } from '../types/data.js'
 import { createPriceFormatter, pageFormatLocale } from './price.js'
 import { lockInertOutside } from './inert-lock.js'
@@ -60,7 +60,10 @@ function renderItems(): void {
 function startPriceLoad(url: string): void {
   void loadCartPrices(url).then(map => {
     priceMap = map
-    if (map) renderItems()
+    if (!map) return
+    // Lines link to the page they were added on — a slug or the page language may have changed.
+    refreshUrls(cartUrls(map, document.documentElement.lang))
+    renderItems()
   })
 }
 

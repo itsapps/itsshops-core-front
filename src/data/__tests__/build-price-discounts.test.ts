@@ -137,10 +137,17 @@ describe('buildCartPrices', () => {
     expect(buildCartPrices([on, off], TZ)).toEqual({
       timeZone: TZ,
       variants: { on: { price: 4800, current: 4320, validTo: '2026-12-24' } },
+      urls: {},
     })
   })
 
+  it('urls: every variant, per locale', () => {
+    const de = { ...variant({ _id: 'v' }), locale: 'de', url: '/de/produkte/a/' }
+    const en = { ...variant({ _id: 'v' }), locale: 'en', url: '/en/products/a/' }
+    expect(buildCartPrices([de], TZ, [de, en]).urls).toEqual({ v: { de: '/de/produkte/a/', en: '/en/products/a/' } })
+  })
+
   it('empty for no products', () => {
-    expect(buildCartPrices([], TZ)).toEqual({ timeZone: TZ, variants: {} })
+    expect(buildCartPrices([], TZ)).toEqual({ timeZone: TZ, variants: {}, urls: {} })
   })
 })

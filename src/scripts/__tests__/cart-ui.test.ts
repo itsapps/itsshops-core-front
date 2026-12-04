@@ -117,12 +117,21 @@ describe('cart drawer', () => {
     expect(document.activeElement).toBe(btn('b', '[data-cart-remove]'))
   })
 
-  it('the map arriving keeps the focus and shows current prices + total', async () => {
+  it('the map arriving keeps the focus, shows current prices + total and current links', async () => {
+    document.documentElement.lang = 'en'
     const plus = btn('b', '[data-qty-increase]')
     plus.focus()
-    resolveMap({ timeZone: 'Europe/Vienna', variants: { b: { price: 1000, current: 800, validTo: null } } })
+    resolveMap({
+      timeZone: 'Europe/Vienna',
+      variants: { b: { price: 1000, current: 800, validTo: null } },
+      urls: { b: { de: '/de/produkte/b-neu/', en: '/en/products/b-new/' } },
+    })
     await new Promise(r => setTimeout(r, 0))
+    document.documentElement.lang = ''
     expect(document.activeElement).toBe(plus)
+    // a stale line link is replaced by the page locale's URL; a line without an entry keeps its own
+    expect(row('b').querySelector('[data-slot="title"]')!.getAttribute('href')).toBe('/en/products/b-new/')
+    expect(row('a').querySelector('[data-slot="title"]')!.getAttribute('href')).toBe('#')
     expect(row('b').querySelector('[data-slot="price"]')!.textContent).toContain('8')
     expect(row('b').querySelector<HTMLElement>('[data-cart-price-regular]')!.hidden).toBe(false)
     expect(row('a').querySelector<HTMLElement>('[data-cart-price-regular]')!.hidden).toBe(true)

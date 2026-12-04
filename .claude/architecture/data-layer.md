@@ -84,7 +84,9 @@ locale-first and skips blank entries (bound as `ctx.resolveInherited`).
 ## Variant resolution (`src/data/resolve/variants.ts`)
 
 The largest resolver. `resolveVariants` does, per variant:
-- **Slug** (`src/data/slugify.ts`), kind-aware: wine → `slugify(title + volume + vintage?)`;
+- **Slug** (`src/data/slugify.ts`), kind-aware; "title" = the variant's own title, else the
+  product's optional `slug` (core-back "URL-Name", for same-named products), else the product
+  title (each locale → default locale): wine → `slugify(title + volume + vintage?)`;
   physical/digital → `slugify(title + option names)`; bundle → `slugify(title)`. Collision-safe per
   locale via a tracked `Set` (`deduplicateSlug` appends `-2`, `-3`, …). `url = /<locale>/<product
   permalink>/<slug>/`. (Page/post slugs are slugified but keep `/` separators.) `@sindresorhus/slugify`
@@ -169,9 +171,13 @@ The largest resolver. `resolveVariants` does, per variant:
     regular (the variant selector prints no price). The **cart drawer displays** the current
     price via `cms.cartPrices` (`buildCartPrices` in `resolve/variants.ts`, run in the resolver
     after the locale loop on the default locale's variants): `{ timeZone, variants: { [_id]: {
-    price, current, validTo } } }`, only `saving > 0`; written as `/cart-prices.json`
-    (`pages/standard/cart-prices.njk`, gated like the drawer: shop + checkout). Client:
-    `scripts/cart-prices.ts` (ADR `cart-shows-build-prices.md`).
+    price, current, validTo } }, urls: { [_id]: { [locale]: url } } }`, `variants` only
+    `saving > 0`, `urls` every variant of every locale (`cms.products`); written as
+    `/cart-prices.json` (`pages/standard/cart-prices.njk`, gated like the drawer: shop +
+    checkout). Client: `scripts/cart-prices.ts` (ADR `cart-shows-build-prices.md`); when the map
+    arrives the drawer also replaces each stored line URL (`CartItem.url`, the page it was added
+    on) with the current one in the page's locale (`refreshUrls` in `cart-store.ts`) — a changed
+    slug or another page language no longer leaves a dead title link.
 - **Description**: `description` (core-back `i18nText`, any kind) → plain string or `null`, by
   `ctx.resolveInherited` (O2 order: variant[locale] → product[locale] → variant[default] →
   product[default] → variant[first] → product[first], blank entries skipped — so a variant with

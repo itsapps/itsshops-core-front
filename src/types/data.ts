@@ -532,4 +532,9 @@ export type CartPrices = {
    * regular price differs shows regular).
    */
   variants: Record<string, { price: number; current: number; validTo: string | null }>
+  /**
+   * By variant `_id` → locale → product page URL, every listed variant. A cart line keeps the URL
+   * of the page it was added on; the cart replaces it with this one (current slug, page locale).
+   */
+  urls: Record<string, Record<string, string>>
 }

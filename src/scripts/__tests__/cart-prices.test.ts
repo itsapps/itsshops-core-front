@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { displayPrices, loadCartPrices, resetCartPrices } from '../cart-prices.js'
-import { getDisplayTotal, getTotal, type CartItem } from '../cart-store.js'
+import { cartUrls, displayPrices, loadCartPrices, resetCartPrices } from '../cart-prices.js'
+import { getCart, getDisplayTotal, getTotal, refreshUrls, type CartItem } from '../cart-store.js'
 import type { CartPrices } from '../../types/data.js'
 
 const CART_KEY = `itsshops_cart_${location.host}`
 const item = (id: string, over: Partial<CartItem> = {}): CartItem => ({
   id, title: id, price: 1000, quantity: 1, imageUrl: '', url: '#', ...over,
 })
-const map = (variants: CartPrices['variants'], timeZone = 'Europe/Vienna'): CartPrices => ({ timeZone, variants })
+const map = (variants: CartPrices['variants'], timeZone = 'Europe/Vienna', urls: CartPrices['urls'] = {}): CartPrices => ({ timeZone, variants, urls })
 
 describe('displayPrices', () => {
   const NOW = new Date('2026-12-10T12:00:00Z')
@@ -80,5 +80,26 @@ describe('loadCartPrices', () => {
     resetCartPrices()
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('offline') }))
     expect(await loadCartPrices('/cart-prices.json')).toBeNull()
+  })
+})
+
+describe('cart line URLs', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('cartUrls picks the page locale', () => {
+    const m = map({}, 'UTC', { a: { de: '/de/produkte/a-neu/', en: '/en/products/a-new/' }, b: { de: '/de/produkte/b/' } })
+    expect(cartUrls(m, 'en')).toEqual({ a: '/en/products/a-new/' })
+    expect(cartUrls(null, 'de')).toEqual({})
+  })
+
+  it('refreshUrls replaces stale URLs, keeps lines without an entry, saves only on a change', () => {
+    localStorage.setItem(CART_KEY, JSON.stringify([item('a', { url: '/de/produkte/a/' }), item('b', { url: '/de/produkte/b/' })]))
+    const updated = vi.fn()
+    document.addEventListener('cart:updated', updated)
+    refreshUrls({ a: '/de/produkte/a-neu/' })
+    expect(getCart().map((i) => i.url)).toEqual(['/de/produkte/a-neu/', '/de/produkte/b/'])
+    refreshUrls({ a: '/de/produkte/a-neu/' })
+    expect(updated).toHaveBeenCalledTimes(1)
+    document.removeEventListener('cart:updated', updated)
   })
 })

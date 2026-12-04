@@ -52,8 +52,10 @@ function generateVariantSlug(
   defaultLocale: Locale,
 ): string {
   // Own variant title wins in every locale; the page title depends on it too — keep both on this rule.
+  // Then the product's optional `slug` (URL-Name, e.g. for same-named products), then its title.
   const title = stegaClean(
     resolveString(variant.title, locale, defaultLocale)
+    || resolveString(product.slug, locale, defaultLocale)
     || resolveString(product.title, locale, defaultLocale)
     || variant.sku
     || variant._id
@@ -684,11 +686,17 @@ export function applyBuildPriceDiscounts(
  * discount (`pricing.saving > 0`) → regular price, current price and the discount's end (shop day).
  * Pure; run on `applyBuildPriceDiscounts`' output.
  */
-export function buildCartPrices(variants: ResolvedVariant[], timeZone: string): CartPrices {
-  const map: CartPrices = { timeZone, variants: {} }
+export function buildCartPrices(
+  variants: ResolvedVariant[],
+  timeZone: string,
+  /** Every locale's variants (`cms.products`) for `urls`. */
+  allLocales: ResolvedVariant[] = [],
+): CartPrices {
+  const map: CartPrices = { timeZone, variants: {}, urls: {} }
   for (const v of variants) {
     if (!(v.pricing?.saving > 0)) continue
     map.variants[v._id] = { price: v.price, current: v.pricing.current, validTo: v.pricing.validTo }
   }
+  for (const v of allLocales) (map.urls[v._id] ??= {})[v.locale] = v.url
   return map
 }
