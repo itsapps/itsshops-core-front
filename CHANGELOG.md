@@ -20,6 +20,11 @@ Pair with core-back 8.x — together with the core-back release that moves to Vi
   data only, no core markup. New type `VinofactFreeText`.
 - **`wine.varietalSummary`**: "Cuvée" for a blend (`cuvee`), else the varietal names joined with
   ", ", else `null` — for cards and cart subtitles. New translation `product.wine.cuvee`.
+- **Wine list labels in singular / plural:** `productWineDetails` passes `count`, so
+  "Rebsorte" / "Rebsorten", "Boden" / "Böden", "Auszeichnung" / "Auszeichnungen" (also
+  classifications, quality grades; en too). New keys `product.wine.<list>_other` (`_one` for
+  `awards`, `certificates`); the existing keys are unchanged, so a call without `count` reads as
+  before.
 - **New `markdown` filter**: restricted Markdown for the free texts (raw HTML escaped, newline →
   `<br>`, no headings/images/code blocks/tables, links same-tab). `markdown-it` is now a direct
   dependency.
@@ -33,6 +38,8 @@ Pair with core-back 8.x — together with the core-back release that moves to Vi
   - New texts: add `tastingNote`, `foodPairing` (render with `paragraphs`) or `cellarTexts`,
     `additionalTexts` (headline at the right heading level, `text | markdown | safe`) to
     `vinofact.fields` and to your own template.
+  - Templates of your own that print these wine list labels: add `count` (list length) to the
+    `trans` call for the plural.
 
 ## 7.4.0
 
