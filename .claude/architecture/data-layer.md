@@ -109,6 +109,9 @@ The largest resolver. `resolveVariants` does, per variant:
   (`wineVarietalSummary` in `resolve/variants.ts`). Uses whichever of `cuvee` / `varietals` the
   shop fetches. `wine.varietals` stays the full list (product page, varietal filter — a Cuvée
   still files under its grapes). Why: ADR `vinofact-varietal-summary.md`.
+- **`wine.terroir.soils`** lists each soil once: VinoFact stores a soil per layer (topsoil,
+  subsoil) but the API returns only the soil, so the same name can come twice. `uniqueSoils`
+  (`resolve/variants.ts`) keeps the first entry per locale-resolved name.
 - **Vintage values** (`wine.vintage`, a string from Sanity): a year, `"N.V."` (non-vintage wine;
   core-back writes it from VinoFact's `nonVintage` when the shop's `shopSettings.showNonVintage` is
   on — same text in every locale, so no translation), rarely other hand-typed text, or unset.

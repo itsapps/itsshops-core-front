@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { VINOFACT_API_VERSION, fetchVinofactVintages, fetchVinofactWines, vinofactEndpoint } from '../vinofact'
-import { resolveLocaleMaps, resolveVariants, wineVarietalSummary } from '../resolve/variants'
+import { resolveLocaleMaps, resolveVariants, uniqueSoils, wineVarietalSummary } from '../resolve/variants'
 import { makeCtx } from '../resolve/context'
 
 const config = {
@@ -163,6 +163,15 @@ describe('wineVarietalSummary', () => {
   })
 })
 
+describe('uniqueSoils', () => {
+  it('keeps the first entry per name (trimmed, case-insensitive), blank names untouched', () => {
+    expect(uniqueSoils([
+      { id: '1', name: 'Löss' }, { id: '2', name: 'Kalk' }, { id: '3', name: ' löss ' },
+      { id: '4', name: null }, { id: '5', name: null },
+    ])).toEqual([{ id: '1', name: 'Löss' }, { id: '2', name: 'Kalk' }, { id: '4', name: null }, { id: '5', name: null }])
+  })
+})
+
 describe('resolveVariants — VinoFact wine', () => {
   const resolveWineVariant = (vinofactWine: Record<string, unknown>, locale = 'de') => {
     const product = { _id: 'p', kind: 'wine', title: [{ language: 'de', value: 'Wein' }], price: 1000 }
@@ -177,6 +186,13 @@ describe('resolveVariants — VinoFact wine', () => {
     expect(resolveWineVariant({ cuvee: true }).wine?.varietalSummary).toBe('Cuvée')
     expect(resolveWineVariant({ varietals: [{ name: { de: 'Zweigelt' } }] }).wine?.varietalSummary).toBe('Zweigelt')
     expect(resolveWineVariant({}).wine?.varietalSummary).toBeNull()
+  })
+
+  it('lists a soil once, also when VinoFact has it in two layers', () => {
+    const r = resolveWineVariant({ terroir: { id: 't', name: { de: 'Ried' }, soils: [
+      { id: '1', name: { de: 'Löss' } }, { id: '2', name: { de: 'Kalk' } }, { id: '3', name: { de: 'Löss' } },
+    ] } })
+    expect((r.wine?.terroir as { soils: { name: string }[] }).soils.map((soil) => soil.name)).toEqual(['Löss', 'Kalk'])
   })
 
   it('collapses the line breaks of the description in the meta description fallback', () => {

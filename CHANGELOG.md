@@ -20,6 +20,8 @@ Pair with core-back 8.x — together with the core-back release that moves to Vi
   data only, no core markup. New type `VinofactFreeText`.
 - **`wine.varietalSummary`**: "Cuvée" for a blend (`cuvee`), else the varietal names joined with
   ", ", else `null` — for cards and cart subtitles. New translation `product.wine.cuvee`.
+- **Fixed: a soil listed twice** ("Löss, Kalk, Löss"). VinoFact stores a soil per layer
+  (topsoil, subsoil), the API returns only the soil; `wine.terroir.soils` now has each name once.
 - **Wine list labels in singular / plural:** `productWineDetails` passes `count`, so
   "Rebsorte" / "Rebsorten", "Boden" / "Böden", "Auszeichnung" / "Auszeichnungen" (also
   classifications, quality grades; en too). New keys `product.wine.<list>_other` (`_one` for

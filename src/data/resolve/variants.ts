@@ -159,6 +159,9 @@ function resolveWine(
       resolved[field] = resolved[field] / 100
     }
   }
+  const terroir = resolved.terroir as { soils?: unknown } | null | undefined
+  if (terroir && Array.isArray(terroir.soils)) terroir.soils = uniqueSoils(terroir.soils)
+
   // if (typeof resolved.alcohol === 'number') {
   //   resolved.alcohol = resolved.alcohol / 100
   // }
@@ -172,6 +175,24 @@ function resolveWine(
     ...resolved,
     varietalSummary: wineVarietalSummary(resolved, ctx.translate),
   }
+}
+
+/**
+ * VinoFact stores a soil per layer (topsoil, subsoil) but the API returns only the soil, so the
+ * same soil can come twice ("Löss, Kalk, Löss"). Keeps the first entry per locale-resolved name
+ * (trimmed, case-insensitive); entries without a name are kept as they are.
+ * Exported for tests only (not re-exported from the package).
+ */
+export function uniqueSoils(soils: unknown[]): unknown[] {
+  const seen = new Set<string>()
+  return soils.filter((soil) => {
+    const name = (soil as { name?: unknown } | null)?.name
+    if (typeof name !== 'string' || name.trim() === '') return true
+    const key = name.trim().toLocaleLowerCase()
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
 /**
