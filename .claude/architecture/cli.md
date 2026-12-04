@@ -10,6 +10,10 @@ Source: `src/bin/itsshops.ts` (commander) → built to `dist/itsshops.js`, expos
 - **Anywhere else (e.g. a customer backend):** `npm link` in core-front also installs a global
   symlink (`~/.nvm/versions/node/<v>/bin/itsshops` → core-front `dist/itsshops.js`), so `itsshops` is
   on the PATH in every folder.
+- **Never run Eleventy directly** (`npx @11ty/eleventy`) in a customer frontend: `itsshops eleventy`
+  passes `--config=eleventy.config.mts` (Eleventy's default lookup doesn't load it) and
+  `--env-file`. Without them Eleventy runs without the plugin, renders `src/_includes/` as plain
+  pages and fails with `template not found: core/…` — the project is fine, the call is wrong.
 - Either way it runs core-front's **built** `dist/` — after changing `src/bin/itsshops.ts`, run
   `npm run build` (or keep `npm run dev` watching).
 

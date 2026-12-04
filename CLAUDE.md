@@ -62,6 +62,10 @@ No dev server here — develop against a consumer project that has `npm link`ed 
 **Rebuild after every core change:** the link serves `dist/`, so a consumer only sees a change once
 `npm run build` ran (or while `npm run dev` is watching) — then restart the consumer's dev server.
 **Do not use yalc** to push/publish.
+**Build a consumer only via its npm scripts** (`npm run build` / `npm run dev` → `itsshops eleventy`),
+never `npx @11ty/eleventy`: without the CLI's `--config=eleventy.config.mts` and `--env-file`,
+Eleventy runs without this plugin and fails on the overrides (`template not found: core/…`) —
+a false failure (`.claude/architecture/cli.md`).
 
 **Git workflow:** new features on a `feature/<slug>` branch, bug fixes on `fix/<slug>` (no other
 prefixes, no bare names) — in every repo the work touches; merged to `main` once tested (fast-forward
