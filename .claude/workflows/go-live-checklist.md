@@ -6,6 +6,15 @@ links here. Mechanisms behind the items: `architecture/commerce-and-netlify.md` 
 "Order confirmation content", "Legal texts"), `architecture/i18n.md` ("Form of address").
 Not legal advice — the owner confirms the legal choices (WKO templates / lawyer).
 
+## Production setup (usual order)
+
+- [ ] **Production dataset** — usually a copy of the dataset the shop was built on
+      (`sanity dataset copy <dev> production`, or export + import), then **delete the test data**
+      (test orders, test sign-ups of form functions and the newsletter, test users) and check the
+      dataset is **private**. Editors stop working in the old dataset from then on.
+- [ ] **Two new Netlify projects** for production — frontend and Studio — next to the staging
+      ones (which stay), with their own env (below) and `SANITY_DATASET=production`.
+
 ## Netlify (site settings)
 
 - [ ] **Paid plan (Personal or Pro) with auto recharge** — running out of credits pauses the site.
