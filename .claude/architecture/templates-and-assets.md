@@ -565,6 +565,7 @@ changes only with a build; checkout reads the flag live.
 | Product (variant) without sibling pages | `Product` + one `Offer` + `BreadcrumbList` |
 | Product with sibling variants (vintages, sizes) | Google's multi-page `ProductGroup` (`productGroupID` = product `_id`, no group `url`): this page's variant in full (`name` = title + label, `sku` or `_id`, `inProductGroupWithID`), siblings as URL-only `Product` stubs; `variesBy` size only when volumes differ |
 | Product with price 0 / unset | breadcrumb only — a `Product` without offers is an invalid item for Google |
+| Product in a shop without checkout (`features.shop.checkout: false`) | breadcrumb only — no `Offer`: nothing can be bought on the site and the page needn't show a price, so an offer would claim data the page doesn't show |
 | Category | `ItemList` of plain `ListItem`s (`name` = title + label; no `Product` — product markup belongs on product pages) |
 | Page / post | `WebPage` / `BlogPosting` |
 

@@ -22,6 +22,12 @@ destination, weight, item count, order value).
   offers without `hasMerchantReturnPolicy`.
 - **Never a `Product` without offers** (Google: invalid item, a critical error). Category pages list
   plain `ListItem`s; a variant without a price gets no product markup.
+- **No offer without checkout** (added 2026-12-14): a shop with `features.shop.checkout: false`
+  sells nothing on the site and may not show prices (or have only placeholder ones), so an `Offer`
+  would publish a price and availability the page doesn't show — misleading structured data.
+  With the rule above, such a shop gets no product markup, only the breadcrumb. A catalog shop
+  that shows real prices without checkout would need a flag for offers; none exists until one
+  needs it.
 - **No invented data:** no `validFrom`, and `priceValidUntil` only from an applied discount's end
   day (`pricing.validTo`, real data — core-front 7.0.0), never from `_updatedAt` (changes on any
   edit); `price` is what the customer pays (`pricing.current`). No

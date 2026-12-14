@@ -37,6 +37,11 @@ same date) and adds the product `slug` this version reads.
 - **New `markdown` filter**: restricted Markdown for the free texts (raw HTML escaped, newline →
   `<br>`, no headings/images/code blocks/tables, links same-tab). `markdown-it` is now a direct
   dependency.
+- **Fixed: product JSON-LD in a shop without checkout.** With `features.shop.checkout: false`,
+  product pages still published an `Offer` (price, `InStock`) — a price the page may not show and
+  a purchase the site doesn't offer, which Google counts as misleading structured data. Such a
+  shop now gets no `Offer`, and so (as with price 0) no `Product`/`ProductGroup` either — only
+  the `BreadcrumbList`. Shops with checkout are unchanged.
 - **Upgrading:**
   - Check a product page with a multi-line VinoFact description — it now shows paragraphs and
     line breaks.

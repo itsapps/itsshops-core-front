@@ -144,6 +144,15 @@ describe('offer', () => {
     expect(objs.map(o => o['@type'])).toEqual(['BreadcrumbList'])
   })
 
+  it('no checkout → no offer, so no Product at all, breadcrumb only', () => {
+    const objs = productPage(variant(), { cfg: config({ checkout: false }) })
+    expect(objs.map(o => o['@type'])).toEqual(['BreadcrumbList'])
+    const v = variant({ siblings: [{ _id: 'v2' }] as any })
+    const sib = variant({ _id: 'v2', url: '/de/produkt/wein-2021/' })
+    const grouped = productPage(v, { products: [v, sib], cfg: config({ checkout: false }) })
+    expect(grouped.map(o => o['@type'])).toEqual(['BreadcrumbList'])
+  })
+
   it('never outputs a Product without offers', () => {
     const sib = variant({ _id: 'v2', url: '/de/produkt/wein-2021/', price: 0 })
     const v = variant({ siblings: [{ _id: 'v2' }] as any })
@@ -167,7 +176,6 @@ describe('offer', () => {
       '@type': 'MerchantReturnPolicy',
       refundType: 'https://schema.org/FullRefund',
     })
-    expect(main(productPage(variant(), { cfg: config({ checkout: false }) })).offers).not.toHaveProperty('hasMerchantReturnPolicy')
     expect(main(productPage(variant(), { s: settings({ company: null } as any) })).offers).not.toHaveProperty('hasMerchantReturnPolicy')
   })
 })
@@ -308,9 +316,6 @@ describe('shipping details', () => {
     expect(main(productPage(variant(), { shopData })).offers).not.toHaveProperty('shippingDetails')
   })
 
-  it('only with the checkout feature', () => {
-    expect(main(productPage(variant(), { cfg: config({ checkout: false }) })).offers).not.toHaveProperty('shippingDetails')
-  })
 })
 
 describe('parseDeliveryDays', () => {

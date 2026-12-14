@@ -137,11 +137,13 @@ function buildBrand(variant: ResolvedVariant, settings: ResolvedSettings | null)
   return name ? { '@type': 'Brand', name } : undefined
 }
 
-/** No price → no offer (checkout rejects it, Google needs a price > 0). Shipping only on offers
+/** No price → no offer (checkout rejects it, Google needs a price > 0). No checkout → no offer
+ *  either: nothing can be bought on the site, and such a shop needn't show (or have real) prices —
+ *  an Offer would claim a price and availability the page doesn't show. Shipping only on offers
  *  that can be bought now. `price` is what the customer pays (`pricing.current`, after the
  *  automatic price discounts); `priceValidUntil` only from an applied discount's end day. */
 function buildOffer(variant: ResolvedVariant, url: string, seller: object | undefined, ctx: SchemaContext): object | null {
-  if (!(variant.price > 0)) return null
+  if (!ctx.config.features.shop.checkout || !(variant.price > 0)) return null
   const availability = offerAvailability(variant, ctx.config.features.shop.stock)
   const shippingDetails = ctx.shipping && availability === 'InStock'
     ? buildShippingDetails(variant, ctx.shipping, ctx.locale)
