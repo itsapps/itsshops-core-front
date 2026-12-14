@@ -16,8 +16,8 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
       values — set the production ones in the production Studio's Integrations dialog
       (`functionsSecret` = the production frontend's `SERVER_FUNCTIONS_SECRET`, `netlifyBuildHook`
       = the production build hook; core-back `architecture/plugin-and-config.md` → Secrets).
-- [ ] **Two new Netlify projects** for production — frontend and Studio — next to the staging
-      ones (which stay), with their own env (below) and `SANITY_DATASET=production`.
+- [ ] **The production pair of Netlify projects** (frontend + Studio, next to the staging pair,
+      which stays): `consuming-core-and-deploy.md` → "Netlify projects per customer"; env below.
 
 ## Netlify (site settings)
 
