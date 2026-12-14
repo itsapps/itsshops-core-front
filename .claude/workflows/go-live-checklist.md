@@ -8,10 +8,14 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
 
 ## Production setup (usual order)
 
-- [ ] **Production dataset** — usually a copy of the dataset the shop was built on
-      (`sanity dataset copy <dev> production`, or export + import), then **delete the test data**
+- [ ] **Production dataset** — export the dataset the shop was built on and import it into
+      `production` (core-back `.claude/workflows/datasets.md`), then **delete the test data**
       (test orders, test sign-ups of form functions and the newsletter, test users) and check the
       dataset is **private**. Editors stop working in the old dataset from then on.
+- [ ] **Secrets after the import:** the export carries `secrets.itsshops` with the **staging**
+      values — set the production ones in the production Studio's Integrations dialog
+      (`functionsSecret` = the production frontend's `SERVER_FUNCTIONS_SECRET`, `netlifyBuildHook`
+      = the production build hook; core-back `architecture/plugin-and-config.md` → Secrets).
 - [ ] **Two new Netlify projects** for production — frontend and Studio — next to the staging
       ones (which stay), with their own env (below) and `SANITY_DATASET=production`.
 
