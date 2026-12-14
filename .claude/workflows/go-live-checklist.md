@@ -48,6 +48,9 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
       redirects the others to, e.g. `https://www.…`): Presentation opens its preview there and
       connects only to that origin — after a redirect it shows "preview URL origin does not match"
       and visual editing stays off (seen 2026-11-15). Check with `curl -sI <endpoint>` (no 301).
+- [ ] Studio environment banner (core-back, `studio-components.md`): production Studio
+      `SANITY_STUDIO_ENV=production` or unset (no banner) and `SANITY_STUDIO_WORKSPACE_NAME` without
+      an "(Staging)" suffix; the staging Studio keeps `SANITY_STUDIO_ENV=staging`.
 - [ ] **Stripe webhook endpoint** in **test and live mode** (Developers → Webhooks):
       `https://<site>/api/payment/webhooks` (the wrapper's `path`), events
       `payment_intent.succeeded`, `charge.refunded`, `refund.updated`; its signing secret →

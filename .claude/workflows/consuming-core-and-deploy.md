@@ -258,6 +258,11 @@ This is about **push authentication**, *not* commit authorship — Netlify keys 
 the author. Both remotes point at the **same** GitHub repo: `origin` (developer, `main`) and
 `user` → `https://<PAT>@github.com/<customer>/…` (customer, `staging`/`production`). Remote names
 can differ per customer — the customer's `CLAUDE.md` names them; check with `git remote` (names only).
+**Push `staging`/`production` only via `user` — never also via `origin`.** Same repo: an `origin`
+push lands first under the developer's identity, the following `user` push is a no-op
+("Everything up-to-date"), and Netlify blocks the build ("unrecognized Git contributor"). The block
+sticks to that commit — "Trigger deploy" in Netlify rebuilds the same commit and is blocked again.
+Fix: a new commit (e.g. `git commit --allow-empty`) pushed via `user` (seen 2026-12-14).
 
 **Secrets / gotchas:**
 - The PAT lives **only** in the `user` remote URL in `.git/config` (not tracked by git). Never put it
