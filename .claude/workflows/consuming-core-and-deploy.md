@@ -254,6 +254,11 @@ owner**. So pushes are split by branch:
 - **`staging` / `production`** → pushed via the **`user`** remote, authenticated with the **customer
   account's Personal Access Token (PAT)**. The pusher then matches the Netlify account → the build
   triggers.
+- **On Pro, a member of the customer's Netlify team builds too:** a push by the developer's own
+  GitHub user started the `staging` build on a live shop's Pro team where the developer is a
+  member (seen 2026-11-21). So a customer on Pro can invite the developer into the Netlify team
+  instead of handing over a PAT; on Free/Personal only the owner's pushes build (Personal has no
+  extra members).
 This is about **push authentication**, *not* commit authorship — Netlify keys on the pusher, not
 the author. Both remotes point at the **same** GitHub repo: `origin` (developer, `main`) and
 `user` → `https://<PAT>@github.com/<customer>/…` (customer, `staging`/`production`). Remote names
