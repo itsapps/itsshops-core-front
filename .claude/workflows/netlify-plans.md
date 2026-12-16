@@ -68,6 +68,10 @@ exactly 2 — the Personal limit. A third rate-limited endpoint needs Pro.
   customer account only deploys via the `user` remote PAT. On Pro, pushes by team members build
   as well (seen 2026-11-21), so the developer can be a member instead of using a PAT
   (`consuming-core-and-deploy.md` → "Deploy identity").
+- **Role for the developer: Developer** — can create projects, trigger builds and edit project
+  configuration; Owner-only are members/roles, team settings, deleting/transferring projects and
+  extensions. "Team members are free on the Credit Pro plan" (Netlify docs, roles and permissions,
+  read 2026-12-16).
 - **Free injects a "Powered by Netlify" badge** (seen 2026-11-16): Netlify's edge adds
   `/.netlify/scripts/hud` (`data-account-tier="free"`), an `<iframe>` fixed bottom right
   (`#nl-badge-frame`; `#nl-hud-frame` when logged in to Netlify). On Free it can't be dismissed —
