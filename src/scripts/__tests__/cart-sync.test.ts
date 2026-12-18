@@ -262,7 +262,7 @@ describe('CheckoutExpress — pickup', () => {
     expect(create).toHaveBeenCalledTimes(2)
     express.setPickup(null)
     expect(create).toHaveBeenCalledTimes(3)
-    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ shippingAddressRequired: true, allowedShippingCountries: ['AT'] }))
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ shippingAddressRequired: true, billingAddressRequired: true, allowedShippingCountries: ['AT'] }))
     expect(element.update).not.toHaveBeenCalled()
   })
 
@@ -289,7 +289,7 @@ describe('CheckoutExpress — pickup', () => {
     const input = onCreatePayment.mock.calls[0][0]
     expect(input.shownCalculation).toBe(calc)
     expect(input.shippingMethodId).toBe('pu1')
-    expect(input.address).toMatchObject({ name: 'Max Muster', line1: 'Bahnhofstr. 1', country: 'CH', zip: '8001', phone: '+41 1' })
+    expect(input.shipping).toMatchObject({ name: 'Max Muster', line1: 'Bahnhofstr. 1', country: 'CH', zip: '8001', phone: '+41 1' })
   })
 
   it('pickup confirm without a billing address fails', async () => {

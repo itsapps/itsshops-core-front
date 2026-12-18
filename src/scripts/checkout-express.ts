@@ -1,4 +1,5 @@
 import type {
+  ExpressCheckoutAddress,
   StripeExpressCheckoutElement,
   StripeExpressCheckoutElementClickEvent,
   StripeExpressCheckoutElementConfirmEvent,
@@ -12,7 +13,7 @@ import type {
   ValidatedCartItemResponse,
   AppliedDiscountResponse,
 } from '../shared/checkout-api.js'
-import type { CheckoutStripe } from './checkout-stripe.js'
+import type { CheckoutStripe, StripeContact } from './checkout-stripe.js'
 
 // Stripe ExpressCheckout shapes (subset).
 type LineItem = { name: string; amount: number }
@@ -38,7 +39,10 @@ export type ExpressCheckoutConfig = {
   onRateChange: (shippingMethodId: string) => Promise<CalculateResponse | null>
   /** Create the PaymentIntent + orderMeta for the express order. */
   onCreatePayment: (input: {
-    address: AddressInput
+    /** Delivery: the wallet's shipping address; pickup: its billing address (the page's main fields). */
+    shipping: AddressInput
+    /** Delivery only: the wallet's billing address; absent → the server bills the shipping address. */
+    billing?: AddressInput
     email: string
     phone?: string
     shippingMethodId: string
@@ -113,6 +117,46 @@ export function buildPickupPayload(calc: CalculateResponse, pickupId: string, pi
   return { lineItems: buildLineItems(calc.items, method, pickupLabel, calc.appliedDiscounts) }
 }
 
+/**
+ * A wallet name + address as an order address; `null` without a name, street or country. Wallets
+ * only provide the full name — don't guess first/last name here: orders only need `name`; the
+ * wineNET export splits it when needed (netlify/utils/name.ts).
+ */
+export function walletAddress(
+  source: { name?: string | null; address?: Partial<ExpressCheckoutAddress> | null } | null | undefined,
+  phone?: string,
+): AddressInput | null {
+  const a = source?.address
+  if (!source?.name || !a?.line1 || !a.country) return null
+  return {
+    name: source.name,
+    line1: a.line1,
+    ...(a.line2 && { line2: a.line2 }),
+    city: a.city ?? '',
+    country: a.country,
+    zip: a.postal_code ?? '',
+    ...(a.state && { state: a.state }),
+    ...(phone && { phone }),
+  }
+}
+
+/** An order address in Stripe's shape (billing details / PaymentIntent shipping). */
+function stripeContact(a: AddressInput, phone?: string): StripeContact {
+  const p = phone ?? a.phone
+  return {
+    name: a.name,
+    ...(p && { phone: p }),
+    address: {
+      line1: a.line1,
+      ...(a.line2 && { line2: a.line2 }),
+      city: a.city,
+      country: a.country,
+      postal_code: a.zip,
+      ...(a.state && { state: a.state }),
+    },
+  }
+}
+
 // ── Class ────────────────────────────────────────────────────────────────────
 
 export class CheckoutExpress {
@@ -132,8 +176,9 @@ export class CheckoutExpress {
   private unavailable = false
 
   /**
-   * Create + mount the element for the current mode. Pickup asks the sheet for the billing
-   * address instead of a shipping address (no shipping rates then).
+   * Create + mount the element for the current mode. Both modes ask the sheet for the billing
+   * address (it goes on the invoice); delivery also for the shipping address, pickup not (no
+   * shipping rates then). The billing address takes every country.
    */
   mount(): void {
     const element = this.config.stripe.createExpressCheckoutElement({
@@ -145,7 +190,11 @@ export class CheckoutExpress {
       emailRequired: true,
       ...(this.pickupId
         ? { shippingAddressRequired: false, billingAddressRequired: true }
-        : { shippingAddressRequired: true, allowedShippingCountries: this.config.allowedCountries }),
+        : {
+            shippingAddressRequired: true,
+            billingAddressRequired: true,
+            allowedShippingCountries: this.config.allowedCountries,
+          }),
     })
     if (!element) return
     this.element = element
@@ -278,35 +327,26 @@ export class CheckoutExpress {
   private async handleConfirm(event: StripeExpressCheckoutElementConfirmEvent): Promise<void> {
     const pickupId = this.pickupId
     const email = event.billingDetails?.email
-    // Delivery: the shipping address + rate; pickup: the billing address + the page's pickup.
-    const source = pickupId ? event.billingDetails : event.shippingAddress
+    const phone = event.billingDetails?.phone
     const shippingRateId = pickupId ?? event.shippingRate?.id
-    const sourceAddress = source?.address
+    // Delivery: the shipping address + rate, and the billing address for the invoice (incomplete
+    // → none: the server bills the shipping address). Pickup: the billing address (with the
+    // phone, as the page's main fields) + the page's pickup.
+    const shipping = pickupId
+      ? walletAddress(event.billingDetails, phone)
+      : walletAddress(event.shippingAddress)
+    const billing = pickupId ? null : walletAddress(event.billingDetails, phone)
 
-    if (!source?.name || !sourceAddress?.line1 || !sourceAddress.country || !email || !shippingRateId) {
+    if (!shipping || !email || !shippingRateId) {
       event.paymentFailed({ reason: 'fail' })
       return
     }
 
-    // Wallets only provide the full name. Don't guess first/last name here — orders only need
-    // `name`; the Winenet export splits it when needed (netlify/utils/name.ts).
-    const name = source.name
-
-    const address: AddressInput = {
-      name,
-      line1: sourceAddress.line1,
-      ...(sourceAddress.line2 && { line2: sourceAddress.line2 }),
-      city: sourceAddress.city ?? '',
-      country: sourceAddress.country,
-      zip: sourceAddress.postal_code ?? '',
-      ...(sourceAddress.state && { state: sourceAddress.state }),
-      ...(pickupId && event.billingDetails?.phone && { phone: event.billingDetails.phone }),
-    }
-
     const result = await this.config.onCreatePayment({
-      address,
+      shipping,
+      ...(billing && { billing }),
       email,
-      phone: event.billingDetails?.phone,
+      phone,
       shippingMethodId: shippingRateId,
       shownCalculation: this.shownCalculation,
     })
@@ -319,20 +359,13 @@ export class CheckoutExpress {
     const confirmResult = await this.config.stripe.confirmPaymentWithDetails(
       result.clientSecret,
       this.config.returnUrl,
-      {
-        email,
-        name,
-        phone: event.billingDetails?.phone,
-        address: {
-          line1: address.line1,
-          ...(address.line2 && { line2: address.line2 }),
-          city: address.city,
-          country: address.country,
-          postal_code: address.zip,
-          ...(address.state && { state: address.state }),
-        },
-      },
-      { withShipping: !pickupId },
+      pickupId
+        ? { email, billing: stripeContact(shipping, phone) }
+        : {
+            email,
+            billing: stripeContact(billing ?? shipping, phone),
+            shipping: stripeContact(shipping, phone),
+          },
     )
 
     if (confirmResult.error) {

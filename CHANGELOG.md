@@ -4,6 +4,24 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## 7.5.1
+
+No customer change needed.
+
+- **Fixed: express checkout (Apple/Google Pay) billed the shipping address.** On delivery the
+  wallet sheet now asks for the billing address too (`billingAddressRequired: true`); the order
+  stores it as `billingAddress` (invoice, mails, `wc-api` `billing`) and Stripe gets it as the
+  payment method's billing details, the shipping address as `shipping`. A gift order no longer
+  puts the recipient on the invoice. A missing/incomplete wallet billing address falls back to
+  the shipping address, as before.
+- **Billing country: every country.** The checkout's billing country select (delivery,
+  "different billing address") lists every ISO country — the shop's tax countries first, then
+  the rest by name. The shipping country keeps the tax countries; VAT still follows it.
+- Internal (client scripts, not exported): `allCountries(taxCountries, locale)` moved to
+  `src/shared/countries.ts`; `confirmPaymentWithDetails` takes `{ email, billing, shipping? }`
+  (replaces the `withShipping` flag); the express `onCreatePayment` input has `shipping` (was
+  `address`) + optional `billing`.
+
 ## 7.5.0
 
 Pair with core-back 8.4.0 — it moves to VinoFact API `2026-12-03` too (both cores speak the

@@ -1,5 +1,19 @@
 import type { Stripe, StripeElements, StripeExpressCheckoutElement, StripeExpressCheckoutElementOptions } from '@stripe/stripe-js'
 
+/** A name + address in Stripe's shape (billing details / PaymentIntent shipping). */
+export type StripeContact = {
+  name: string
+  phone?: string
+  address: {
+    line1: string
+    line2?: string
+    city: string
+    country: string
+    postal_code: string
+    state?: string
+  }
+}
+
 export class CheckoutStripe {
   private stripe: Stripe
   private elements: StripeElements | null = null
@@ -61,34 +75,16 @@ export class CheckoutStripe {
   /**
    * Confirm with explicit billing details and shipping. Used by express checkout
    * where Stripe Elements does not collect address fields itself — we pass
-   * the address harvested from the express element (Apple Pay, Google Pay).
-   * `withShipping: false` (pickup): the address is the billing address only — the
-   * PaymentIntent carries no delivery address.
+   * the addresses harvested from the express element (Apple Pay, Google Pay).
+   * `billing` becomes the payment method's billing details; `shipping` (delivery only) the
+   * PaymentIntent's delivery address — pickup passes none.
    */
   async confirmPaymentWithDetails(
     clientSecret: string,
     returnUrl: string,
-    details: {
-      email: string
-      name: string
-      phone?: string
-      address: {
-        line1: string
-        line2?: string
-        city: string
-        country: string
-        postal_code: string
-        state?: string
-      }
-    },
-    { withShipping = true }: { withShipping?: boolean } = {},
+    { email, billing, shipping }: { email: string; billing: StripeContact; shipping?: StripeContact },
   ): Promise<{ error?: { message: string } }> {
     if (!this.elements) return { error: { message: 'Payment not initialized' } }
-    const shipping = {
-      name: details.name,
-      ...(details.phone && { phone: details.phone }),
-      address: details.address,
-    }
     const result = await this.stripe.confirmPayment({
       elements: this.elements,
       clientSecret,
@@ -96,13 +92,19 @@ export class CheckoutStripe {
         return_url: returnUrl,
         payment_method_data: {
           billing_details: {
-            email: details.email,
-            name: details.name,
-            ...(details.phone && { phone: details.phone }),
-            address: details.address,
+            email,
+            name: billing.name,
+            ...(billing.phone && { phone: billing.phone }),
+            address: billing.address,
           },
         },
-        ...(withShipping && { shipping }),
+        ...(shipping && {
+          shipping: {
+            name: shipping.name,
+            ...(shipping.phone && { phone: shipping.phone }),
+            address: shipping.address,
+          },
+        }),
       },
     })
     return result.error ? { error: { message: result.error.message ?? 'Payment failed' } } : {}

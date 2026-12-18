@@ -251,11 +251,17 @@ countries first); back on "Versand" a country outside the tax list is cleared an
 country and announces it; "Versand" then shows "Versand in dieses Land ist nicht möglich."
 The totals label reads "Abholung" (`CheckoutSummary.setShippingLabel`). Express: `setPickup()` on a
 mode change **re-creates** the element (pickup: `shippingAddressRequired: false`,
-`billingAddressRequired: true`; delivery: shipping address + `allowedShippingCountries`) —
+`billingAddressRequired: true`; delivery: shipping address + `allowedShippingCountries` **and**
+`billingAddressRequired: true`, so the sheet shows the invoice address too) —
 `element.update()` is refused once Stripe holds shipping rates from an earlier answer
 ("You must specify `shippingAddressRequired: true` when providing `shippingRates`"); the sheet
 gets the page's calculation (no shipping rates) and the order the billing address; in delivery
 mode the sheet lists delivery methods only (none → the address event is rejected).
+Delivery: the billing country select lists every ISO country (tax countries first,
+`allCountries()` in `src/shared/countries.ts`; filled once on the first calculation) — the
+shipping country keeps the tax countries. Express delivery sends the wallet's billing address as
+`address.billing` (`walletAddress()`; incomplete → none, the server bills the shipping address)
+and passes it to Stripe as `billing_details`, the shipping address as `shipping`.
 The billing fieldset's name is an `sr-only` first-child `<legend>`; its visible heading is
 `<p class="checkout__billing-heading" aria-hidden="true">` — customers that style
 `.checkout__section legend` style that class too.

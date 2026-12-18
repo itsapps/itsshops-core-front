@@ -415,9 +415,16 @@ Pure-ish logic, covered by `src/netlify/__tests__/` (vitest — `npm run test`):
     (address, ready in, hold period, instructions); leftover rates/countries are ignored.
   - Client side (fulfillment choice, pickup mode, express without shipping address):
     `ui-contracts.md` → "Fulfillment choice"; wc-api mapping: `wc-api.md` → "Pickup orders".
+- **Billing address** (delivery): any ISO country — it only goes on the invoice; VAT follows the
+  delivery country (`taxCountry` from the shipping address). `customer.billingAddress` =
+  `address.billing ?? address.shipping`. The page sends `billing` when "different billing
+  address" is ticked; express delivery asks the wallet for it (`billingAddressRequired: true`)
+  and sends it — a missing/incomplete one falls back to the shipping address (a gift order no
+  longer bills the recipient). Client side: `ui-contracts.md` → "Fulfillment choice".
 - **Phone** (optional, every shop): `shipping.phone` / `billing.phone` fields in the checkout
   (`type="tel"`, max 40 chars, checked by `validateAddress`), printed in the mails' address
-  blocks. Express doesn't ask for it.
+  blocks. Express doesn't require it (no `phoneNumberRequired`); a phone the wallet sends goes
+  into the billing address (pickup: the main address).
 - **Stock flag default differs:** the functions' `resolveServerConfig` treats `features.shop.stock`
   as **on unless `false`**, the plugin's `resolveConfig` as **off unless `true`**. Wrappers must
   pass the same value as `itsshops.config` (e.g. pass `stock: false` explicitly).

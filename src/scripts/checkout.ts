@@ -17,7 +17,7 @@ import { calculatePayment, createPayment, CheckoutValidationError, CheckoutIOErr
 import { CheckoutForm } from './checkout-form.js'
 import { CheckoutShipping } from './checkout-shipping.js'
 import { CheckoutFulfillment } from './checkout-fulfillment.js'
-import { COUNTRY_CODES } from '../shared/countries.js'
+import { allCountries } from '../shared/countries.js'
 import { CheckoutSummary } from './checkout-summary.js'
 import { pageFormatLocale } from './price.js'
 import { CheckoutStripe } from './checkout-stripe.js'
@@ -416,24 +416,14 @@ export async function initCheckout(): Promise<void> {
     }
   }
 
+  /**
+   * The shipping country takes the tax countries; the billing country every country (it only goes
+   * on the invoice — VAT follows the delivery country). Pickup switches the main select to every
+   * country in `applyMode()`.
+   */
   function populateCountries(countries: SupportedCountry[], selected: string): void {
     populateCountrySelect(countrySelect, countries, selected)
-    populateCountrySelect(billingCountrySelect, countries, selected)
-  }
-
-  /**
-   * Pickup accepts customers from any country: the tax countries first (as for delivery), then
-   * every other ISO country by its localized name.
-   */
-  function allCountries(taxCountries: SupportedCountry[]): SupportedCountry[] {
-    let names: Intl.DisplayNames | null = null
-    try { names = new Intl.DisplayNames([locale], { type: 'region' }) } catch { /* code only */ }
-    const taxCodes = new Set(taxCountries.map(c => c.code))
-    const rest = COUNTRY_CODES
-      .filter(code => !taxCodes.has(code))
-      .map(code => ({ code, title: names?.of(code) ?? code }))
-      .sort((a, b) => a.title.localeCompare(b.title, locale))
-    return [...taxCountries, ...rest]
+    populateCountrySelect(billingCountrySelect, allCountries(countries, locale), selected)
   }
 
   // ── Delivery or pickup ────────────────────────────────────────────────
@@ -461,7 +451,7 @@ export async function initCheckout(): Promise<void> {
     const taxCountries = lastResponse?.supportedCountries ?? []
     const current = form.getCountry()
     if (pickup) {
-      populateCountrySelect(countrySelect, allCountries(taxCountries), current, true)
+      populateCountrySelect(countrySelect, allCountries(taxCountries, locale), current, true)
     } else {
       const known = taxCountries.some(c => c.code === current)
       populateCountrySelect(countrySelect, taxCountries, known ? current : '', true)
@@ -558,13 +548,13 @@ export async function initCheckout(): Promise<void> {
       onCancel: () => {
         if (lastResponse) stripeCheckout.updateAmount(lastResponse.totals.grandTotal)
       },
-      onCreatePayment: async ({ address, email, shippingMethodId, shownCalculation }) => {
+      onCreatePayment: async ({ shipping: address, billing, email, shippingMethodId, shownCalculation }) => {
         try {
           const response = await createPayment(
             apiUrl,
             cartItems,
             locale,
-            { shipping: address, contactEmail: email },
+            { shipping: address, ...(billing && { billing }), contactEmail: email },
             {
               shippingMethodId,
               orderMetaId,

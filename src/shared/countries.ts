@@ -1,6 +1,6 @@
 // Every ISO 3166-1 alpha-2 country code (same list as `i18n-iso-countries`, incl. XK) — static
 // and dependency-free so it is browser-safe. One list for the `countryList` filter, the checkout's
-// pickup-mode country select and `payment-create`'s country check. Test:
+// billing / pickup-mode country selects (`allCountries`) and `payment-create`'s country check. Test:
 // `__tests__/countries.test.ts` (must equal `i18n-iso-countries`).
 
 export const COUNTRY_CODES: readonly string[] = [
@@ -26,3 +26,22 @@ const CODE_SET = new Set(COUNTRY_CODES)
 /** Whether `code` is an ISO 3166-1 alpha-2 code (upper case, as stored). */
 export const isCountryCode = (code: unknown): code is string =>
   typeof code === 'string' && CODE_SET.has(code)
+
+/**
+ * Every country for a select: the tax countries first (in their order, with their titles), then
+ * every other ISO country by its localized name. Used for the checkout's billing country and the
+ * pickup-mode country select (customers may live anywhere).
+ */
+export function allCountries(
+  taxCountries: { code: string; title: string }[],
+  locale: string,
+): { code: string; title: string }[] {
+  let names: Intl.DisplayNames | null = null
+  try { names = new Intl.DisplayNames([locale], { type: 'region' }) } catch { /* code only */ }
+  const taxCodes = new Set(taxCountries.map(c => c.code))
+  const rest = COUNTRY_CODES
+    .filter(code => !taxCodes.has(code))
+    .map(code => ({ code, title: names?.of(code) ?? code }))
+    .sort((a, b) => a.title.localeCompare(b.title, locale))
+  return [...taxCountries, ...rest]
+}
