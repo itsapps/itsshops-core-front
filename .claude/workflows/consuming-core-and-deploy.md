@@ -188,7 +188,11 @@ customer's Netlify team; seen 2026-12-18 on a new site's Pro team):
 - **Login protection:** a team may protect new projects with the Netlify login (`sso_login`, 401
   for everyone else). On the **frontend** it breaks Presentation (the login can't run in the
   Studio's iframe) — turn it off there (`updateSite` `{ sso_login: false }`); staging stays out of
-  search through `DO_INDEX_PAGES=false`, drafts through the preview session. The Studio may keep it.
+  search through `DO_INDEX_PAGES=false`, drafts through the preview session. The **Studio** too,
+  once it is registered with the Dashboard: the Dashboard embeds it, and the Netlify login page
+  refuses to be framed ("app.netlify.com will not allow … if another site has embedded it"). The
+  Studio is a public SPA anyway; content needs a Sanity login. UI: project → Project
+  configuration → General → Visitor access.
 - **First push:** the developer's first push into the new team was held as "Pending Review" ("deploy
   request from a Git Contributor without a Netlify team member account"); a new commit pushed
   shortly after built normally. The held request stays listed, and only a team **Owner** can reject
