@@ -171,6 +171,30 @@ Netlify — local runs only):
 | production frontend | `production` | `production` | its own secrets (never the staging values), build hook for `production` |
 | production Studio | `production` | `production` | public `SANITY_STUDIO_*` only; `NETLIFY_SITE_ID` = production **frontend** |
 
+**Creating the projects from the CLI** (developer logged in with `netlify login`, member of the
+customer's Netlify team; seen 2026-12-18 on a new site's Pro team):
+- `netlify api createSiteInTeam` with `repo: { provider: 'github', repo: '<org>/<repo>', private:
+  true, branch: '<deploy branch>', installation_id }` — the id of Netlify's GitHub App on the
+  repo's owner (`gh api orgs/<org>/installations`). The link equals one made in the UI; build
+  command and publish dir come from `netlify.toml`. Creating it before the branch exists queues a
+  harmless failed deploy ("git ref … does not exist"). New projects default to the newest Node
+  major ("Node.js version" below).
+- `netlify api createEnvVars` (`account_id` + `site_id`): a **secret** (`is_secret: true`) can't use
+  the context `all` — give `production`, `deploy-preview`, `branch-deploy` (422 otherwise).
+  Generate secrets inside the script and print keys only — a failing `netlify api` call echoes its
+  whole `--data` in the error.
+- Build hook: `netlify api createSiteBuildHook` (`branch`); its URL goes into the Studio's
+  Integrations, never into the output.
+- **Login protection:** a team may protect new projects with the Netlify login (`sso_login`, 401
+  for everyone else). On the **frontend** it breaks Presentation (the login can't run in the
+  Studio's iframe) — turn it off there (`updateSite` `{ sso_login: false }`); staging stays out of
+  search through `DO_INDEX_PAGES=false`, drafts through the preview session. The Studio may keep it.
+- **First push:** the developer's first push into the new team was held as "Pending Review" ("deploy
+  request from a Git Contributor without a Netlify team member account"); a new commit pushed
+  shortly after built normally. The held request stays listed, and only a team **Owner** can reject
+  it (a Developer sees only "Review changes") — harmless; don't approve it (it would publish the
+  older commit).
+
 The Studio's credentials (functions secret, build hook, Vinofact token) live **per dataset** in its
 secrets document, so `development` holds the staging values and `production` the live ones. The
 local Studio and frontend use `development` too: the local Studio's Deploy builds **staging**, and
