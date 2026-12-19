@@ -169,6 +169,14 @@ nothing) and a **flag** where core itself builds something the customer can't re
 (e.g. a page core generates). Plans must state which side each part lands on. Owner's rule,
 2026-11-04.
 
+**Core gaps get fixed in core, not worked around.** When a customer project would need a
+complicated workaround for something core lacks or does awkwardly (a missing config option, a
+hook, an export), tell the owner and propose the core change instead; the customer repo stays
+simple. **A core change must not break existing customers:** prefer additive, optional changes;
+before releasing, check every active customer that consumes the changed part (config, overrides,
+extensions; list in the private handbook), and write anything a customer must do in
+`CHANGELOG.md` → "Upgrading". Owner's rule, 2026-12-19.
+
 **Page modules:** a content module (how something looks on a page: FAQ, hero, teaser, download,
 embed, …) belongs in `itsshops-starter` (`modules/`), not in core — even when every customer uses
 it. Core gets a module only when core itself produces its data (product/category lists, legal texts
