@@ -16,6 +16,21 @@ Core-front has no standalone dev server — develop against a consumer frontend.
 `npm run test` (vitest). Meaningful coverage exists only in `src/netlify/__tests__/` (commerce math).
 Run it after any change under `src/netlify/lib/`.
 
+`npm run test:browser` — real Chrome via `puppeteer-core` (no browser download), for what jsdom
+can't see: layout (focus not obscured, WCAG 2.2 2.4.11), real keyboard focus, network requests,
+cookies, reloads. Covers the consent banner and click-to-load. Not part of `npm run test`; run it
+**before a release** that touches those, or any interactive UI it covers.
+- `browser-tests/` is its own package (own `package.json`, `puppeteer-core`) so core's dependencies,
+  and with them the customers' lockfile pins, stay unchanged; the script installs it on first run.
+  Not shipped (`files` in `package.json`).
+- The fixture (`browser-tests/fixture.ts`) renders one page from core's own templates, CSS and
+  client scripts (esbuild) — no customer build, no Sanity — and serves it on localhost. Every request
+  to another host is answered empty and recorded: nothing reaches Google; tests assert what would
+  have loaded.
+- Chrome: `CHROME_PATH`, else the default install paths; none found → the tests are skipped. Reduced
+  motion is emulated (reset.css scrolls smoothly), so focus scrolling needs no timing waits.
+- Adding a UI: render it into the fixture page (or a second page) and add `<ui>.test.ts` there.
+
 ## Git workflow (developing core)
 
 Develop on `main` (create feature branches for larger work), always with **your own GitHub user**.

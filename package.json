@@ -136,6 +136,7 @@
     "test": "vitest run",
     "check:functions": "node scripts/check-functions.mjs",
     "test:watch": "vitest",
+    "test:browser": "npm --prefix browser-tests install --no-audit --no-fund --silent && tsx --test browser-tests/*.test.ts",
     "prepare": "npm run build"
   },
   "dependencies": {

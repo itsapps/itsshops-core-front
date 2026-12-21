@@ -1,0 +1,9 @@
+{
+  "name": "itsshops-core-front-browser-tests",
+  "private": true,
+  "description": "Browser tests (real Chrome) for interactive core UI. Own package so core's dependencies, and with them the customers' lockfiles, stay unchanged. Run from the repo root: npm run test:browser",
+  "type": "module",
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

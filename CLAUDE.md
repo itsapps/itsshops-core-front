@@ -56,6 +56,8 @@ npm run dev     # tsup --watch + watch-templates.mjs (consumers npm link this)
 npm run test    # vitest (`src/**/__tests__/` — netlify functions/commerce logic, data-layer menus,
                 #   browser scripts; DOM tests opt in with `// @vitest-environment jsdom`)
 npm run check:functions  # after build: loads every dist function in plain Node ESM (as Netlify does)
+npm run test:browser     # real Chrome (`browser-tests/`): consent banner, click-to-load — needs
+                         #   CHROME_PATH if Chrome isn't at the default path
 ```
 
 No dev server here — develop against a consumer project that has `npm link`ed this package.
