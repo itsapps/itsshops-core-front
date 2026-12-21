@@ -4,9 +4,9 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
-## Unreleased
+## 7.6.0
 
-Pair with core-back's matching release (settings `gtmMarketing`, `gtmAuth`, `gtmPreview`).
+Pair with core-back 8.5.0 (settings `gtmMarketing`, `gtmAuth`, `gtmPreview`, page `noindex`).
 
 - **Hidden pages:** pages and posts with core-back's new `noindex` switch get robots
   `noindex,nofollow`, no canonical/hreflang/JSON-LD (share tags stay — they're shared by link) and
