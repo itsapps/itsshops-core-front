@@ -296,8 +296,10 @@ drops the GTM values (`gtmId` = null), so nothing turns on from a stray settings
 - **Visibility:** `html[data-consent-state="pending"]` (first visit, set before paint) or `"open"`
   (reopened). `consent.css` hides `.consent-banner` otherwise and fixes it at the bottom while
   visible. Not `hidden` (the head script runs before `<body>` exists). No JS → no banner, no GTM.
-- **Behaviour (a11y):** non-modal, no focus trap; while visible `scroll-padding-bottom` = banner
-  height (WCAG 2.2 2.4.11). After a choice: banner closes, focus to the opener or `<main>`, status
+- **Behaviour (a11y):** non-modal, no focus trap; while visible `consent.ts` sets
+  `--consent-banner-height` on `<html>`, and `consent.css` turns it into `scroll-padding-block-end`
+  plus `padding-block-end` on `<body>` — scroll-padding alone leaves the footer's last links under
+  the banner, because the page is already at its end (WCAG 2.2 2.4.11; seen in a browser check). After a choice: banner closes, focus to the opener or `<main>`, status
   "Auswahl gespeichert". Escape closes a reopened banner, not the first-visit one. Event
   `itsshops:consent` (`detail` = the choice) on `window`.
 - **Withdrawing** a category: consent update, `_ga*`/`_gid*`/`_gcl*` cookies deleted on the host

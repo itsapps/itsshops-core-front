@@ -153,6 +153,14 @@ describe('consent banner', () => {
     expect(events).toEqual([{ statistics: true, marketing: true }])
   })
 
+  it('sets the banner height on <html> while visible (room for focus, WCAG 2.4.11), clears it after', async () => {
+    await runInline()
+    await initBanner()
+    expect(root.style.getPropertyValue('--consent-banner-height')).toMatch(/^\d+px$/)
+    document.querySelector<HTMLButtonElement>('[data-consent-reject]')!.click()
+    expect(root.style.getPropertyValue('--consent-banner-height')).toBe('')
+  })
+
   it('reject: stores "declined" and loads nothing', async () => {
     await runInline()
     await initBanner()

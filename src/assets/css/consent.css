@@ -13,6 +13,14 @@
 .consent-banner {
   display: none;
 }
+/* While visible: focused elements stay above the banner (WCAG 2.2 2.4.11). consent.ts sets the
+ * height; the room below <body> lets the footer's last links scroll clear of it too. */
+:root[data-consent-state] {
+  scroll-padding-block-end: var(--consent-banner-height, 0px);
+}
+:root[data-consent-state] body {
+  padding-block-end: var(--consent-banner-height, 0px);
+}
 :root[data-consent-state] .consent-banner {
   display: block;
   position: fixed;

@@ -4,9 +4,10 @@
  * script's `window.itsshops.gtm`. Contract: `ui-contracts.md` → "Consent banner".
  *
  * Visibility is `<html data-consent-state>`: `pending` (no valid choice — set by the inline
- * script before paint) or `open` (reopened); base.css shows the banner for both. Non-modal: no
- * focus trap; while visible, `scroll-padding-bottom` keeps focused elements above it (WCAG 2.2
- * 2.4.11).
+ * script before paint) or `open` (reopened); consent.css shows the banner for both. Non-modal: no
+ * focus trap; while visible, `--consent-banner-height` on <html> drives `scroll-padding-bottom`
+ * and room below the page (consent.css), so a focused element stays above the banner, also the
+ * last ones in the footer (WCAG 2.2 2.4.11).
  */
 import { readConsent, writeConsent, consentModeState, type ConsentChoice, type ItsshopsWindow } from './consent-store.js'
 
@@ -33,7 +34,10 @@ export function initConsent(): void {
 
   const visible = () => root.hasAttribute('data-consent-state')
   const syncPadding = () => {
-    root.style.scrollPaddingBottom = visible() ? `${banner.offsetHeight}px` : ''
+    // consent.css turns this into scroll-padding + room below the page; scroll-padding alone
+    // can't lift the footer's last links: the page is already scrolled to its end.
+    if (visible()) root.style.setProperty('--consent-banner-height', `${banner.offsetHeight}px`)
+    else root.style.removeProperty('--consent-banner-height')
   }
 
   function showLayer(layer: 'main' | 'settings') {
