@@ -804,7 +804,8 @@ Each section has a condition, so the text follows the features:
 | account (Supabase), newsletter | `users` / `newsletter`; account without checkout `account.textNoShop` (no "orders are kept") |
 | captcha (hCaptcha, lists the forms) | `captchaSiteKey` + users or newsletter (the forms that load it; newsletter only with `features.newsletter.captcha`) |
 | vinofact | vinofact on **and** `'bottleImage'` in `vinofact.fields` (only bottle images load from `i.vinofact.com`) |
-| `module.extraSections` (editor: map, embeds …) | after vinofact, before storage |
+| consent (+ "change cookie settings" button), analytics (GTM + GA4, Google), advertising | `settings.gtmId`; advertising only with `settings.gtmMarketing`; overview, storage intro/outro switch to their `…Tracking` keys and storage lists the consent choice |
+| `module.extraSections` (editor: map, embeds, specific ad providers …) | after vinofact / the GTM sections, before storage |
 | storage (list: cart/coupon, pending payment, order snapshot, age gate, recent searches — the last only with `extensions.search`; nothing stored → one "no cookies, no browser storage" sentence) | always, items filtered |
 | required data, automated decisions (+ Stripe fraud screening) | checkout / always |
 | rights, complaint (DSB), "Stand" line | always |
@@ -818,7 +819,10 @@ Each section has a condition, so the text follows the features:
   `ORDER_META_RETENTION_DAYS` (`order-meta-cleanup` function — the shop must wire it), no personal
   data in function logs (`configuration.md` → Logging), Stripe.js only on the checkout page (loaded
   from `checkout.ts`, which `scripts/index.ts` imports only with `[data-checkout]`), hCaptcha only
-  where a captcha form is shown, no analytics. A shop adding an external service (CSP
+  where a captcha form is shown, no analytics without `gtmId`, nothing from Google before consent
+  (`ui-contracts.md` → "Consent banner"), GA4 retention ≤ 14 months (set in the GA4 property). A
+  `gtmId` means GA4 runs in the container; another statistics tool or specific ad providers are
+  `extraSections`. A shop adding an external service (CSP
   `headers.extra` host) adds an extra section.
 - No section covers enquiries by email/phone (a shop's contact runs through orders/accounts). A
   site that invites contact (content sites) adds it as an `extraSections` entry.

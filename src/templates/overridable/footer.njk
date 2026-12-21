@@ -60,5 +60,8 @@
       </div>
     {%- endif -%}
 
+    {#- Cookie settings (only with GTM); footer overrides include this partial too. -#}
+    {%- include "core/partials/consent-open.njk" -%}
+
   </div>
 </footer>

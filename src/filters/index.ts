@@ -423,6 +423,8 @@ export const createFilters = (ctx: CoreContext) => {
         ageGate: config.ageGate.enabled,
         search: !!config.extensions.search,
       },
+      gtm: !!localeData?.settings?.gtmId,
+      gtmMarketing: !!localeData?.settings?.gtmId && !!localeData?.settings?.gtmMarketing,
       hasDelivery: (localeData?.shippingMethods ?? []).some((m) => m.methodType !== 'pickup'),
       hasWithdrawal: !!localeData?.orderWithdrawUrl && localeData.orderWithdrawUrl !== '#',
       services: config.services,

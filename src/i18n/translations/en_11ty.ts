@@ -604,6 +604,7 @@ export default {
   // Generated privacy policy (privacyPolicyModule, shared/privacy-policy.ts). Art. 13 GDPR; one
   // block per processing, rendered only when the shop runs it. {{provider}} = linked provider name.
   privacyPolicy: {
+    consentButton: "Change cookie settings",
     missing: "Privacy policy cannot be generated – missing settings: {{fields}}. (Only visible in preview.)",
     updated: "Last updated: {{date}}",
     controller: {
@@ -612,6 +613,8 @@ export default {
       dpo: "You can reach our data protection officer at: {{dpo}}",
     },
     overview: {
+      textTracking: "We only process the data needed to run this website. Only with your consent do we also measure how the website is used (see “Consent and cookies”). We do not use social media plugins. Below we explain which data we process for which purpose, who receives it and how long we keep it.",
+      textShopTracking: "We only process the data needed to run this website and – if you place an order – to process your order. Only with your consent do we also measure how the website is used (see “Consent and cookies”). We do not use social media plugins. Below we explain which data we process for which purpose, who receives it and how long we keep it.",
       heading: "Overview",
       textShop: "We only process the data needed to run this website and – if you place an order – to process your order. We do not use analytics or tracking tools, advertising cookies or social media plugins. Below we explain which data we process for which purpose, who receives it and how long we keep it.",
       text: "We only process the data needed to run this website. We do not use analytics or tracking tools, advertising cookies or social media plugins. Below we explain which data we process for which purpose, who receives it and how long we keep it.",
@@ -671,10 +674,26 @@ export default {
       heading: "Embedded content",
       text: "On product pages we show wine images (e.g. bottle photos) from vinofact, loaded directly from its server (i.vinofact.com). The provider receives your IP address and browser identifier. The legal basis is our legitimate interest in complete product information (Art. 6(1)(f) GDPR). The provider is {{provider}}, Dr. Hoyosstraße 12, 4311 Schwertberg, Austria.",
     },
+    consent: {
+      heading: "Consent and cookies",
+      text: "On your first visit we ask you in a notice whether you agree to statistics. Before you agree, nothing is loaded from Google. We store your choice in your browser for twelve months and then ask again. The legal basis for statistics is your consent (Art. 6(1)(a) GDPR, § 165(3) Austrian TKG 2021). You can withdraw or change it at any time with effect for the future, with the button below or under “Cookie settings” in the footer.",
+      textMarketing: "On your first visit we ask you in a notice whether you agree to statistics and marketing; you can choose each separately. Before you agree, nothing is loaded from Google or advertising providers. We store your choice in your browser for twelve months and then ask again. The legal basis is your consent (Art. 6(1)(a) GDPR, § 165(3) Austrian TKG 2021). You can withdraw or change it at any time with effect for the future, with the button below or under “Cookie settings” in the footer.",
+    },
+    analytics: {
+      heading: "Google Tag Manager and Google Analytics",
+      text: "If you agree to statistics, we load Google Tag Manager and through it Google Analytics 4 from Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Google Analytics sets cookies (e.g. “_ga”) and processes device and browser data, the pages you view and your IP address, which is only used to determine your approximate location and is not stored. From this we receive statistics on how the website is used. The legal basis is your consent (Art. 6(1)(a) GDPR). Google may also process data in the USA; the transfer is covered by the European Commission's adequacy decision for the EU-US Data Privacy Framework, of which Google is a member. Analytics data is kept for at most 14 months. More in the privacy notice of {{provider}}.",
+    },
+    advertising: {
+      heading: "Advertising and conversion measurement",
+      text: "If you agree to marketing, we load advertising tags through Google Tag Manager. They measure whether visits and enquiries come from our ads and may show you relevant ads on other websites. For this the providers set cookies and receive your IP address and device and browser data. The following sections describe which providers we use. The legal basis is your consent (Art. 6(1)(a) GDPR).",
+    },
     storage: {
+      introTracking: "Without your consent we do not set cookies for analytics or advertising. Beyond that we only store what is strictly necessary for the features you use; no consent is required for this (§ 165(3) Austrian TKG 2021). This data stays in your browser and is not sent to us:",
+      outroTracking: "You can delete this data at any time in your browser settings. Cookies that are only set with your consent or for payment and the customer account are described in the respective sections.",
       heading: "Cookies and browser storage",
       intro: "We do not use cookies for analytics or advertising. We only store what is strictly necessary for the features you use; no consent is required for this (§ 165(3) Austrian TKG 2021). The data stays in your browser and is not sent to us:",
       items: {
+        consent: "your choice in the consent notice (twelve months),",
         cart: "cart and any coupon code entered,",
         pendingPayment: "a marker for a payment in progress, so the cart can be cleared afterwards,",
         orderSnapshot: "a summary of your order for the confirmation page – only until you close the tab,",
@@ -716,38 +735,35 @@ export default {
     alt: "Legal guarantee – harmonised EU notice",
     text: "<p><strong>Legal guarantee</strong></p><p><strong>Minimum two-year legal guarantee protection</strong> for goods sold in the European Union.</p><p>Consumers can claim their rights under the legal guarantee of conformity, for example if goods:</p><ul><li>do not match the description;</li><li>do not function as intended.</li></ul><p><strong>Sellers are liable</strong> for any lack of conformity which existed when the goods were delivered, and which becomes apparent within the legal guarantee period. Sellers in such a situation are required to offer:</p><ul><li><strong>free repair</strong> or <strong>free replacement</strong>;</li><li>in some cases, a <strong>price reduction</strong> or <strong>full reimbursement</strong>.</li></ul><p>Some countries have a longer legal guarantee period. For second-hand goods, a shorter period may apply, but not less than one year.</p><p>For more information on your rights in a specific country, scan the QR code below or ask the seller: <a href=\"https://europa.eu/youreurope/guarantees\">europa.eu/youreurope/guarantees</a></p><p><strong>What to do if you receive non-conforming goods:</strong></p><ol><li>Contact the seller as soon as possible to report the issue;</li><li>Provide proof of purchase, such as a receipt, invoice, or bank statement.</li></ol><p>Sellers and producers may also offer commercial guarantees, which apply independently from the legal guarantee. For example, you may see this GARAN label representing a <strong>commercial guarantee of durability</strong> offered by the producer at no additional cost and covering the entire good.</p>",
   },
-  cookies: {
-    title: "Cookie consent",
-    close: "Close",
-    description: "We use cookies to improve your browsing experience, provide personalised advertising or content, and analyse our traffic. By clicking \"Accept all\", you consent to our use of cookies. You can manage your preferences below.",
-    privacyPolicy: "Privacy policy",
+  consent: {
+    title: "Privacy settings",
+    text: "With your consent we use Google Analytics to measure how this website is used. You can decline and still use the whole website. You can change your choice at any time under “Cookie settings” in the footer.",
+    textMarketing: "With your consent we use Google Analytics to measure how this website is used (statistics) and whether our advertising works (marketing). You can decline and still use the whole website. You can change your choice at any time under “Cookie settings” in the footer.",
+    privacyLink: "More in our privacy policy",
+    acceptAll: "Accept all",
+    rejectAll: "Decline",
+    settings: "Settings",
+    settingsTitle: "Cookie settings",
+    categories: "Categories",
+    save: "Save choice",
+    saved: "Your choice has been saved.",
+    open: "Cookie settings",
     essential: {
-      title: "Essential cookies",
-      required: "Required",
-      description: "These cookies are necessary for the website to function properly and cannot be disabled.",
-      accessToken: "Stores your authentication token for secure login",
-      refreshToken: "Renews your authentication to keep you logged in",
-      cart: "Keeps your shopping cart across sessions",
-      stripe: "Required for secure payment processing",
+      title: "Necessary (always on)",
+      description: "Needed to run the website, e.g. to store your choice here.",
     },
-    analytics: {
-      title: "Analytics cookies",
-      description: "We use Google Analytics to analyse and improve the use of our website. The data collected is processed anonymously. You can accept or decline the use of analytics cookies. More information can be found in our {{ privacyPolicy }}.",
-      cookiePolicy: "Cookie policy",
+    statistics: {
+      title: "Statistics",
+      description: "Google Analytics shows us which pages are used and how. Google sets cookies for this.",
     },
     marketing: {
-      title: "Marketing cookies",
-      description: "These cookies allow us to show you personalised ads and track the performance of marketing campaigns. You can disable these without affecting website functionality.",
+      title: "Marketing",
+      description: "Advertising tags measure whether visits and enquiries come from our ads. The providers set cookies for this.",
     },
-    actions: {
-      rejectAll: "Reject all",
-      acceptAll: "Accept all",
-      savePreferences: "Save preferences",
-      settings: "Settings",
-    },
-    editButton: "Cookies",
-    settings: {
-      title: "Cookie settings",
-    }
+  },
+  clickToLoad: {
+    notice: "This content is loaded from {{provider}}. Only when you load it does {{provider}} receive your IP address and device data.",
+    privacyLink: "Privacy policy",
+    button: "Load content: {{title}}",
   },
 };

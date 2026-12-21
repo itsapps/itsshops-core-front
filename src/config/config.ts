@@ -1,4 +1,4 @@
-import type { Config, CoreConfig, ItsshopsFeatures, Features, Locale, EnvVarName, CspDirectives, ResolvedCspDirectives } from '../types'
+import type { Config, CoreConfig, ItsshopsFeatures, Features, Locale, EnvVarName, CspDirectives, ResolvedCspDirectives, TrackingRule } from '../types'
 import type { ClientPerspective } from '@sanity/client'
 import { buildPermalinkTranslations, buildUserPaths } from '../i18n/permalinks'
 import { readFormality } from '../i18n/formality'
@@ -129,8 +129,18 @@ export function resolveConfig(config: Config): CoreConfig {
       enabled: config.ageGate?.enabled ?? false,
       minAge:  config.ageGate?.minAge  ?? 16,
     },
+    tracking: {
+      rules: [...DEFAULT_TRACKING_RULES, ...(config.tracking?.rules ?? [])],
+      locations: { header: 'header', footer: 'footer', content: 'content', ...config.tracking?.locations },
+    },
   }
 }
+
+/** Core's click-tracking defaults; customer rules follow (first match wins). */
+const DEFAULT_TRACKING_RULES: TrackingRule[] = [
+  { selector: 'a[href^="tel:"]', event: 'phone_click' },
+  { selector: 'a[href^="mailto:"]', event: 'email_click' },
+]
 
 // ─── Env ──────────────────────────────────────────────────────────────────────
 

@@ -89,6 +89,11 @@ repos' configs aligned.
   `currencyLabel` replaces the Intl symbol. ⚠️ `units.volume` **defaults to `'l'` in
   `resolveConfig`**, though the `Config` JSDoc says `'ml'` — code wins; verify if it matters.
 - `ageGate?: { enabled? (false), minAge? (16) }`.
+- `tracking?: { rules?: [{ selector, event, params? }], locations?: { header?, footer?, content? } }`
+  — click events into GTM's `dataLayer`, only after consent (`ui-contracts.md` → "Consent
+  banner"). Core's rules come first: `a[href^="tel:"]` → `phone_click`, `a[href^="mailto:"]` →
+  `email_click`; the first matching rule wins, an element's own `data-track` beats all rules.
+  `locations` renames the `link_location` values (default `header` / `footer` / `content`).
 - `developer?: { name?, website? }` — also from `PUBLIC_DEVELOPER_*` env.
 
 ### Headers / CSP

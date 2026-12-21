@@ -1,0 +1,33 @@
+{# ─── Click-to-load embed ─────────────────────────────────────────────────────
+ # A third-party iframe that loads only after a click on the placeholder's button
+ # (`scripts/click-to-load.ts`). The placeholder names the provider and links the privacy policy,
+ # so the click is an informed consent. Add the provider's host to `headers.extra['frame-src']`.
+ # Contract: ui-contracts.md → "Click-to-load".
+ #
+ # Usage (import WITH context — `trans`, `cms` and page.lang):
+ #   {% from "macros/click-to-load.njk" import clickToLoad with context %}
+ #   {{ clickToLoad({ src: url, title: 'Anfahrt', provider: 'OpenStreetMap', ratio: '4 / 3' }) }}
+ #
+ # @param src           iframe URL
+ # @param title         iframe title + button label suffix (required for screen readers)
+ # @param provider      who receives the visitor's data, e.g. "Google Maps"
+ # @param ratio         CSS aspect-ratio of the box (default 16 / 9)
+ # @param allow         iframe `allow` attribute (optional)
+ # @param allowfullscreen  bool
+ #}
+{% macro clickToLoad(opts) %}
+{%- set _ctlLocale = page.lang or coreConfig.defaultLocale -%}
+{%- set _ctlPrivacyId = cms[_ctlLocale].settings.privacyPageId if cms[_ctlLocale].settings else null -%}
+<div class="click-to-load" data-click-to-load data-src="{{ opts.src }}" data-title="{{ opts.title }}"
+  {%- if opts.allow %} data-allow="{{ opts.allow }}"{% endif %}
+  {%- if opts.allowfullscreen %} data-allowfullscreen{% endif %}
+  style="--click-to-load-ratio: {{ opts.ratio or '16 / 9' }}">
+  <div class="click-to-load__placeholder" data-click-to-load-placeholder>
+    <p class="click-to-load__notice">
+      {{- 'clickToLoad.notice' | trans({ provider: opts.provider }) }}
+      {%- if _ctlPrivacyId %} <a href="{{ _ctlPrivacyId | pageUrl }}">{{ 'clickToLoad.privacyLink' | trans }}</a>{% endif -%}
+    </p>
+    <button type="button" class="btn" data-click-to-load-button>{{ 'clickToLoad.button' | trans({ title: opts.title }) }}</button>
+  </div>
+</div>
+{% endmacro %}

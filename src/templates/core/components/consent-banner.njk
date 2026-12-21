@@ -1,0 +1,52 @@
+{#- Consent banner (scripts/consent.ts + inline/consent.ts). Rendered by layouts/base.njk when
+    settings.gtmId is set (not in preview). Non-modal region, fixed at the bottom by base.css,
+    visible while <html data-consent-state> is set. Accept and reject look the same (both .btn).
+    Contract: ui-contracts.md → "Consent banner". -#}
+{%- set _cbLocale = page.lang or coreConfig.defaultLocale -%}
+{%- set _cbSettings = cms[_cbLocale].settings -%}
+{%- set _cbMarketing = _cbSettings.gtmMarketing -%}
+<section id="consent-banner" class="consent-banner" data-consent aria-labelledby="consent-title"
+  {%- if _cbMarketing %} data-consent-marketing{% endif %}>
+  <div class="consent-banner__layer" data-consent-layer="main">
+    <h2 id="consent-title" class="consent-banner__title" data-consent-heading tabindex="-1">{{ 'consent.title' | trans }}</h2>
+    <p class="consent-banner__text">
+      {{- ('consent.textMarketing' if _cbMarketing else 'consent.text') | trans }}
+      {%- if _cbSettings.privacyPageId %} <a href="{{ _cbSettings.privacyPageId | pageUrl }}">{{ 'consent.privacyLink' | trans }}</a>{% endif -%}
+    </p>
+    <div class="consent-banner__actions">
+      <button type="button" class="btn" data-consent-accept>{{ 'consent.acceptAll' | trans }}</button>
+      <button type="button" class="btn" data-consent-reject>{{ 'consent.rejectAll' | trans }}</button>
+      <button type="button" class="btn btn--secondary" data-consent-settings aria-expanded="false" aria-controls="consent-settings">{{ 'consent.settings' | trans }}</button>
+    </div>
+  </div>
+  <div id="consent-settings" class="consent-banner__layer" data-consent-layer="settings" hidden>
+    <h2 id="consent-settings-title" class="consent-banner__title" data-consent-heading tabindex="-1">{{ 'consent.settingsTitle' | trans }}</h2>
+    <fieldset class="consent-banner__categories">
+      <legend class="sr-only">{{ 'consent.categories' | trans }}</legend>
+      <div class="consent-banner__category">
+        <input type="checkbox" id="consent-essential" checked disabled aria-describedby="consent-essential-desc">
+        <label for="consent-essential">{{ 'consent.essential.title' | trans }}</label>
+        <p id="consent-essential-desc">{{ 'consent.essential.description' | trans }}</p>
+      </div>
+      <div class="consent-banner__category">
+        <input type="checkbox" id="consent-statistics" data-consent-category="statistics" aria-describedby="consent-statistics-desc">
+        <label for="consent-statistics">{{ 'consent.statistics.title' | trans }}</label>
+        <p id="consent-statistics-desc">{{ 'consent.statistics.description' | trans }}</p>
+      </div>
+      {%- if _cbMarketing %}
+      <div class="consent-banner__category">
+        <input type="checkbox" id="consent-marketing" data-consent-category="marketing" aria-describedby="consent-marketing-desc">
+        <label for="consent-marketing">{{ 'consent.marketing.title' | trans }}</label>
+        <p id="consent-marketing-desc">{{ 'consent.marketing.description' | trans }}</p>
+      </div>
+      {%- endif %}
+    </fieldset>
+    <div class="consent-banner__actions">
+      <button type="button" class="btn" data-consent-save>{{ 'consent.save' | trans }}</button>
+      <button type="button" class="btn btn--secondary" data-consent-accept>{{ 'consent.acceptAll' | trans }}</button>
+      <button type="button" class="btn btn--secondary" data-consent-reject>{{ 'consent.rejectAll' | trans }}</button>
+    </div>
+  </div>
+</section>
+<div class="sr-only" role="status" data-consent-status data-saved-text="{{ 'consent.saved' | trans }}"></div>
+<script type="application/json" id="itsshops-tracking">{{ { rules: coreConfig.tracking.rules, locations: coreConfig.tracking.locations } | dump | replace("<", "\\u003c") | safe }}</script>

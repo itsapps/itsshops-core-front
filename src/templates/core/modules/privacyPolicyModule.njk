@@ -25,6 +25,9 @@
     </ul>
     {%- endif %}
     {%- endfor %}
+    {%- if section.consentButton %}
+    <p><button type="button" class="btn btn--secondary" data-consent-open aria-controls="consent-banner">{{ 'privacyPolicy.consentButton' | trans }}</button></p>
+    {%- endif %}
   </section>
   {%- endfor %}
   <p class="privacy-policy__updated">{{ _ppData.updated }}</p>

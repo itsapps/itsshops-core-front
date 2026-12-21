@@ -154,7 +154,7 @@ step; most are also exposed via `package.json` `exports`:
 | File | Contains |
 |---|---|
 | `reset.css` | CSS reset / base normalize; makes `hidden` always win (`ui-contracts.md` → "Global rule") |
-| `base.css` | every site: skip link, generated privacy-policy spacing |
+| `base.css` | every site: skip link, generated privacy-policy spacing, consent banner structure, click-to-load box |
 | `carousel.css` | carousel module: pause/play button position |
 | `theme.css` | light/dark mode (`colorScheme: 'light dark'`): theme switch icon swap, scrollbar colours (`ui-contracts.md` → "Theme switch") |
 | `shop.css` | cart close/remove icon, `html.has-filter-panel-open`, the generated shop legal modules (`withdrawalPolicyModule`, `shippingInfoModule`, full warranty notice) |
@@ -448,7 +448,7 @@ strict CSP via per-file sha256 hashes (see [csp-and-headers.md](csp-and-headers.
    `dist/templates/scripts/inline/`). No CSP edit needed.
 
 ### Inline scripts in a customer project
-Core auto-includes only `theme.js` / `age-gate.js`. A customer can **override** those or add new
+Core auto-includes only `theme.js` / `age-gate.js` / `consent.js`. A customer can **override** those or add new
 inline scripts, but mind the two-directory split (see csp-and-headers.md):
 - The **hash** is read from `src/assets/scripts/inline/<name>.js`.
 - The **`{% include %}`** resolves from `src/_includes/scripts/inline/<name>.js` (or, for a brand-new
@@ -462,8 +462,8 @@ customer uses custom inline scripts — this path works but is lightly trodden; 
 [commerce-and-netlify.md](commerce-and-netlify.md) — functions *do* need a tsup `entry` **and** a
 `package.json` `exports` subpath.)
 
-`src/scripts/inline/` (`age-gate.ts`, `theme.ts`) are built as **separate tsup entries** and inlined
-into `<head>` by the head template to run before paint (no-FOUC theme + `theme-color` meta sync, age gate) — not part of the
+`src/scripts/inline/` (`age-gate.ts`, `theme.ts`, `consent.ts`) are built as **separate tsup entries** and inlined
+into `<head>` by the head template to run before paint (no-FOUC theme + `theme-color` meta sync, age gate, consent/GTM — `ui-contracts.md` → "Consent banner"; it bundles `scripts/consent-store.ts`, so read per-site values from `<html data-*>`, never template them in) — not part of the
 deferred bundle. `src/shared/` holds code shared between client scripts and Netlify functions
 (`validation.ts`, `*-api.ts` typed API clients).
 

@@ -21,7 +21,7 @@ function hashDir(dir: string): string[] {
     })
 }
 
-const CONDITIONAL_CORE_SCRIPTS = new Set(['theme.js', 'age-gate.js'])
+const CONDITIONAL_CORE_SCRIPTS = new Set(['theme.js', 'age-gate.js', 'consent.js'])
 
 function hashFile(dir: string, filename: string): string | null {
   const filePath = path.join(dir, filename)
@@ -30,7 +30,7 @@ function hashFile(dir: string, filename: string): string | null {
   return `'sha256-${createHash('sha256').update(content, 'utf8').digest('base64')}'`
 }
 
-function getInlineScriptHashes(config: CoreConfig): string[] {
+function getInlineScriptHashes(config: CoreConfig, gtm: boolean): string[] {
   const customerInlineDir = path.join(process.cwd(), 'src/assets/scripts/inline')
   const hashes: string[] = []
 
@@ -40,6 +40,11 @@ function getInlineScriptHashes(config: CoreConfig): string[] {
   }
   if (config.ageGate.enabled && !config.preview.enabled) {
     const h = hashFile(customerInlineDir, 'age-gate.js') ?? hashFile(coreInlineDir, 'age-gate.js')
+    if (h) hashes.push(h)
+  }
+  // Same condition as core/head/js-inline.njk (settings.gtmId, not preview).
+  if (gtm && !config.preview.enabled) {
+    const h = hashFile(customerInlineDir, 'consent.js') ?? hashFile(coreInlineDir, 'consent.js')
     if (h) hashes.push(h)
   }
 
@@ -137,7 +142,7 @@ function mergeExtra(base: CspSources, extra: ResolvedCspDirectives): CspSources 
 
 function buildNetlifyHeaders(cms: CmsData, config: CoreConfig): string {
   const gtmId = (cms[config.defaultLocale] as CmsLocaleData | undefined)?.settings?.gtmId
-  const inlineScriptHashes = getInlineScriptHashes(config)
+  const inlineScriptHashes = getInlineScriptHashes(config, !!gtmId)
 
   const base: CspSources = {
     scriptSrc:  ["'self'", ...inlineScriptHashes,                      ...(gtmId ? ['https://www.googletagmanager.com'] : [])],

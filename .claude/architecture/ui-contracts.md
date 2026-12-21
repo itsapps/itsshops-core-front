@@ -266,6 +266,67 @@ The billing fieldset's name is an `sr-only` first-child `<legend>`; its visible 
 `<p class="checkout__billing-heading" aria-hidden="true">` — customers that style
 `.checkout__section legend` style that class too.
 
+## Consent banner (`consent.ts` + inline `scripts/inline/consent.ts`)
+
+Only when `settings.gtmId` is set (core-back: settings → Statistiken), never in preview. Consent
+Mode v2 **basic**: without consent nothing loads from Google.
+
+- **Data:** `<html data-gtm-id [data-gtm-marketing] [data-gtm-auth data-gtm-preview]>` from
+  `layouts/base.njk`. The inline script reads only these attributes — never template a value into
+  `inline/consent.ts`, its CSP hash is taken from the built file (`csp-and-headers.md`).
+- **State:** `localStorage['itsshops:consent'] = { v, at, statistics, marketing }`
+  (`consent-store.ts`); invalid after 12 months or when `CONSENT_VERSION` changes → asked again.
+  Marketing is only asked (and only ever granted) with `settings.gtmMarketing`.
+- **Order** (`window.itsshops.gtm.load`, one place): `gtag('consent','default', all denied)` →
+  `gtag('consent','update', choice)` → `gtm.js` (+ `gtm_auth`/`gtm_preview`/`gtm_cookies_win`).
+  Statistics → `analytics_storage`; marketing → `ad_storage`, `ad_user_data`, `ad_personalization`.
+  Statistics-only consent loads GTM with ads denied: ad tags in the container need GTM's consent
+  check (`ad_storage`).
+- **Markup:** `overridable/consent-banner.njk` → `core/components/consent-banner.njk`, right after
+  the skip link. `section#consent-banner[data-consent][aria-labelledby]`, two layers
+  `[data-consent-layer="main|settings"]` (settings starts `hidden`), each with an `h2
+  [data-consent-heading][tabindex=-1]`; buttons `[data-consent-accept]`, `[data-consent-reject]`
+  (both plain `btn`: **same look**, never make "reject" weaker), `[data-consent-settings]`
+  (`aria-expanded`/`aria-controls`), `[data-consent-save]`; checkboxes
+  `input[data-consent-category="statistics|marketing"]` with label + `aria-describedby`; a
+  `role="status"` `[data-consent-status]` **outside** the banner (it stays when the banner hides).
+  Also `#itsshops-tracking` (JSON of `config.tracking`).
+- **Visibility:** `html[data-consent-state="pending"]` (first visit, set before paint) or `"open"`
+  (reopened). `base.css` hides `.consent-banner` otherwise and fixes it at the bottom while
+  visible. Not `hidden` (the head script runs before `<body>` exists). No JS → no banner, no GTM.
+- **Behaviour (a11y):** non-modal, no focus trap; while visible `scroll-padding-bottom` = banner
+  height (WCAG 2.2 2.4.11). After a choice: banner closes, focus to the opener or `<main>`, status
+  "Auswahl gespeichert". Escape closes a reopened banner, not the first-visit one. Event
+  `itsshops:consent` (`detail` = the choice) on `window`.
+- **Withdrawing** a category: consent update, `_ga*`/`_gid*`/`_gcl*` cookies deleted on the host
+  and its parent domains, page reloaded (GTM can't be unloaded). Customer scripts delete their own
+  cookies on `itsshops:consent`.
+- **Reopen:** any `[data-consent-open]` button opens the settings layer.
+  `core/partials/consent-open.njk` renders one (only with `gtmId`); core's default footer and the
+  generated privacy policy (consent section) include it. **A footer override must include the
+  partial** once the site has a `gtmId`. Style `.consent-open`.
+- **For customer scripts:** `window.itsshops.consent.get()` (choice or null),
+  `window.itsshops.track(event, params)` (no-op until GTM is loaded).
+- **Click tracking** (`tracking.ts`, started once GTM is loaded): `config.tracking.rules`
+  (`configuration.md`) + `data-track="<event>"`; pushes `{ event, link_url, link_text (≤ 80),
+  link_location }`.
+- **Look:** customer CSS (colours, spacing, layout of the actions); `base.css` holds structure only.
+
+## Click-to-load (`click-to-load.ts`, `macros/click-to-load.njk`)
+
+A third-party iframe (map, video, widget) that loads only after a click — the click is the
+consent, so the placeholder names the provider and links the privacy policy.
+
+- `{% from "macros/click-to-load.njk" import clickToLoad with context %}`
+  `{{ clickToLoad({ src, title, provider, ratio?, allow?, allowfullscreen? }) }}`. `title` is
+  required (iframe title + button label "Inhalt laden: …").
+- Markup: `[data-click-to-load][data-src][data-title]` (box with `aspect-ratio:
+  var(--click-to-load-ratio)` in `base.css`, so nothing shifts), placeholder
+  `[data-click-to-load-placeholder]` with `button[data-click-to-load-button]` (`btn`). Click →
+  placeholder removed, iframe appended and focused, `data-click-to-load-state="loaded"`.
+- Per click, nothing remembered. Add the provider's host to `headers.extra['frame-src']`, and an
+  `extraSections` entry to the privacy policy.
+
 ## Classes the customer must style
 
 Look classes core emits but never styles (core's only rule: `.form .btn { align-self }` in
@@ -275,7 +336,8 @@ Look classes core emits but never styles (core's only rule: `.form .btn { align-
   withdrawal, the user forms and links, the newsletter views, the withdrawal module's link, the cart
   sidebar's checkout link). Plain `btn` = the view's main action.
 - **`btn--secondary`** — next to `btn` on a button that isn't the view's main action (the checkout's
-  coupon apply/remove).
+  coupon apply/remove, the consent banner's settings button, the privacy policy's "change cookie
+  settings" button).
 
 The starter's `tests/look-classes.test.ts` keeps a copy of this list (base must style each one,
 core must still render it). If you add a class here or remove one, change that test too.

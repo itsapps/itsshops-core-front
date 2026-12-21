@@ -117,19 +117,16 @@ export default {
       successNotice: "Fast geschafft! Falls Du noch nicht angemeldet bist, erhältst Du in Kürze eine E-Mail mit einem Bestätigungslink.",
     },
   },
-  cookies: {
-    description: "Wir verwenden Cookies, um dein Browsing-Erlebnis zu verbessern, personalisierte Werbung oder Inhalte bereitzustellen und unseren Traffic zu analysieren. Durch Klick auf \"Alle akzeptieren\" stimmst du der Verwendung unserer Cookies zu. Du kannst deine Einstellungen unten verwalten.",
+  consent: {
+    text: "Mit deiner Einwilligung messen wir mit Google Analytics, wie diese Website genutzt wird. Du kannst ablehnen und die Website trotzdem vollständig nutzen. Deine Auswahl kannst du jederzeit unter „Cookie-Einstellungen“ in der Fußzeile ändern.",
+    textMarketing: "Mit deiner Einwilligung messen wir mit Google Analytics, wie diese Website genutzt wird (Statistik), und ob unsere Werbung wirkt (Marketing). Du kannst ablehnen und die Website trotzdem vollständig nutzen. Deine Auswahl kannst du jederzeit unter „Cookie-Einstellungen“ in der Fußzeile ändern.",
+    saved: "Deine Auswahl wurde gespeichert.",
     essential: {
-      accessToken: "Speichert dein Authentifizierungstoken für sicheren Login",
-      refreshToken: "Erneuert deine Authentifizierung um dich angemeldet zu halten",
-      cart: "Behält deinen Warenkorb über Sessions hinweg bei",
+      description: "Für den Betrieb der Website nötig, z. B. um deine Auswahl hier zu speichern.",
     },
-    analytics: {
-      description: "Wir verwenden Google Analytics, um die Nutzung unserer Website zu analysieren und zu verbessern. Die dabei erhobenen Daten werden anonymisiert verarbeitet. Du kannst die Verwendung von Analytics-Cookies akzeptieren oder ablehnen. Weitere Informationen findest du in unserer {{ privacyPolicy }}.",
-    },
-    marketing: {
-      description: "Diese Cookies ermöglichen es uns, dir personalisierte Anzeigen zu zeigen und die Leistung von Marketingkampagnen zu verfolgen. Du kannst diese deaktivieren, ohne dass die Website-Funktionalität beeinträchtigt wird.",
-    },
+  },
+  clickToLoad: {
+    notice: "Dieser Inhalt wird von {{provider}} geladen. Erst wenn du ihn lädst, erhält {{provider}} deine IP-Adresse und Gerätedaten.",
   },
   privacyPolicy: {
     controller: {
@@ -137,6 +134,8 @@ export default {
       dpo: "Unsere Datenschutzbeauftragte bzw. unseren Datenschutzbeauftragten erreichst Du unter: {{dpo}}",
     },
     overview: {
+      textTracking: "Wir verarbeiten nur die Daten, die für den Betrieb dieser Website nötig sind. Nur mit Deiner Einwilligung messen wir außerdem, wie die Website genutzt wird (siehe „Einwilligung und Cookies“). Wir verwenden keine Social-Media-Plugins. Im Folgenden erklären wir, welche Daten wir wofür verarbeiten, an wen sie gehen und wie lange wir sie speichern.",
+      textShopTracking: "Wir verarbeiten nur die Daten, die für den Betrieb dieser Website und – soweit Du bestellst – für die Abwicklung Deiner Bestellung nötig sind. Nur mit Deiner Einwilligung messen wir außerdem, wie die Website genutzt wird (siehe „Einwilligung und Cookies“). Wir verwenden keine Social-Media-Plugins. Im Folgenden erklären wir, welche Daten wir wofür verarbeiten, an wen sie gehen und wie lange wir sie speichern.",
       textShop: "Wir verarbeiten nur die Daten, die für den Betrieb dieser Website und – soweit Du bestellst – für die Abwicklung Deiner Bestellung nötig sind. Wir verwenden keine Analyse- oder Tracking-Werkzeuge, keine Werbe-Cookies und keine Social-Media-Plugins. Im Folgenden erklären wir, welche Daten wir wofür verarbeiten, an wen sie gehen und wie lange wir sie speichern.",
     },
     content: {
@@ -171,9 +170,22 @@ export default {
     vinofact: {
       text: "Auf Produktseiten zeigen wir Weinbilder (z. B. Flaschenfotos) von vinofact, die direkt von dessen Server (i.vinofact.com) geladen werden. Dabei erhält der Anbieter Deine IP-Adresse und die Browser-Kennung. Rechtsgrundlage ist unser berechtigtes Interesse an vollständigen Produktinformationen (Art. 6 Abs. 1 lit. f DSGVO). Anbieter ist {{provider}}, Dr. Hoyosstraße 12, 4311 Schwertberg, Österreich.",
     },
+    consent: {
+      text: "Beim ersten Besuch fragen wir Dich in einem Hinweisfenster, ob Du der Statistik zustimmst. Bevor Du zustimmst, laden wir nichts von Google. Deine Auswahl speichern wir in Deinem Browser für zwölf Monate; danach fragen wir erneut. Rechtsgrundlage für die Statistik ist Deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 Abs. 3 TKG 2021). Du kannst sie jederzeit mit Wirkung für die Zukunft widerrufen oder ändern, mit der Schaltfläche unten oder unter „Cookie-Einstellungen“ in der Fußzeile.",
+      textMarketing: "Beim ersten Besuch fragen wir Dich in einem Hinweisfenster, ob Du der Statistik und dem Marketing zustimmst; beides kannst Du getrennt wählen. Bevor Du zustimmst, laden wir nichts von Google oder Werbeanbietern. Deine Auswahl speichern wir in Deinem Browser für zwölf Monate; danach fragen wir erneut. Rechtsgrundlage ist Deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 Abs. 3 TKG 2021). Du kannst sie jederzeit mit Wirkung für die Zukunft widerrufen oder ändern, mit der Schaltfläche unten oder unter „Cookie-Einstellungen“ in der Fußzeile.",
+    },
+    analytics: {
+      text: "Wenn Du der Statistik zustimmst, laden wir den Google Tag Manager und darüber Google Analytics 4 von Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google Analytics setzt Cookies (z. B. „_ga“) und verarbeitet Geräte- und Browserdaten, die aufgerufenen Seiten und Deine IP-Adresse; diese wird nur zur ungefähren Standortbestimmung verwendet und nicht gespeichert. Wir erhalten daraus Statistiken über die Nutzung der Website. Rechtsgrundlage ist Deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Google kann Daten auch in den USA verarbeiten; die Übermittlung ist durch den Angemessenheitsbeschluss der EU-Kommission für das EU-US Data Privacy Framework abgesichert, dem Google angehört. Die Analysedaten werden höchstens 14 Monate gespeichert. Mehr dazu in den Datenschutzhinweisen von {{provider}}.",
+    },
+    advertising: {
+      text: "Wenn Du dem Marketing zustimmst, laden wir über den Google Tag Manager Werbe-Tags. Sie messen, ob Besuche und Anfragen auf unsere Anzeigen zurückgehen, und können Dir auf anderen Websites passende Werbung zeigen. Dafür setzen die Anbieter Cookies und erhalten Deine IP-Adresse sowie Geräte- und Browserdaten. Welche Anbieter wir einsetzen, beschreiben die folgenden Abschnitte. Rechtsgrundlage ist Deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).",
+    },
     storage: {
+      introTracking: "Ohne Deine Einwilligung setzen wir keine Cookies zu Analyse- oder Werbezwecken. Darüber hinaus speichern wir nur, was für die von Dir genutzten Funktionen unbedingt erforderlich ist; dafür ist keine Einwilligung nötig (§ 165 Abs. 3 TKG 2021). Diese Daten bleiben in Deinem Browser und werden nicht an uns übertragen:",
+      outroTracking: "Du kannst diese Daten jederzeit in den Einstellungen Deines Browsers löschen. Cookies, die erst mit Deiner Einwilligung oder für Zahlung und Kundenkonto gesetzt werden, sind in den jeweiligen Abschnitten beschrieben.",
       intro: "Wir setzen keine Cookies zu Analyse- oder Werbezwecken. Wir speichern nur, was für die von Dir genutzten Funktionen unbedingt erforderlich ist; dafür ist keine Einwilligung nötig (§ 165 Abs. 3 TKG 2021). Die Daten bleiben in Deinem Browser und werden nicht an uns übertragen:",
       items: {
+        consent: "Deine Auswahl im Hinweisfenster zur Einwilligung (zwölf Monate),",
         orderSnapshot: "eine Zusammenfassung Deiner Bestellung für die Bestätigungsseite – nur bis Du den Tab schließt,",
         ageGate: "Deine Bestätigung des Mindestalters,",
         search: "Deine letzten Suchbegriffe.",

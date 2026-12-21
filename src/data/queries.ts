@@ -201,6 +201,9 @@ export function buildSettingsQuery(extensions: Record<string, string> = {}): str
   "mainMenus": mainMenus[]{ _ref },
   "footerMenus": footerMenus[]{ _ref },
   gtmId,
+  gtmMarketing,
+  gtmAuth,
+  gtmPreview,
   "company": company {
     ${proj.i18nStringField('name')},
     owner,

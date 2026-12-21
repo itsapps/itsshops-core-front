@@ -4,6 +4,34 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## Unreleased (feature/consent-gtm)
+
+Pair with core-back's matching release (settings `gtmMarketing`, `gtmAuth`, `gtmPreview`).
+
+- **Consent banner + Google Tag Manager after consent** (Consent Mode v2 basic), only when
+  `settings.gtmId` is set: before a choice nothing loads from Google; statistics and marketing
+  asked separately (marketing only with `settings.gtmMarketing`); choice kept 12 months; reopen via
+  "Cookie-Einstellungen" in the footer; withdrawing deletes Google's cookies and reloads. GTM
+  environment for staging via `gtmAuth` / `gtmPreview`. `ui-contracts.md` → "Consent banner".
+- **Click tracking** (`config.tracking`): `tel:` / `mailto:` links by default, own rules by
+  selector, `data-track`; only after consent. `window.itsshops.track()` for own scripts.
+- **Click-to-load embeds:** macro `macros/click-to-load.njk` + script; the iframe loads only after
+  a click on the placeholder. `ui-contracts.md` → "Click-to-load".
+- **Privacy policy:** with `gtmId` new sections (consent with a settings button, Google Tag
+  Manager + Analytics, advertising with `gtmMarketing`) and no "no analytics" claim. Without
+  `gtmId` the text is unchanged; "Stand" moves to December 2026 (`PRIVACY_POLICY_UPDATED`).
+- Old unused `cookies.*` translation keys replaced by `consent.*` and `clickToLoad.*`.
+- **Upgrading:**
+  - Nothing for sites without `gtmId` (base.css gains a few rules; nothing renders).
+  - Before setting a `gtmId`: a **footer override** must include
+    `{% include "core/partials/consent-open.njk" %}`; style `.consent-banner` and `.consent-open`;
+    add hosts the container's tags load to `headers.extra`; give ad tags GTM's `ad_storage`
+    consent check; set `gtmMarketing` if the container has ad tags.
+  - A site that overrides `privacyPolicy.*` (frozen wording): diff against the new keys
+    (`overview.*Tracking`, `consent`, `analytics`, `advertising`, `storage.introTracking`,
+    `outroTracking`, `items.consent`, `consentButton`) if it ever sets a `gtmId`.
+  - A site that overrode `cookies.*`: the keys are gone (none of the active sites did).
+
 ## 7.5.1
 
 No customer change needed.

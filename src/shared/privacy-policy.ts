@@ -11,7 +11,7 @@
 import type { WithdrawalAddress, WithdrawalRichText, WithdrawalSegment } from './withdrawal-instructions.js'
 
 /** "Stand" of the generated text (YYYY-MM). */
-export const PRIVACY_POLICY_UPDATED = '2026-11'
+export const PRIVACY_POLICY_UPDATED = '2026-12'
 
 export const PRIVACY_PROVIDERS = {
   netlify:  { name: 'Netlify, Inc.', url: 'https://www.netlify.com/privacy/' },
@@ -22,6 +22,7 @@ export const PRIVACY_PROVIDERS = {
   supabase: { name: 'Supabase, Inc.', url: 'https://supabase.com/privacy' },
   hcaptcha: { name: 'hCaptcha', url: 'https://www.hcaptcha.com/privacy' },
   vinofact: { name: 'VinoFact e.U.', url: 'https://about.vinofact.com/datenschutz' },
+  google:   { name: 'Google', url: 'https://policies.google.com/privacy' },
   winenet:  { name: 'winenet gmbh', url: 'https://www.winenet.at/datenschutzerklaerung/' },
 } as const
 
@@ -43,6 +44,10 @@ export type PrivacyPolicyInput = {
     /** Site search configured (`extensions.search`) → recent searches kept in localStorage. */
     search: boolean
   }
+  /** `settings.gtmId` set → consent banner + GTM/GA4 after consent. */
+  gtm?: boolean
+  /** `settings.gtmMarketing` → the banner also asks for marketing (ad tags in the container). */
+  gtmMarketing?: boolean
   /** At least one shipping method delivers (not pickup only) → carrier paragraph. */
   hasDelivery: boolean
   /** Online withdrawal function is linked (`orderWithdrawUrl`). */
@@ -67,6 +72,8 @@ export type PrivacySection = {
   paragraphs: WithdrawalRichText[]
   /** Bullet list after the first paragraph (browser storage). */
   items?: string[]
+  /** Render the "change cookie settings" button after the paragraphs (consent section). */
+  consentButton?: true
 }
 
 export type PrivacyPolicy = { sections: PrivacySection[]; updated: string }
@@ -127,7 +134,9 @@ export function buildPrivacyPolicy(input: PrivacyPolicyInput, t: PrivacyT): Priv
     email: emailLink,
     dpo: dpo ?? '',
   })
-  add('overview', [f.checkout ? 'textShop' : 'text'])
+  const gtm = !!input.gtm
+  const marketing = gtm && !!input.gtmMarketing
+  add('overview', [(f.checkout ? 'textShop' : 'text') + (gtm ? 'Tracking' : '')])
   add('hosting', ['text', 'retention'], { provider: provider('netlify') })
   add('content', ['text'], { provider: provider('sanity') })
 
@@ -159,6 +168,13 @@ export function buildPrivacyPolicy(input: PrivacyPolicyInput, t: PrivacyT): Priv
     })
   }
   if (f.vinofact) add('vinofact', ['text'], { provider: provider('vinofact') })
+  if (gtm) {
+    add('consent', [marketing ? 'textMarketing' : 'text'])
+    sections[sections.length - 1].consentButton = true
+    add('analytics', ['text'], { provider: provider('google') })
+    // Specific ad providers (OpenAI, Google Ads, …) follow as the editor's extraSections.
+    if (marketing) add('advertising', ['text'])
+  }
 
   ;(input.extraSections ?? []).forEach((extra, i) => {
     const heading = extra.heading?.trim()
@@ -167,6 +183,7 @@ export function buildPrivacyPolicy(input: PrivacyPolicyInput, t: PrivacyT): Priv
   })
 
   const storageItems = [
+    gtm && 'consent',
     f.checkout && 'cart',
     f.checkout && 'pendingPayment',
     f.checkout && 'orderSnapshot',
@@ -176,10 +193,10 @@ export function buildPrivacyPolicy(input: PrivacyPolicyInput, t: PrivacyT): Priv
     // The list reads as one sentence: commas between items, a full stop after the last.
     .map((item, i, all) => item.replace(/[,.]$/, '') + (i < all.length - 1 ? ',' : '.'))
   if (storageItems.length) {
-    add('storage', ['intro'], {}, storageItems)
+    add('storage', [gtm ? 'introTracking' : 'intro'], {}, storageItems)
     // The outro follows the list.
     sections[sections.length - 1].paragraphs.push(
-      rich(t(`privacyPolicy.storage.${f.checkout || f.users ? 'outroCookies' : 'outro'}`)))
+      rich(t(`privacyPolicy.storage.${gtm ? 'outroTracking' : f.checkout || f.users ? 'outroCookies' : 'outro'}`)))
   } else {
     add('storage', [f.users ? 'noneCookies' : 'none'])
   }

@@ -509,7 +509,32 @@ export type Config = {
     /** Minimum age required to enter. Default: 16. */
     minAge?: number
   }
+
+  /**
+   * Click tracking into GTM's `dataLayer` — active only once GTM has loaded, i.e. after consent
+   * (`settings.gtmId`, `ui-contracts.md` → "Consent banner"). Each rule pushes
+   * `{ event, link_url, link_text, link_location, ...params }` when a click lands inside an element
+   * matching `selector` (the first matching rule wins; an element's own `data-track="<event>"`
+   * wins over every rule). Core's defaults come first: `tel:` links → `phone_click`, `mailto:`
+   * links → `email_click`.
+   */
+  tracking?: {
+    rules?: TrackingRule[]
+    /** Values for `link_location` (defaults `header`, `footer`, `content`). */
+    locations?: Partial<TrackingLocations>
+  }
 }
+
+export type TrackingRule = {
+  /** CSS selector, matched with `closest()` from the clicked element. */
+  selector: string
+  /** `dataLayer` event name. */
+  event: string
+  /** Extra fixed parameters. */
+  params?: Record<string, string | number | boolean>
+}
+
+export type TrackingLocations = { header: string; footer: string; content: string }
 
 // ─── Core config ──────────────────────────────────────────────────────────────
 //
@@ -590,6 +615,10 @@ export type CoreConfig = {
   ageGate: {
     enabled: boolean
     minAge: number
+  }
+  tracking: {
+    rules: TrackingRule[]
+    locations: TrackingLocations
   }
 }
 

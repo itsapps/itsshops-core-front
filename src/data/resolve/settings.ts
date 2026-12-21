@@ -16,6 +16,9 @@ export function resolveSettings(
     mainMenus:            (raw.mainMenus  ?? []).map((m: any) => m._ref),
     footerMenus:          (raw.footerMenus ?? []).map((m: any) => m._ref),
     gtmId:                raw.gtmId ?? null,
+    gtmMarketing:         raw.gtmMarketing === true,
+    // A GTM environment needs both values; one alone would load a broken container URL.
+    gtmEnvironment:       raw.gtmAuth && raw.gtmPreview ? { auth: raw.gtmAuth, preview: raw.gtmPreview } : null,
     company:              raw.company ? resolveCompany(raw.company, ctx, extensions) : null,
     defaultShareImage:    ctx.resolveBaseImage(raw.defaultShareImage) ?? null,
   }

@@ -604,6 +604,7 @@ export default {
   // Generated privacy policy (privacyPolicyModule, shared/privacy-policy.ts). Art. 13 GDPR; one
   // block per processing, rendered only when the shop runs it. {{provider}} = linked provider name.
   privacyPolicy: {
+    consentButton: "Cookie-Einstellungen ändern",
     missing: "Datenschutzerklärung kann nicht erzeugt werden – fehlende Einstellungen: {{fields}}. (Nur in der Vorschau sichtbar.)",
     updated: "Stand: {{date}}",
     controller: {
@@ -612,6 +613,8 @@ export default {
       dpo: "Unsere Datenschutzbeauftragte bzw. unseren Datenschutzbeauftragten erreichen Sie unter: {{dpo}}",
     },
     overview: {
+      textTracking: "Wir verarbeiten nur die Daten, die für den Betrieb dieser Website nötig sind. Nur mit Ihrer Einwilligung messen wir außerdem, wie die Website genutzt wird (siehe „Einwilligung und Cookies“). Wir verwenden keine Social-Media-Plugins. Im Folgenden erklären wir, welche Daten wir wofür verarbeiten, an wen sie gehen und wie lange wir sie speichern.",
+      textShopTracking: "Wir verarbeiten nur die Daten, die für den Betrieb dieser Website und – soweit Sie bestellen – für die Abwicklung Ihrer Bestellung nötig sind. Nur mit Ihrer Einwilligung messen wir außerdem, wie die Website genutzt wird (siehe „Einwilligung und Cookies“). Wir verwenden keine Social-Media-Plugins. Im Folgenden erklären wir, welche Daten wir wofür verarbeiten, an wen sie gehen und wie lange wir sie speichern.",
       heading: "Überblick",
       textShop: "Wir verarbeiten nur die Daten, die für den Betrieb dieser Website und – soweit Sie bestellen – für die Abwicklung Ihrer Bestellung nötig sind. Wir verwenden keine Analyse- oder Tracking-Werkzeuge, keine Werbe-Cookies und keine Social-Media-Plugins. Im Folgenden erklären wir, welche Daten wir wofür verarbeiten, an wen sie gehen und wie lange wir sie speichern.",
       text: "Wir verarbeiten nur die Daten, die für den Betrieb dieser Website nötig sind. Wir verwenden keine Analyse- oder Tracking-Werkzeuge, keine Werbe-Cookies und keine Social-Media-Plugins. Im Folgenden erklären wir, welche Daten wir wofür verarbeiten, an wen sie gehen und wie lange wir sie speichern.",
@@ -671,10 +674,26 @@ export default {
       heading: "Eingebundene Inhalte",
       text: "Auf Produktseiten zeigen wir Weinbilder (z. B. Flaschenfotos) von vinofact, die direkt von dessen Server (i.vinofact.com) geladen werden. Dabei erhält der Anbieter Ihre IP-Adresse und die Browser-Kennung. Rechtsgrundlage ist unser berechtigtes Interesse an vollständigen Produktinformationen (Art. 6 Abs. 1 lit. f DSGVO). Anbieter ist {{provider}}, Dr. Hoyosstraße 12, 4311 Schwertberg, Österreich.",
     },
+    consent: {
+      heading: "Einwilligung und Cookies",
+      text: "Beim ersten Besuch fragen wir Sie in einem Hinweisfenster, ob Sie der Statistik zustimmen. Bevor Sie zustimmen, laden wir nichts von Google. Ihre Auswahl speichern wir in Ihrem Browser für zwölf Monate; danach fragen wir erneut. Rechtsgrundlage für die Statistik ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 Abs. 3 TKG 2021). Sie können sie jederzeit mit Wirkung für die Zukunft widerrufen oder ändern, mit der Schaltfläche unten oder unter „Cookie-Einstellungen“ in der Fußzeile.",
+      textMarketing: "Beim ersten Besuch fragen wir Sie in einem Hinweisfenster, ob Sie der Statistik und dem Marketing zustimmen; beides können Sie getrennt wählen. Bevor Sie zustimmen, laden wir nichts von Google oder Werbeanbietern. Ihre Auswahl speichern wir in Ihrem Browser für zwölf Monate; danach fragen wir erneut. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 Abs. 3 TKG 2021). Sie können sie jederzeit mit Wirkung für die Zukunft widerrufen oder ändern, mit der Schaltfläche unten oder unter „Cookie-Einstellungen“ in der Fußzeile.",
+    },
+    analytics: {
+      heading: "Google Tag Manager und Google Analytics",
+      text: "Wenn Sie der Statistik zustimmen, laden wir den Google Tag Manager und darüber Google Analytics 4 von Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google Analytics setzt Cookies (z. B. „_ga“) und verarbeitet Geräte- und Browserdaten, die aufgerufenen Seiten und Ihre IP-Adresse; diese wird nur zur ungefähren Standortbestimmung verwendet und nicht gespeichert. Wir erhalten daraus Statistiken über die Nutzung der Website. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Google kann Daten auch in den USA verarbeiten; die Übermittlung ist durch den Angemessenheitsbeschluss der EU-Kommission für das EU-US Data Privacy Framework abgesichert, dem Google angehört. Die Analysedaten werden höchstens 14 Monate gespeichert. Mehr dazu in den Datenschutzhinweisen von {{provider}}.",
+    },
+    advertising: {
+      heading: "Werbung und Erfolgsmessung",
+      text: "Wenn Sie dem Marketing zustimmen, laden wir über den Google Tag Manager Werbe-Tags. Sie messen, ob Besuche und Anfragen auf unsere Anzeigen zurückgehen, und können Ihnen auf anderen Websites passende Werbung zeigen. Dafür setzen die Anbieter Cookies und erhalten Ihre IP-Adresse sowie Geräte- und Browserdaten. Welche Anbieter wir einsetzen, beschreiben die folgenden Abschnitte. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).",
+    },
     storage: {
+      introTracking: "Ohne Ihre Einwilligung setzen wir keine Cookies zu Analyse- oder Werbezwecken. Darüber hinaus speichern wir nur, was für die von Ihnen genutzten Funktionen unbedingt erforderlich ist; dafür ist keine Einwilligung nötig (§ 165 Abs. 3 TKG 2021). Diese Daten bleiben in Ihrem Browser und werden nicht an uns übertragen:",
+      outroTracking: "Sie können diese Daten jederzeit in den Einstellungen Ihres Browsers löschen. Cookies, die erst mit Ihrer Einwilligung oder für Zahlung und Kundenkonto gesetzt werden, sind in den jeweiligen Abschnitten beschrieben.",
       heading: "Cookies und Speicher im Browser",
       intro: "Wir setzen keine Cookies zu Analyse- oder Werbezwecken. Wir speichern nur, was für die von Ihnen genutzten Funktionen unbedingt erforderlich ist; dafür ist keine Einwilligung nötig (§ 165 Abs. 3 TKG 2021). Die Daten bleiben in Ihrem Browser und werden nicht an uns übertragen:",
       items: {
+        consent: "Ihre Auswahl im Hinweisfenster zur Einwilligung (zwölf Monate),",
         cart: "Warenkorb und eingegebener Gutscheincode,",
         pendingPayment: "ein Hinweis auf eine laufende Zahlung, damit der Warenkorb danach geleert werden kann,",
         orderSnapshot: "eine Zusammenfassung Ihrer Bestellung für die Bestätigungsseite – nur bis Sie den Tab schließen,",
@@ -716,38 +735,35 @@ export default {
     alt: "Gesetzliche Gewährleistung – harmonisierte Mitteilung der EU",
     text: "<p><strong>Gesetzliche Gewährleistung</strong></p><p><strong>Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit</strong> für Waren, die in der Europäischen Union verkauft werden.</p><p>Verbraucherinnen und Verbraucher können ihre Rechte im Rahmen des gesetzlichen Gewährleistungsrechts geltend machen, z. B. wenn die Waren</p><ul><li>nicht der Beschreibung entsprechen,</li><li>nicht bestimmungsgemäß funktionieren.</li></ul><p><strong>Verkäufer haften</strong> für jede Vertragswidrigkeit, die zum Zeitpunkt der Lieferung der Waren bestand und innerhalb des Zeitraums der gesetzlichen Gewährleistung erkennbar wird. Verkäufer müssen in solchen Fällen Folgendes anbieten:</p><ul><li><strong>kostenlose Nachbesserung</strong> oder <strong>kostenlose Ersatzlieferung</strong>,</li><li>in bestimmten Fällen eine <strong>Preisminderung</strong> oder eine <strong>vollständige Erstattung des Kaufpreises</strong>.</li></ul><p>In einigen Ländern gilt ein längerer Zeitraum für die gesetzliche Gewährleistung. Für gebrauchte Waren kann ein kürzerer Zeitraum gelten, jedoch nicht weniger als ein Jahr.</p><p>Für weitere Informationen zu Ihren Rechten in einem bestimmten Land scannen Sie den nachstehenden QR-Code oder fragen Sie den Verkäufer: <a href=\"https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm\">europa.eu/youreurope/garantien</a></p><p><strong>Was ist zu tun, wenn Sie vertragswidrige Waren erhalten?</strong></p><ol><li>Melden Sie dem Verkäufer das Problem so bald wie möglich.</li><li>Legen Sie einen Kaufnachweis vor, z. B. die Quittung, Rechnung oder einen Kontoauszug.</li></ol><p>Verkäufer und Hersteller können auch gewerbliche Garantien gewähren, die unabhängig von der gesetzlichen Gewährleistung gelten. Diese GARAN-Kennzeichnung zeigt beispielsweise, dass der Hersteller eine <strong>gewerbliche Haltbarkeitsgarantie</strong> ohne zusätzliche Kosten gewährt, die die gesamte Ware abdeckt.</p>",
   },
-  cookies: {
-    title: "Cookie Einwilligung",
-    close: "Schließen",
-    description: "Wir verwenden Cookies, um Ihr Browsing-Erlebnis zu verbessern, personalisierte Werbung oder Inhalte bereitzustellen und unseren Traffic zu analysieren. Durch Klick auf \"Alle akzeptieren\" stimmen Sie der Verwendung unserer Cookies zu. Sie können Ihre Einstellungen unten verwalten.",
-    privacyPolicy: "Datenschutzerklärung",
+  consent: {
+    title: "Datenschutz-Einstellungen",
+    text: "Mit Ihrer Einwilligung messen wir mit Google Analytics, wie diese Website genutzt wird. Sie können ablehnen und die Website trotzdem vollständig nutzen. Ihre Auswahl können Sie jederzeit unter „Cookie-Einstellungen“ in der Fußzeile ändern.",
+    textMarketing: "Mit Ihrer Einwilligung messen wir mit Google Analytics, wie diese Website genutzt wird (Statistik), und ob unsere Werbung wirkt (Marketing). Sie können ablehnen und die Website trotzdem vollständig nutzen. Ihre Auswahl können Sie jederzeit unter „Cookie-Einstellungen“ in der Fußzeile ändern.",
+    privacyLink: "Mehr dazu in der Datenschutzerklärung",
+    acceptAll: "Alle akzeptieren",
+    rejectAll: "Ablehnen",
+    settings: "Einstellungen",
+    settingsTitle: "Cookie-Einstellungen",
+    categories: "Kategorien",
+    save: "Auswahl speichern",
+    saved: "Ihre Auswahl wurde gespeichert.",
+    open: "Cookie-Einstellungen",
     essential: {
-      title: "Notwendige Cookies",
-      required: "Erforderlich",
-      description: "Diese Cookies sind notwendig, damit die Website ordnungsgemäß funktioniert und können nicht deaktiviert werden.",
-      accessToken: "Speichert Ihr Authentifizierungstoken für sicheren Login",
-      refreshToken: "Erneuert Ihre Authentifizierung um Sie angemeldet zu halten",
-      cart: "Behält Ihren Warenkorb über Sessions hinweg bei",
-      stripe: "Notwendig für sichere Zahlungsabwicklung",
+      title: "Notwendig (immer aktiv)",
+      description: "Für den Betrieb der Website nötig, z. B. um Ihre Auswahl hier zu speichern.",
     },
-    analytics: {
-      title: "Analyse Cookies",
-      description: "Wir verwenden Google Analytics, um die Nutzung unserer Website zu analysieren und zu verbessern. Die dabei erhobenen Daten werden anonymisiert verarbeitet. Sie können die Verwendung von Analytics-Cookies akzeptieren oder ablehnen. Weitere Informationen finden Sie in unserer {{ privacyPolicy }}.",
-      cookiePolicy: "Cookie-Richtlinie",
+    statistics: {
+      title: "Statistik",
+      description: "Google Analytics zeigt uns, welche Seiten wie genutzt werden. Dafür setzt Google Cookies.",
     },
     marketing: {
-      title: "Marketing Cookies",
-      description: "Diese Cookies ermöglichen es uns, Ihnen personalisierte Anzeigen zu zeigen und die Leistung von Marketingkampagnen zu verfolgen. Sie können diese deaktivieren, ohne dass die Website-Funktionalität beeinträchtigt wird.",
+      title: "Marketing",
+      description: "Werbe-Tags messen, ob Besuche und Anfragen auf unsere Anzeigen zurückgehen. Dafür setzen die Anbieter Cookies.",
     },
-    actions: {
-      rejectAll: "Alle ablehnen",
-      acceptAll: "Alle akzeptieren",
-      savePreferences: "Einstellungen speichern",
-      settings: "Einstellungen",
-    },
-    editButton: "Cookies",
-    settings: {
-      title: "Cookie-Einstellungen",
-    }
+  },
+  clickToLoad: {
+    notice: "Dieser Inhalt wird von {{provider}} geladen. Erst wenn Sie ihn laden, erhält {{provider}} Ihre IP-Adresse und Gerätedaten.",
+    privacyLink: "Datenschutzerklärung",
+    button: "Inhalt laden: {{title}}",
   },
 };

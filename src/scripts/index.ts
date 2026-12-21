@@ -14,6 +14,14 @@ console.groupEnd()
 initAgeGate()
 initMenu()
 
+if (document.querySelector('[data-consent]')) {
+  import('./consent.js').then(m => m.initConsent())
+}
+
+if (document.querySelector('[data-click-to-load]')) {
+  import('./click-to-load.js').then(m => m.initClickToLoad())
+}
+
 if (document.querySelector('[data-theme-toggle]')) {
   import('./theme-toggle.js').then(m => m.initThemeToggle())
 }

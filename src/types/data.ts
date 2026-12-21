@@ -229,6 +229,10 @@ export type ResolvedSettings = {
   mainMenus: string[]
   footerMenus: string[]
   gtmId: string | null
+  /** The container has ad tags → the consent banner also asks for marketing. */
+  gtmMarketing: boolean
+  /** GTM environment (`gtm_auth` / `gtm_preview`), set only in a staging dataset. */
+  gtmEnvironment: { auth: string; preview: string } | null
   company: ResolvedCompany | null
   defaultShareImage: ResolvedImage | null
 }

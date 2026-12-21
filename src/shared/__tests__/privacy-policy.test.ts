@@ -168,9 +168,54 @@ describe('privacy policy', () => {
       dpoContact: 'x',
     })
     const noCheckout = { ...full, features: { ...full.features, checkout: false } }
+    const tracking = { ...full, gtm: true, gtmMarketing: true }
+    const trackingNoCheckout = { ...noCheckout, gtm: true, gtmMarketing: false }
     for (const t of [tDe, tEn, tDu]) {
       expect(JSON.stringify(buildPrivacyPolicy(full, t))).not.toMatch(/"privacyPolicy\./)
       expect(JSON.stringify(buildPrivacyPolicy(noCheckout, t))).not.toMatch(/"privacyPolicy\./)
+      expect(JSON.stringify(buildPrivacyPolicy(tracking, t))).not.toMatch(/"privacyPolicy\./)
+      expect(JSON.stringify(buildPrivacyPolicy(trackingNoCheckout, t))).not.toMatch(/"privacyPolicy\./)
     }
+  })
+
+  describe('with GTM (consent banner)', () => {
+    const contentSite = (over: Partial<PrivacyPolicyInput> = {}) => input({
+      features: { checkout: false, users: false, newsletter: false, vinofact: false, ageGate: false, search: false },
+      services: { emailProvider: 'resend', mailgunEu: true, wcApi: false },
+      gtm: true,
+      ...over,
+    })
+
+    it('adds consent and analytics before the extra sections, advertising only with marketing', () => {
+      const extraSections = [{ heading: 'OpenAI', text: 'Pixel' }]
+      expect(ids(buildPrivacyPolicy(contentSite({ extraSections }), tDe))).toEqual([
+        'controller', 'overview', 'hosting', 'content', 'consent', 'analytics', 'extra-1', 'storage',
+        'automated', 'rights', 'complaint',
+      ])
+      const withAds = buildPrivacyPolicy(contentSite({ extraSections, gtmMarketing: true }), tDe)
+      expect(ids(withAds).slice(4, 8)).toEqual(['consent', 'analytics', 'advertising', 'extra-1'])
+      expect(text(withAds, 'consent')).toContain('Statistik und dem Marketing')
+    })
+
+    it('drops the "no analytics" claims and lists the stored choice', () => {
+      const p = buildPrivacyPolicy(contentSite(), tDe)
+      expect(text(p, 'overview')).not.toContain('keine Analyse')
+      expect(text(p, 'overview')).toContain('Nur mit Ihrer Einwilligung')
+      expect(text(p, 'storage')).toMatch(/^Ohne Ihre Einwilligung setzen wir keine Cookies/)
+      expect(section(p, 'storage').items).toEqual(['Ihre Auswahl im Hinweisfenster zur Einwilligung (zwölf Monate).'])
+      expect(text(p, 'analytics')).toContain('höchstens 14 Monate')
+    })
+
+    it('puts the settings button on the consent section only', () => {
+      const p = buildPrivacyPolicy(contentSite(), tDe)
+      expect(p!.sections.filter((s) => s.consentButton).map((s) => s.id)).toEqual(['consent'])
+    })
+
+    it('leaves a site without GTM as it was', () => {
+      const p = buildPrivacyPolicy(input(), tDe)
+      expect(ids(p)).not.toContain('consent')
+      expect(text(p, 'overview')).toContain('keine Analyse- oder Tracking-Werkzeuge')
+      expect(text(p, 'storage')).toMatch(/^Wir setzen keine Cookies zu Analyse- oder Werbezwecken/)
+    })
   })
 })

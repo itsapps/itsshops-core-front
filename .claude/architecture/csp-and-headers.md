@@ -18,7 +18,7 @@ which are **feature-driven**:
 
 | Directive | Always | Conditionally added |
 |---|---|---|
-| `script-src` | `'self'` + inline-script hashes | GTM (`https://www.googletagmanager.com`) when a `settings.gtmId` exists |
+| `script-src` | `'self'` + inline-script hashes (incl. `consent.js` when `gtmId`) | GTM (`https://www.googletagmanager.com`) when a `settings.gtmId` exists |
 | `connect-src` | `'self'` | GTM + Google-Analytics hosts when `gtmId` |
 | `img-src` | `'self' data: https://cdn.sanity.io` | `https://i.vinofact.com` when vinofact; GTM/GA when `gtmId` |
 | `media-src` | `'self' https://cdn.sanity.io` | — |
@@ -26,6 +26,12 @@ which are **feature-driven**:
 | `frame-src` | `'self'` | — |
 
 Then `mergeExtra(base, config.headers.extra)` appends the customer's site-wide sources (below).
+
+GTM tags that load other hosts (Google Ads/doubleclick, other pixels) need those hosts in
+`headers.extra`; **Custom HTML tags and custom JavaScript variables** in a container need
+`'unsafe-inline'` / `'unsafe-eval'`, which this CSP never allows — use GTM's tag templates instead.
+GTM Preview / Tag Assistant needs extra hosts too: add them only on a staging build.
+Click-to-load embeds (`ui-contracts.md`) need their host in `frame-src`.
 
 ## Security headers (`securityHeaders`)
 

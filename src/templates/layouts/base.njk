@@ -1,6 +1,13 @@
 <!doctype html>
+{#- GTM + consent banner only with settings.gtmId, never in preview (inline/consent.ts reads data-gtm-*). -#}
+{%- set _gtm = cms[page.lang or coreConfig.defaultLocale].settings if not coreConfig.preview.enabled else null -%}
+{%- set _gtm = _gtm if (_gtm and _gtm.gtmId) else null %}
 <html lang="{{ page.lang }}"
-  {%- if coreConfig.formatLocales[page.lang] %} data-format-locale="{{ coreConfig.formatLocales[page.lang] }}"{% endif %}>
+  {%- if coreConfig.formatLocales[page.lang] %} data-format-locale="{{ coreConfig.formatLocales[page.lang] }}"{% endif %}
+  {%- if _gtm %} data-gtm-id="{{ _gtm.gtmId }}"
+    {%- if _gtm.gtmMarketing %} data-gtm-marketing{% endif %}
+    {%- if _gtm.gtmEnvironment %} data-gtm-auth="{{ _gtm.gtmEnvironment.auth }}" data-gtm-preview="{{ _gtm.gtmEnvironment.preview }}"{% endif %}
+  {%- endif %}>
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
@@ -16,6 +23,8 @@
 
   <body>
     <a href="#main" class="skip-link">{{ 'skipLink.title' | trans }}</a>
+    {#- Right after the skip link: keyboard and screen-reader users reach the banner first. -#}
+    {%- if _gtm -%}{%- include "overridable/consent-banner.njk" -%}{%- endif %}
     {# {% include "core/partials/dev-nav.njk" %} #}
     {%- include "overridable/header.njk" -%}
 

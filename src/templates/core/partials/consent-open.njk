@@ -1,0 +1,7 @@
+{#- Reopens the consent banner on its settings layer (`scripts/consent.ts`, any [data-consent-open]).
+    Renders only when GTM is configured. Core's default footer includes it; a footer override must
+    include it too: {% include "core/partials/consent-open.njk" %}. Style via `.consent-open`. -#}
+{%- set _coLocale = page.lang or coreConfig.defaultLocale -%}
+{%- if cms[_coLocale].settings and cms[_coLocale].settings.gtmId and not coreConfig.preview.enabled -%}
+<button type="button" class="consent-open" data-consent-open aria-controls="consent-banner">{{ 'consent.open' | trans }}</button>
+{%- endif -%}

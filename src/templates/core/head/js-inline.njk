@@ -6,6 +6,10 @@
 {%- if coreConfig.manifest.colorScheme != 'light' -%}
 <script>{% include "scripts/inline/theme.js" %}</script>
 {%- endif %}
+{%- set _jsGtmSettings = cms[page.lang or coreConfig.defaultLocale].settings -%}
+{%- if _jsGtmSettings and _jsGtmSettings.gtmId and not coreConfig.preview.enabled -%}
+<script>{% include "scripts/inline/consent.js" %}</script>
+{%- endif -%}
 {%- if coreConfig.ageGate.enabled and not coreConfig.preview.enabled -%}
 <script>{% include "scripts/inline/age-gate.js" %}</script>
 {%- endif -%}
