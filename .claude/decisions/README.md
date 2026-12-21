@@ -127,5 +127,8 @@ alternative was rejected, a constraint discovered the hard way.
 - [discounts-model.md](discounts-model.md) — one `discount` model (codes + automatic, selector,
   exclusions, combinability) and one line-level pipeline; allocation stored on the order;
   threshold stays on the shipping method; old data migrated. Supersedes the variant flag.
+- [consent-mode-basic-behind-analytics-flag.md](consent-mode-basic-behind-analytics-flag.md) —
+  GTM only after consent (Consent Mode v2 basic), static inline script, `analytics` flag in both
+  stacks, choice in localStorage, non-modal banner with room for focus, own CSS files.
 - [no-compare-at-price.md](no-compare-at-price.md) — no compare-at price; a struck price only from
   a running automatic discount (`pricing`, `price` stays regular); date-only periods + rebuild.

@@ -51,6 +51,7 @@ shop: { enabled, checkout, manufacturer, stock, category, coupons, checkoutAgeCo
 blog
 users: { enabled, registrationFields }
 newsletter: { enabled, captcha }
+analytics
 ```
 
 - `shop.enabled` = truthiness of `config.features.shop`; sub-flags default `false`.
@@ -58,6 +59,10 @@ newsletter: { enabled, captcha }
   `VINOFACT_API_TOKEN` + `VINOFACT_PROFILE_SLUG` set → defined, else `undefined` (no VinoFact
   fetch). `VINOFACT_API_URL` is an optional override — only its origin is used, default
   `https://www.vinofact.com` (dated API, [data-layer.md](data-layer.md) → Vinofact).
+- `analytics` (default off; same flag in core-back): consent banner + GTM after consent. Without
+  it `resolveSettings` returns the GTM fields empty (`gtmId: null`), so everything downstream
+  (banner, inline script + CSP hash, GTM hosts, privacy sections) stays off whatever the dataset
+  holds. [ui-contracts.md](ui-contracts.md) → "Consent banner".
 - `users`, `newsletter` and `shop` accept either a boolean or an object (object form carries extra
   fields like `registrationFields`, `captcha`).
 

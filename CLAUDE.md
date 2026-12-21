@@ -113,7 +113,7 @@ rather than inventing new ones, and check a11y when reviewing any UI diff.
 Customer passes a `Config`; `resolveConfig()` merges it with env vars into `CoreConfig`. Most values
 fall back to env, a few (`SANITY_PROJECT_ID`, `SANITY_DATASET`) hard-fail if missing. Feature flags
 live under `config.features` (`shop{checkout,manufacturer,stock,category,coupons,vinofact,...}`,
-`blog`, `users`, `newsletter`). `buildMode` is `preview` | `maintenance` | `normal`. Full field list
+`blog`, `users`, `newsletter`, `analytics`). `buildMode` is `preview` | `maintenance` | `normal`. Full field list
 and env mapping: `.claude/architecture/plugin-and-config.md`.
 
 ## `cms` global data shape

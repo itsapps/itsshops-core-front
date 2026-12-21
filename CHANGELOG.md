@@ -4,7 +4,7 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
-## Unreleased (feature/consent-gtm)
+## Unreleased
 
 Pair with core-back's matching release (settings `gtmMarketing`, `gtmAuth`, `gtmPreview`).
 
