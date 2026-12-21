@@ -461,7 +461,8 @@ regenerated with breaking majors). `SendMailParams` / `SendMailResult` (`email.t
   it off in the shop's account. One endpoint worldwide, data in the EU.
 - **Mailgun** — multipart `FormData` (one field per `to`/`bcc`, `h:Reply-To`, `h:<header>`,
   attachment as a `Blob`), Basic auth `api:<key>`, EU endpoint unless `MAILGUN_USE_EU_REGION_URL`
-  says otherwise. Unit-tested only — no shop uses it yet; do a real send when one does.
+  says otherwise. Checked with one real send (2026-12, sandbox domain, US region); no shop uses
+  it yet — a shop's own domain needs SPF/DKIM aligned with `from`, or Gmail rejects (DMARC).
 
 **All clients are lazy** (memoised on first use; `sanityClient` and
 `supabase` are proxies over the real client), so importing a function or helper needs no env and

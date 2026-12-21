@@ -33,8 +33,8 @@ Pair with core-back's matching release (settings `gtmMarketing`, `gtmAuth`, `gtm
   tracking in the Brevo account. The privacy policy names Brevo (processing in the EU).
 - **Mail without SDKs:** Resend and Mailgun now call their REST APIs with `fetch`; `resend`,
   `mailgun.js` and `form-data` are no longer dependencies (smaller, faster cold starts of the mail
-  functions). `sendMail` / `SendMailParams` unchanged. Mailgun is covered by unit tests only — no
-  real send yet.
+  functions). `sendMail` / `SendMailParams` unchanged. All three providers checked with real sends
+  (attachment, Reply-To, BCC, `List-Unsubscribe`).
 - **Default mail provider is now `resend`** (was `mailgun`), in the functions and the privacy
   policy; an unknown `EMAIL_PROVIDER` makes every send throw (the error lists the three values).
 - **Upgrading:**
