@@ -1,33 +1,33 @@
-// Thin wrapper around the Resend SDK. Lazy-initialised so importing this module
-// doesn't crash when RESEND_API_KEY is missing — only the actual send path requires it.
-import { Resend } from 'resend'
-import type { SendMailParams } from './mailgun'
+// Resend over `fetch` (POST /emails) — the same JSON keys the Resend SDK sends. RESEND_API_KEY is
+// read on send.
+import { postMail, requireEnv, toBase64, type SendMailParams, type SendMailResult } from './email'
 
-let _resend: Resend | null = null
+const RESEND_URL = 'https://api.resend.com/emails'
 
-function getResend(): Resend {
-  if (_resend) return _resend
-  const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey) throw new Error('RESEND_API_KEY must be set')
-  _resend = new Resend(apiKey)
-  return _resend
-}
+export async function sendMail(params: SendMailParams): Promise<SendMailResult> {
+  const [apiKey] = requireEnv('RESEND_API_KEY')
 
-export async function sendMail(params: SendMailParams): Promise<{ id?: string }> {
-  const resend = getResend()
-  const { data, error } = await resend.emails.send({
+  const body = {
     from: params.from,
     to: params.to,
-    bcc: params.bcc,
-    replyTo: params.replyTo,
+    ...(params.bcc && { bcc: params.bcc }),
+    ...(params.replyTo && { reply_to: params.replyTo }),
     subject: params.subject,
     text: params.text,
-    html: params.html,
-    headers: params.headers,
-    attachments: params.attachment
-      ? [{ filename: params.attachment.filename, content: params.attachment.data, contentType: params.attachment.contentType }]
-      : undefined,
+    ...(params.html && { html: params.html }),
+    ...(params.headers && { headers: params.headers }),
+    ...(params.attachment && {
+      attachments: [{
+        filename: params.attachment.filename,
+        content: toBase64(params.attachment.data),
+        content_type: params.attachment.contentType,
+      }],
+    }),
+  }
+
+  const result = await postMail('Resend', RESEND_URL, {
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
   })
-  if (error) throw new Error(`Resend error: ${error.message}`)
-  return { id: data?.id }
+  return { id: typeof result.id === 'string' ? result.id : undefined }
 }

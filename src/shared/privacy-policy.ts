@@ -8,6 +8,7 @@
  * know (a map, an embed) comes from the module's `extraSections` and renders after the embedded
  * content section. Bump `PRIVACY_POLICY_UPDATED` whenever the wording or a section condition changes.
  */
+import type { EmailProvider } from './email-provider.js'
 import type { WithdrawalAddress, WithdrawalRichText, WithdrawalSegment } from './withdrawal-instructions.js'
 
 /** "Stand" of the generated text (YYYY-MM). */
@@ -18,6 +19,7 @@ export const PRIVACY_PROVIDERS = {
   sanity:   { name: 'Sanity', url: 'https://www.sanity.io/legal/privacy' },
   stripe:   { name: 'Stripe', url: 'https://stripe.com/privacy' },
   resend:   { name: 'Resend', url: 'https://resend.com/legal/privacy-policy' },
+  brevo:    { name: 'Brevo', url: 'https://www.brevo.com/legal/privacypolicy/' },
   mailgun:  { name: 'Mailgun', url: 'https://www.mailgun.com/legal/privacy-policy/' },
   supabase: { name: 'Supabase, Inc.', url: 'https://supabase.com/privacy' },
   hcaptcha: { name: 'hCaptcha', url: 'https://www.hcaptcha.com/privacy' },
@@ -52,7 +54,7 @@ export type PrivacyPolicyInput = {
   hasDelivery: boolean
   /** Online withdrawal function is linked (`orderWithdrawUrl`). */
   hasWithdrawal: boolean
-  services: { emailProvider: 'resend' | 'mailgun'; mailgunEu: boolean; wcApi: boolean }
+  services: { emailProvider: EmailProvider; mailgunEu: boolean; wcApi: boolean }
   /** hCaptcha site key configured. */
   captcha: boolean
   /** Newsletter form shows the captcha (`features.newsletter.captcha`). */
@@ -148,8 +150,12 @@ export function buildPrivacyPolicy(input: PrivacyPolicyInput, t: PrivacyT): Priv
     add('payment', ['text', 'fraud', 'wallets'], { provider: provider('stripe') })
   }
   if (f.checkout || f.users || f.newsletter) {
-    const mailgunKey = services.mailgunEu ? 'mailgunEu' : 'mailgunUs'
-    add('email', [f.checkout ? 'text' : f.users ? 'textNoShop' : 'textNewsletterOnly', services.emailProvider === 'resend' ? 'resend' : mailgunKey], {
+    const regionKey: Record<EmailProvider, string> = {
+      resend: 'resend',
+      brevo: 'brevo',
+      mailgun: services.mailgunEu ? 'mailgunEu' : 'mailgunUs',
+    }
+    add('email', [f.checkout ? 'text' : f.users ? 'textNoShop' : 'textNewsletterOnly', regionKey[services.emailProvider]], {
       provider: provider(services.emailProvider),
     })
   }

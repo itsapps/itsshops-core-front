@@ -4,6 +4,7 @@ import { buildPermalinkTranslations, buildUserPaths } from '../i18n/permalinks'
 import { readFormality } from '../i18n/formality'
 import { readFormatLocales } from '../i18n/format-locale'
 import { resolveTimeZone } from '../shared/dates'
+import { DEFAULT_EMAIL_PROVIDER, parseEmailProvider } from '../shared/email-provider'
 import { resolveRedirects } from './redirects'
 
 const DEFAULT_LOCALE_REGIONS: Record<Locale, string> = { de: 'DE', en: 'GB' }
@@ -191,7 +192,7 @@ function readEnv() {
     supportEmail:   process.env.SUPPORT_EMAIL,
     // Function-side services, read at build time for the privacy policy (flags only, no secrets).
     services: {
-      emailProvider: (process.env.EMAIL_PROVIDER === 'resend' ? 'resend' : 'mailgun') as 'resend' | 'mailgun',
+      emailProvider: parseEmailProvider(process.env.EMAIL_PROVIDER) ?? DEFAULT_EMAIL_PROVIDER,  // unknown → default (the functions throw on it)
       mailgunEu:     parseBool(process.env.MAILGUN_USE_EU_REGION_URL, true),  // functions default to EU
       wcApi:         !!process.env.WC_CONSUMER_KEY,
     },

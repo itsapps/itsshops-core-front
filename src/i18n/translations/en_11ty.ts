@@ -646,6 +646,7 @@ export default {
       textNewsletterOnly: "We send emails such as newsletter confirmations via {{provider}}. The service receives your email address and the content of the email. The legal basis is your consent (Art. 6(1)(a) GDPR).",
       resend: "The service is our processor; data is processed in the USA (EU-US Data Privacy Framework). Delivery logs are kept by the service for a limited time only.",
       mailgunEu: "The service is our processor; data is processed in the EU. Delivery logs are kept by the service for a limited time only.",
+      brevo: "The service is our processor; data is processed in the EU. Delivery logs are kept by the service for a limited time only.",
       mailgunUs: "The service is our processor; data is processed in the USA (EU Standard Contractual Clauses). Delivery logs are kept by the service for a limited time only.",
     },
     withdrawal: {

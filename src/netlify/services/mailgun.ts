@@ -1,76 +1,41 @@
-// Thin wrapper around mailgun.js. Lazy-initialised so importing this module
-// doesn't crash when MAILGUN_* env vars are missing — only the actual send
-// path requires them. Defaults to the EU region; flip MAILGUN_USE_EU_REGION_URL
-// to "false" for the US region.
-import FormData from 'form-data'
-import Mailgun from 'mailgun.js'
-import type { MailgunMessageData, MessagesSendResult } from 'mailgun.js/definitions'
+// Mailgun over `fetch` (POST /v3/{domain}/messages, multipart form). MAILGUN_API_KEY and
+// MAILGUN_DOMAIN are read on send. Defaults to the EU region; set MAILGUN_USE_EU_REGION_URL to
+// "false" for the US region.
+import { postMail, requireEnv, toList, type SendMailParams, type SendMailResult } from './email'
 
-let _client: ReturnType<ReturnType<typeof getMailgun>['client']> | null = null
-let _domain: string | null = null
+const EU_BASE_URL = 'https://api.eu.mailgun.net'
+const US_BASE_URL = 'https://api.mailgun.net'
 
-function getMailgun() {
-  return new Mailgun(FormData)
+/** Unset → EU; set → EU only for "true" (as `services.mailgunEu` in the build config). */
+function baseUrl(): string {
+  const flag = process.env.MAILGUN_USE_EU_REGION_URL
+  return flag === undefined || flag === 'true' ? EU_BASE_URL : US_BASE_URL
 }
 
-function getClient() {
-  if (_client && _domain) return { client: _client, domain: _domain }
+export async function sendMail(params: SendMailParams): Promise<SendMailResult> {
+  const [apiKey, domain] = requireEnv('MAILGUN_API_KEY', 'MAILGUN_DOMAIN')
 
-  const apiKey = process.env.MAILGUN_API_KEY
-  const domain = process.env.MAILGUN_DOMAIN
-  if (!apiKey || !domain) {
-    throw new Error('MAILGUN_API_KEY and MAILGUN_DOMAIN must be set')
+  const form = new FormData()
+  form.append('from', params.from)
+  for (const to of toList(params.to)) form.append('to', to)
+  for (const bcc of params.bcc ? toList(params.bcc) : []) form.append('bcc', bcc)
+  form.append('subject', params.subject)
+  form.append('text', params.text)
+  if (params.html) form.append('html', params.html)
+  // Mailgun sets headers via `h:`-prefixed fields.
+  if (params.replyTo) form.append('h:Reply-To', params.replyTo)
+  for (const [name, value] of Object.entries(params.headers ?? {})) form.append(`h:${name}`, value)
+  if (params.attachment) {
+    const { data, contentType, filename } = params.attachment
+    // Copy a Buffer into a plain Uint8Array: Blob's types reject a Buffer that may sit on a SharedArrayBuffer.
+    const part = typeof data === 'string' ? data : new Uint8Array(data)
+    form.append('attachment', new Blob([part], { type: contentType }), filename)
   }
 
-  const useEU = process.env.MAILGUN_USE_EU_REGION_URL
-    ? process.env.MAILGUN_USE_EU_REGION_URL === 'true'
-    : true
-
-  _client = getMailgun().client({
-    username: 'api',
-    key: apiKey,
-    ...(useEU && { url: 'https://api.eu.mailgun.net' }),
+  const auth = Buffer.from(`api:${apiKey}`).toString('base64')
+  const result = await postMail('Mailgun', `${baseUrl()}/v3/${encodeURIComponent(domain)}/messages`, {
+    headers: { Authorization: `Basic ${auth}` },
+    body: form,
   })
-  _domain = domain
-
-  return { client: _client, domain: _domain }
-}
-
-export type EmailAttachment = {
-  filename: string
-  data: Buffer | string
-  contentType: string
-}
-
-export type SendMailParams = {
-  from: string
-  to: string | string[]
-  bcc?: string | string[]
-  /** Reply-To address (e.g. the customer, on the shop's new-order mail). */
-  replyTo?: string
-  subject: string
-  text: string
-  html?: string
-  attachment?: EmailAttachment
-  /** Extra SMTP headers, e.g. `List-Unsubscribe`. */
-  headers?: Record<string, string>
-}
-
-export async function sendMail(params: SendMailParams): Promise<MessagesSendResult> {
-  const { client, domain } = getClient()
-  const data: MailgunMessageData = {
-    from: params.from,
-    to: params.to,
-    ...(params.bcc && { bcc: params.bcc }),
-    ...(params.replyTo && { 'h:Reply-To': params.replyTo }),
-    subject: params.subject,
-    text: params.text,
-    ...(params.html && { html: params.html }),
-    ...(params.attachment && { attachment: params.attachment }),
-    // Mailgun sets custom headers via `h:`-prefixed keys.
-    ...Object.fromEntries(
-      Object.entries(params.headers ?? {}).map(([k, v]) => [`h:${k}`, v]),
-    ),
-  }
-  return client.messages.create(domain, data)
+  return { id: typeof result.id === 'string' ? result.id : undefined }
 }

@@ -8,6 +8,7 @@ import type { VinofactField } from './vinofact.js'
 import type { PortableTextHtmlComponents } from '@portabletext/to-html'
 import type { CmsData, SearchEntry, SearchImageData } from './data.js'
 import type { PictureSize, PictureOptions } from '../image/index.js'
+import type { EmailProvider } from '../shared/email-provider.js'
 import type { ResolvedVariant, SanityImageInput } from './data.js'
 
 export type PortableTextExtensionContext = {
@@ -63,7 +64,7 @@ export type EnvVars = {
   SHOP_FORMAT_LOCALES: string | undefined  // opt-in Intl tags per locale, e.g. 'de:de-AT,en:en-GB' (default: bare locale)
 
   // Email — provider selection
-  EMAIL_PROVIDER: string | undefined  // 'mailgun' | 'resend' (default: 'mailgun')
+  EMAIL_PROVIDER: string | undefined  // 'resend' | 'brevo' | 'mailgun' (default: 'resend')
 
   // Email — Mailgun
   MAILGUN_API_KEY:          string | undefined
@@ -72,6 +73,9 @@ export type EnvVars = {
 
   // Email — Resend
   RESEND_API_KEY: string | undefined
+
+  // Email — Brevo
+  BREVO_API_KEY: string | undefined
 
   // Vinofact
   VINOFACT_API_URL:      string | undefined
@@ -613,8 +617,8 @@ export type CoreConfig = {
   supportEmail: string | undefined
   /** Function-side services, from env at build time (privacy policy). Flags only, no secrets. */
   services: {
-    /** `EMAIL_PROVIDER` — same default as the functions (`mailgun`). */
-    emailProvider: 'resend' | 'mailgun'
+    /** `EMAIL_PROVIDER` — same default as the functions (`resend`, `shared/email-provider.ts`). */
+    emailProvider: EmailProvider
     /** `MAILGUN_USE_EU_REGION_URL` — default true, as in `services/mailgun.ts`. */
     mailgunEu: boolean
     /** `WC_CONSUMER_KEY` is set → an ERP (wineNET) reads orders via `wc-api`. */

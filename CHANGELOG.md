@@ -28,7 +28,19 @@ Pair with core-back's matching release (settings `gtmMarketing`, `gtmAuth`, `gtm
   Manager + Analytics, advertising with `gtmMarketing`) and no "no analytics" claim. Without
   `gtmId` the text is unchanged; "Stand" moves to December 2026 (`PRIVACY_POLICY_UPDATED`).
 - Old unused `cookies.*` translation keys replaced by `consent.*` and `clickToLoad.*`.
+- **Mail provider Brevo:** `EMAIL_PROVIDER=brevo` + `BREVO_API_KEY`. HTML mails go out as HTML
+  only (Brevo takes one body type per request); custom headers such as `List-Unsubscribe` are
+  untested with Brevo. The privacy policy names Brevo (processing in the EU).
+- **Mail without SDKs:** Resend and Mailgun now call their REST APIs with `fetch`; `resend`,
+  `mailgun.js` and `form-data` are no longer dependencies (smaller, faster cold starts of the mail
+  functions). `sendMail` / `SendMailParams` unchanged. Mailgun is covered by unit tests only — no
+  real send yet.
+- **Default mail provider is now `resend`** (was `mailgun`), in the functions and the privacy
+  policy; an unknown `EMAIL_PROVIDER` makes every send throw (the error lists the three values).
 - **Upgrading:**
+  - Mail: a shop that relied on the old default (`EMAIL_PROVIDER` unset, sending via Mailgun) must
+    set `EMAIL_PROVIDER=mailgun`. Env otherwise unchanged. The `!node_modules/mailgun.js/**`
+    exclude in `netlify.toml` can be dropped (not required).
   - Nothing for sites without `analytics` (only the privacy policy's "Stand" date moves).
   - Turning on `analytics` (core-front + core-back): import `consent.css` (without it the banner
     never hides); a **footer override** must include

@@ -140,6 +140,10 @@ describe('privacy policy', () => {
     expect(text(eu, 'email')).toMatch(/Mailgun[\s\S]*in der EU verarbeitet/)
     const us = buildPrivacyPolicy(input({ services: { emailProvider: 'mailgun', mailgunEu: false, wcApi: false } }), tDe)
     expect(text(us, 'email')).toContain('EU-Standardvertragsklauseln')
+    const brevo = buildPrivacyPolicy(input({ services: { emailProvider: 'brevo', mailgunEu: true, wcApi: false } }), tDe)
+    expect(text(brevo, 'email')).toMatch(/Brevo[\s\S]*in der EU verarbeitet/)
+    const brevoEn = buildPrivacyPolicy(input({ services: { emailProvider: 'brevo', mailgunEu: true, wcApi: false } }), tEn)
+    expect(text(brevoEn, 'email')).toMatch(/Brevo[\s\S]*processed in the EU/)
   })
 
   it('mentions the DPO only when a contact is set', () => {

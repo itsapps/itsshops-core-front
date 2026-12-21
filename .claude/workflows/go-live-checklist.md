@@ -96,8 +96,9 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
 - [ ] **Privacy page** (`settings.privacyPage`) contains the `privacyPolicyModule` (old hand-typed
       text removed); an **extra section** for every external service the shop adds itself — each
       host in `headers.extra` (e.g. map tiles) needs one; DPO contact only if one is appointed.
-      Env `EMAIL_PROVIDER` / `MAILGUN_USE_EU_REGION_URL` / `WC_CONSUMER_KEY` visible to the
-      **build** (the policy reads them). Owner: data processing agreements (AVV) with the processors
+      Env `EMAIL_PROVIDER` (`resend` default, `brevo`, `mailgun`) / `MAILGUN_USE_EU_REGION_URL` /
+      `WC_CONSUMER_KEY` visible to the **build** (the policy reads them); the provider's key
+      (`RESEND_API_KEY` / `BREVO_API_KEY` / `MAILGUN_*`) in the Functions scope only. Owner: data processing agreements (AVV) with the processors
       named there that aren't covered by the provider's own terms (e.g. wineNET).
 - [ ] `netlify/functions/order_meta_cleanup.mts` wrapper (`schedule: '@daily'`) — the privacy
       policy states that unpaid checkout data is deleted after 30 days.

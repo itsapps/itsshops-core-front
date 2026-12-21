@@ -31,7 +31,7 @@ Rules of thumb:
   (`src/scripts/*`) + `src/shared/*-api.ts` call fixed `/api/...` paths; copy the paths from the
   starter's function wrappers (or an existing customer's `netlify/functions/`) as the canonical set.
 - Some factories take an optional config object (`create...Handler(config)`); most are zero-arg.
-- The functions need their server env vars at runtime (Stripe secret, Supabase, Mailgun/Resend,
+- The functions need their server env vars at runtime (Stripe secret, Supabase, mail provider key,
   Sanity token, `SERVER_FUNCTIONS_*` etc.) — set them on the Netlify site, not in client config.
   (`SANITY_STUDIO_*` vars are Studio-side and **public**: they're compiled into the Studio bundle.
   See core-back `CLAUDE.md` → "Config".)
@@ -39,7 +39,7 @@ Rules of thumb:
   request time, so it ships the project (`src/**`, `eleventy.config.mts`, `itsshops.config.mts`) and
   **all of `node_modules/**`**, minus a `!node_modules/<pkg>/**` list of what it never loads
   (bundlers/test tools, `@types`, native binaries for another arch, the React/PDF/email stack,
-  Stripe/Mailgun/Supabase, browser-only libraries). The list is the same in every customer
+  Stripe/Supabase, browser-only libraries; the old `mailgun.js` entry is obsolete — core sends mail without SDKs). The list is the same in every customer
   (starter `base/frontend/netlify.toml`) and keeps the function under Lambda's size limit.
   **When a customer adds a dependency**, decide where it goes:
   - loaded by the build (`eleventy.config.mts`, `itsshops.config.mts`, `src/_config/**`,
@@ -439,7 +439,29 @@ the one part of core-front with real coverage, keep it that way.
 ## Services (`src/netlify/services/`)
 
 External integrations: `stripe.ts`, `supabase.ts` (users), `sanity.ts`, `email.ts` dispatching to
-`mailgun.ts` / `resend.ts`. **All clients are lazy** (memoised on first use; `sanityClient` and
+`resend.ts` (default) / `brevo.ts` / `mailgun.ts` by `EMAIL_PROVIDER` (values + default:
+`shared/email-provider.ts`, shared with the build's privacy policy).
+
+**Mail without SDKs.** Each provider is one `fetch` POST to its REST endpoint (`postMail()` in
+`email.ts`: `User-Agent`, `<Provider> error <status>: <message>` on non-2xx, `<Provider> error:
+<cause>` on a network failure; no timeout/retry). Why: core sends one kind of request per provider,
+and tsup inlines every module (`splitting: false`), so an SDK was loaded on every cold start of every
+mail function whatever the provider (`mailgun.js` + `form-data` + `resend`; Brevo's SDK alone ~7 MB,
+regenerated with breaking majors). `SendMailParams` / `SendMailResult` (`email.ts`, exported via
+`functions/utils`) are unchanged. Provider notes:
+- **Resend** — JSON, the keys the SDK sent (`reply_to`, `attachments[{ filename, content: base64,
+  content_type }]`).
+- **Brevo** — JSON, addresses as `{ email, name? }` (`parseAddress()` handles `Name <a@b>` and a
+  quoted name), sender name cut to 70 chars. One body type per request: `html` set →
+  `htmlContent` only (the `text` part is dropped), else `textContent`. Attachments by name +
+  base64 (Brevo derives the type from the extension). Custom headers are passed on, but Brevo
+  drops or renames standard ones — **`List-Unsubscribe` (newsletter mail) is untested**. One
+  endpoint worldwide, data in the EU.
+- **Mailgun** — multipart `FormData` (one field per `to`/`bcc`, `h:Reply-To`, `h:<header>`,
+  attachment as a `Blob`), Basic auth `api:<key>`, EU endpoint unless `MAILGUN_USE_EU_REGION_URL`
+  says otherwise. Unit-tested only — no shop uses it yet; do a real send when one does.
+
+**All clients are lazy** (memoised on first use; `sanityClient` and
 `supabase` are proxies over the real client), so importing a function or helper needs no env and
 has no side effects — `check:functions` loads every function without any env to prove it. A missing
 env var throws on first use. Keep new clients lazy the same way. Config/keys come from env (see plugin-and-config doc) — Stripe publishable
@@ -798,7 +820,7 @@ Each section has a condition, so the text follows the features:
 |---|---|
 | controller (+ DPO from `module.dpoContact`), overview, hosting (Netlify), content (Sanity CDN) | always |
 | orders (+ carrier paragraph if a non-pickup shipping method exists), payment (Stripe, Apple/Google Pay) | `shop.checkout` |
-| email (Resend / Mailgun EU / US) | checkout, users or newsletter — provider from `CoreConfig.services`; without checkout `email.textNoShop` (no order/shipping mails), with neither checkout nor users `email.textNewsletterOnly` (no account mails, consent only) |
+| email (Resend / Brevo / Mailgun EU / US) | checkout, users or newsletter — provider from `CoreConfig.services`; without checkout `email.textNoShop` (no order/shipping mails), with neither checkout nor users `email.textNewsletterOnly` (no account mails, consent only) |
 | withdrawal | checkout + `orderWithdrawUrl` |
 | orderSystem (wineNET, hardcoded) | checkout + `services.wcApi` (`WC_CONSUMER_KEY` set) |
 | account (Supabase), newsletter | `users` / `newsletter`; account without checkout `account.textNoShop` (no "orders are kept") |

@@ -144,9 +144,10 @@ No `Config` field; read by the Netlify functions at runtime (checked against `sr
 Mechanisms: [commerce-and-netlify.md](commerce-and-netlify.md).
 - **Stripe:** `STRIPE_SECRET_API_KEY` (`services/stripe.ts`), `STRIPE_ENDPOINT_SECRET` (webhook
   signature).
-- **Mail:** `EMAIL_PROVIDER` = `mailgun` (default) | `resend` (`services/email.ts`).
-  Resend: `RESEND_API_KEY`. Mailgun: `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`,
-  `MAILGUN_USE_EU_REGION_URL` (default **true**; `false` → US endpoint).
+- **Mail:** `EMAIL_PROVIDER` = `resend` (default) | `brevo` | `mailgun` (`services/email.ts`;
+  unknown value → every send throws). Resend: `RESEND_API_KEY`. Brevo: `BREVO_API_KEY`. Mailgun:
+  `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_USE_EU_REGION_URL` (default **true**; set to
+  anything but `true` → US endpoint).
 - **Studio → functions** (refund, send mail, …): `SERVER_FUNCTIONS_SECRET` (shared secret in the
   `x-server-secret` header, compared in constant time) and `SERVER_FUNCTIONS_ALLOWED_ORIGINS`
   (comma-separated CORS allowlist = the Studio origins; also the preview's `frame-ancestors`).
@@ -172,8 +173,9 @@ Mechanisms: [commerce-and-netlify.md](commerce-and-netlify.md).
 - Shared with the build: `SANITY_*`, `SHOP_FORMALITY`, `SHOP_FORMAT_LOCALES`, `SHOP_TIMEZONE`, `SUPPORT_EMAIL`,
   `VINOFACT_*` (see above), and — for the generated privacy policy — `EMAIL_PROVIDER`,
   `MAILGUN_USE_EU_REGION_URL` and whether `WC_CONSUMER_KEY` is set. The build reads them into
-  `CoreConfig.services` (`emailProvider`, `mailgunEu`, `wcApi`; flags only, never the secrets, same
-  defaults as the functions) — so these need the **build** scope too, or the policy names the wrong
+  `CoreConfig.services` (`emailProvider` — `resend` | `brevo` | `mailgun`, unset/unknown →
+  `resend` from `shared/email-provider.ts`; `mailgunEu`, `wcApi`; flags only, never the secrets,
+  same defaults as the functions) — so these need the **build** scope too, or the policy names the wrong
   mail provider / omits wineNET.
 
 ## Env var → config field map
