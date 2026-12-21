@@ -147,6 +147,7 @@ export function buildPageQuery(extensions?: Config['extensions']): string {
   ${proj.i18nStringField('title')},
   "slug": ${proj.i18nSlugField('slug')},
   ${buildModulesProjection('page', extensions)},
+  "noindex": noindex == true,
   seo ${proj.seo}${extraFields('page', extensions)}
 }`
 }
@@ -160,6 +161,7 @@ export function buildPostQuery(extensions?: Config['extensions']): string {
   "slug": ${proj.i18nSlugField('slug')},
   publishedAt,
   ${buildModulesProjection('post', extensions)},
+  "noindex": noindex == true,
   seo ${proj.seo}${extraFields('post', extensions)}
 }`
 }
