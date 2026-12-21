@@ -228,6 +228,7 @@ export type ResolvedSettings = {
   privacyPageId: string | null
   mainMenus: string[]
   footerMenus: string[]
+  /** Null unless `features.analytics` is on. */
   gtmId: string | null
   /** The container has ad tags → the consent banner also asks for marketing. */
   gtmMarketing: boolean

@@ -61,6 +61,8 @@ export default defineConfig({
     copySync('src/assets/css/product-filter-price.css','dist/product-filter-price.css', { overwrite: true });
     copySync('src/assets/css/search.css','dist/search.css', { overwrite: true });
     copySync('src/assets/css/age-gate.css','dist/age-gate.css', { overwrite: true });
+    copySync('src/assets/css/consent.css','dist/consent.css', { overwrite: true });
+    copySync('src/assets/css/click-to-load.css','dist/click-to-load.css', { overwrite: true });
     copySync('src/assets/css/lightbox.css','dist/lightbox.css', { overwrite: true });
     // Official legal graphics (harmonised warranty notice), served by setupAssets at /assets/legal/
     copySync('src/assets/legal', 'dist/assets/legal', { overwrite: true });

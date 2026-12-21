@@ -191,7 +191,7 @@ export async function buildCmsData(
     for (const p of posts)      { urlMap[p._id] = p.url; docMap[p._id] = p }
     addSystemUrls(urlMap, systemUrls)
 
-    const settings     = rawSettings     ? resolveSettings(rawSettings, ctx, extensions)     : null
+    const settings     = rawSettings     ? resolveSettings(rawSettings, ctx, extensions, features.analytics) : null
     const shopSettings = rawShopSettings ? resolveShopSettings(rawShopSettings, ctx)               : null
 
     const localeData: CmsLocaleData = {

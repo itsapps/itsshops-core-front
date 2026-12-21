@@ -154,7 +154,7 @@ step; most are also exposed via `package.json` `exports`:
 | File | Contains |
 |---|---|
 | `reset.css` | CSS reset / base normalize; makes `hidden` always win (`ui-contracts.md` → "Global rule") |
-| `base.css` | every site: skip link, generated privacy-policy spacing, consent banner structure, click-to-load box |
+| `base.css` | every site: skip link, generated privacy-policy spacing |
 | `carousel.css` | carousel module: pause/play button position |
 | `theme.css` | light/dark mode (`colorScheme: 'light dark'`): theme switch icon swap, scrollbar colours (`ui-contracts.md` → "Theme switch") |
 | `shop.css` | cart close/remove icon, `html.has-filter-panel-open`, the generated shop legal modules (`withdrawalPolicyModule`, `shippingInfoModule`, full warranty notice) |
@@ -166,12 +166,14 @@ step; most are also exposed via `package.json` `exports`:
 | `product-filter-price.css` | product-list price-range filter |
 | `search.css` | search UI |
 | `age-gate.css` | age-gate overlay |
+| `consent.css` | consent banner structure (hidden unless `html[data-consent-state]`, fixed at the bottom) |
+| `click-to-load.css` | click-to-load box (aspect ratio, placeholder, iframe) |
 
 Customers compose the ones they need, by **feature**: `base.css` always; `carousel.css` with the
 carousel module; `theme.css` with light/dark mode; `shop.css` when the site renders the cart sidebar (`shop.checkout`),
 `withdrawalPolicyModule`/`shippingInfoModule` or a `[data-filter-panel-modal]` panel;
 `checkout.css` with checkout; `form.css` with shop/users/newsletter forms; `search.css` with search;
-`age-gate.css` with the age gate; `lightbox.css` with the `{% gallery %}` shortcode. `core.css` was
+`age-gate.css` with the age gate; `consent.css` with `features.analytics` (without it the banner never hides); `click-to-load.css` where the `clickToLoad` macro is used; `lightbox.css` with the `{% gallery %}` shortcode. `core.css` was
 split into `base`/`carousel`/`shop` in 4.0.0 (CHANGELOG → "Upgrading"). Import via the package path:
 
 ```css

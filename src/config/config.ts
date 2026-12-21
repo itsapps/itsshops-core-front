@@ -269,5 +269,6 @@ function resolveFeatures(input: ItsshopsFeatures | undefined, env: ReturnType<ty
       enabled: !!input?.newsletter,
       captcha: typeof input?.newsletter === 'object' ? (input.newsletter.captcha ?? true) : true,
     },
+    analytics: input?.analytics ?? false,
   }
 }

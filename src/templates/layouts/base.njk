@@ -1,5 +1,5 @@
 <!doctype html>
-{#- GTM + consent banner only with settings.gtmId, never in preview (inline/consent.ts reads data-gtm-*). -#}
+{#- GTM + consent banner only with features.analytics + settings.gtmId (the resolver drops gtmId without the flag), never in preview (inline/consent.ts reads data-gtm-*). -#}
 {%- set _gtm = cms[page.lang or coreConfig.defaultLocale].settings if not coreConfig.preview.enabled else null -%}
 {%- set _gtm = _gtm if (_gtm and _gtm.gtmId) else null %}
 <html lang="{{ page.lang }}"

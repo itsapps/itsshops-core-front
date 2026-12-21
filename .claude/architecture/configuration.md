@@ -37,6 +37,7 @@ features: {
   blog?: boolean,
   users?: boolean | { registrationFields?: UserRegistrationField[] },
   newsletter?: boolean | { captcha?: boolean },   // captcha default true
+  analytics?: boolean,   // consent banner + GTM after consent + click tracking; needs settings.gtmId + consent.css
 }
 ```
 `newsletter: { captcha: false }` drops hCaptcha from the newsletter form only (no widget, no

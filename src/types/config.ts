@@ -160,6 +160,8 @@ export type Features = {
     /** Newsletter form shows the hCaptcha widget (needs `captchaSiteKey`). */
     captcha: boolean
   }
+  /** Consent banner + GTM after consent + click tracking (needs `settings.gtmId`). */
+  analytics: boolean
 }
 
 /** Customer-facing input — omitting shop = shop disabled, omitting sub-flags = default off */
@@ -186,6 +188,12 @@ export type ItsshopsFeatures = {
     /** Default `true`. */
     captcha?: boolean
   }
+  /**
+   * Measuring use and advertising: consent banner, Google Tag Manager after consent (container ID
+   * in `settings.gtmId`), click tracking, privacy-policy sections. Import `consent.css`. Set the
+   * same flag in core-back (it shows the settings fields). `ui-contracts.md` → "Consent banner".
+   */
+  analytics?: boolean
 }
 
 // ─── Sanity ───────────────────────────────────────────────────────────────────

@@ -1,0 +1,27 @@
+/* ─── itsshops-core-front: consent.css ──────────────────────────────────────────
+ *
+ * Consent banner structure — needed with `features.analytics`.
+ * Import: @import '@itsapps/itsshops-core-front/dist/consent.css' layer(core);
+ * Without it the banner never hides. Look (colours, spacing, actions) = customer CSS.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/* core/components/consent-banner.njk (features.analytics + settings.gtmId). Structural rules only: hidden
+ * unless <html data-consent-state> is set (by inline/consent.ts before paint, or by consent.ts
+ * when reopened), fixed at the bottom. Look (colours, spacing, fonts) = customer CSS. Not
+ * `hidden`: the head script runs before <body> exists. ui-contracts.md → "Consent banner".
+ */
+.consent-banner {
+  display: none;
+}
+:root[data-consent-state] .consent-banner {
+  display: block;
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 9000;
+  max-block-size: 100dvh;
+  overflow-y: auto;
+  background: var(--color-bg, Canvas);
+  color: var(--color-text, CanvasText);
+}
+

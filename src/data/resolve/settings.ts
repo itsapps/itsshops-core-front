@@ -6,6 +6,9 @@ export function resolveSettings(
   raw: any,
   ctx: ResolveContext,
   extensions?: Extensions,
+  /** `features.analytics`: without it the GTM fields resolve empty, so nothing downstream
+   *  (banner, CSP hosts, inline script, privacy sections) turns on from a stray settings value. */
+  analytics = false,
 ): ResolvedSettings {
   return {
     _id:                  raw._id,
@@ -15,10 +18,10 @@ export function resolveSettings(
     privacyPageId:        raw.privacyPage?._ref ?? null,
     mainMenus:            (raw.mainMenus  ?? []).map((m: any) => m._ref),
     footerMenus:          (raw.footerMenus ?? []).map((m: any) => m._ref),
-    gtmId:                raw.gtmId ?? null,
-    gtmMarketing:         raw.gtmMarketing === true,
+    gtmId:                analytics ? (raw.gtmId ?? null) : null,
+    gtmMarketing:         analytics && !!raw.gtmId && raw.gtmMarketing === true,
     // A GTM environment needs both values; one alone would load a broken container URL.
-    gtmEnvironment:       raw.gtmAuth && raw.gtmPreview ? { auth: raw.gtmAuth, preview: raw.gtmPreview } : null,
+    gtmEnvironment:       analytics && raw.gtmAuth && raw.gtmPreview ? { auth: raw.gtmAuth, preview: raw.gtmPreview } : null,
     company:              raw.company ? resolveCompany(raw.company, ctx, extensions) : null,
     defaultShareImage:    ctx.resolveBaseImage(raw.defaultShareImage) ?? null,
   }

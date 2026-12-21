@@ -18,7 +18,7 @@ which are **feature-driven**:
 
 | Directive | Always | Conditionally added |
 |---|---|---|
-| `script-src` | `'self'` + inline-script hashes (incl. `consent.js` when `gtmId`) | GTM (`https://www.googletagmanager.com`) when a `settings.gtmId` exists |
+| `script-src` | `'self'` + inline-script hashes (incl. `consent.js` when `gtmId`) | GTM (`https://www.googletagmanager.com`) when a `settings.gtmId` exists — resolved only with `features.analytics` |
 | `connect-src` | `'self'` | GTM + Google-Analytics hosts when `gtmId` |
 | `img-src` | `'self' data: https://cdn.sanity.io` | `https://i.vinofact.com` when vinofact; GTM/GA when `gtmId` |
 | `media-src` | `'self' https://cdn.sanity.io` | — |

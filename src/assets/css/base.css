@@ -1,7 +1,6 @@
 /* ─── itsshops-core-front: base.css ─────────────────────────────────────────────
  *
- * Structural styles every site needs (skip link, generated privacy policy, consent banner,
- * click-to-load embeds).
+ * Structural styles every site needs (skip link, generated privacy policy).
  * Import: @import '@itsapps/itsshops-core-front/dist/base.css' layer(core);
  *   (or without layer() — then import it before your own CSS).
  * Needed by every site.
@@ -37,50 +36,4 @@
 }
 .privacy-policy__section > * + * {
   margin-block-start: var(--space-s, 1em);
-}
-
-
-/* ─── Consent banner ─────────────────────────────────────────────────────────
- * core/components/consent-banner.njk (only with settings.gtmId). Structural rules only: hidden
- * unless <html data-consent-state> is set (by inline/consent.ts before paint, or by consent.ts
- * when reopened), fixed at the bottom. Look (colours, spacing, fonts) = customer CSS. Not
- * `hidden`: the head script runs before <body> exists. ui-contracts.md → "Consent banner".
- */
-.consent-banner {
-  display: none;
-}
-:root[data-consent-state] .consent-banner {
-  display: block;
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: 9000;
-  max-block-size: 100dvh;
-  overflow-y: auto;
-  background: var(--color-bg, Canvas);
-  color: var(--color-text, CanvasText);
-}
-
-/* ─── Click-to-load ──────────────────────────────────────────────────────────
- * macros/click-to-load.njk: a fixed box (no layout shift when the iframe replaces the
- * placeholder). ui-contracts.md → "Click-to-load".
- */
-.click-to-load {
-  aspect-ratio: var(--click-to-load-ratio, 16 / 9);
-  inline-size: 100%;
-}
-.click-to-load__placeholder {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-s, 1em);
-  block-size: 100%;
-  padding: var(--space-s, 1em);
-  text-align: center;
-}
-.click-to-load > iframe {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  border: 0;
 }

@@ -1,0 +1,28 @@
+/* ─── itsshops-core-front: click-to-load.css ────────────────────────────────────
+ *
+ * Click-to-load embeds (macros/click-to-load.njk) — needed where a site uses the macro.
+ * Import: @import '@itsapps/itsshops-core-front/dist/click-to-load.css' layer(core);
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/* A fixed box (no layout shift when the iframe replaces the
+ * placeholder). ui-contracts.md → "Click-to-load".
+ */
+.click-to-load {
+  aspect-ratio: var(--click-to-load-ratio, 16 / 9);
+  inline-size: 100%;
+}
+.click-to-load__placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-s, 1em);
+  block-size: 100%;
+  padding: var(--space-s, 1em);
+  text-align: center;
+}
+.click-to-load > iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}

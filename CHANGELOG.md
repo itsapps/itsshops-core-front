@@ -8,22 +8,25 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 
 Pair with core-back's matching release (settings `gtmMarketing`, `gtmAuth`, `gtmPreview`).
 
-- **Consent banner + Google Tag Manager after consent** (Consent Mode v2 basic), only when
-  `settings.gtmId` is set: before a choice nothing loads from Google; statistics and marketing
+- **New feature flag `analytics`** (off by default; set it in core-back too): consent banner +
+  Google Tag Manager after consent (Consent Mode v2 basic), with `settings.gtmId` set. Without the
+  flag the GTM settings are ignored (until now `gtmId` did nothing at all): before a choice nothing loads from Google; statistics and marketing
   asked separately (marketing only with `settings.gtmMarketing`); choice kept 12 months; reopen via
   "Cookie-Einstellungen" in the footer; withdrawing deletes Google's cookies and reloads. GTM
   environment for staging via `gtmAuth` / `gtmPreview`. `ui-contracts.md` → "Consent banner".
 - **Click tracking** (`config.tracking`): `tel:` / `mailto:` links by default, own rules by
   selector, `data-track`; only after consent. `window.itsshops.track()` for own scripts.
-- **Click-to-load embeds:** macro `macros/click-to-load.njk` + script; the iframe loads only after
-  a click on the placeholder. `ui-contracts.md` → "Click-to-load".
-- **Privacy policy:** with `gtmId` new sections (consent with a settings button, Google Tag
+- **Click-to-load embeds:** macro `macros/click-to-load.njk` + script + `click-to-load.css`
+  (import it where the macro is used); the iframe loads only after a click on the placeholder.
+  `ui-contracts.md` → "Click-to-load".
+- **Privacy policy:** with `analytics` + `gtmId` new sections (consent with a settings button, Google Tag
   Manager + Analytics, advertising with `gtmMarketing`) and no "no analytics" claim. Without
   `gtmId` the text is unchanged; "Stand" moves to December 2026 (`PRIVACY_POLICY_UPDATED`).
 - Old unused `cookies.*` translation keys replaced by `consent.*` and `clickToLoad.*`.
 - **Upgrading:**
-  - Nothing for sites without `gtmId` (base.css gains a few rules; nothing renders).
-  - Before setting a `gtmId`: a **footer override** must include
+  - Nothing for sites without `analytics` (only the privacy policy's "Stand" date moves).
+  - Turning on `analytics` (core-front + core-back): import `consent.css` (without it the banner
+    never hides); a **footer override** must include
     `{% include "core/partials/consent-open.njk" %}`; style `.consent-banner` and `.consent-open`;
     add hosts the container's tags load to `headers.extra`; give ad tags GTM's `ad_storage`
     consent check; set `gtmMarketing` if the container has ad tags.

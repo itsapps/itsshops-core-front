@@ -268,8 +268,10 @@ The billing fieldset's name is an `sr-only` first-child `<legend>`; its visible 
 
 ## Consent banner (`consent.ts` + inline `scripts/inline/consent.ts`)
 
-Only when `settings.gtmId` is set (core-back: settings → Statistiken), never in preview. Consent
-Mode v2 **basic**: without consent nothing loads from Google.
+Only with `features.analytics` (core-front **and** core-back, which shows the settings fields) and
+`settings.gtmId` set (settings → Statistiken), never in preview. Without the flag the resolver
+drops the GTM values (`gtmId` = null), so nothing turns on from a stray settings value. Import
+`consent.css`. Consent Mode v2 **basic**: without consent nothing loads from Google.
 
 - **Data:** `<html data-gtm-id [data-gtm-marketing] [data-gtm-auth data-gtm-preview]>` from
   `layouts/base.njk`. The inline script reads only these attributes — never template a value into
@@ -292,7 +294,7 @@ Mode v2 **basic**: without consent nothing loads from Google.
   `role="status"` `[data-consent-status]` **outside** the banner (it stays when the banner hides).
   Also `#itsshops-tracking` (JSON of `config.tracking`).
 - **Visibility:** `html[data-consent-state="pending"]` (first visit, set before paint) or `"open"`
-  (reopened). `base.css` hides `.consent-banner` otherwise and fixes it at the bottom while
+  (reopened). `consent.css` hides `.consent-banner` otherwise and fixes it at the bottom while
   visible. Not `hidden` (the head script runs before `<body>` exists). No JS → no banner, no GTM.
 - **Behaviour (a11y):** non-modal, no focus trap; while visible `scroll-padding-bottom` = banner
   height (WCAG 2.2 2.4.11). After a choice: banner closes, focus to the opener or `<main>`, status
@@ -310,7 +312,7 @@ Mode v2 **basic**: without consent nothing loads from Google.
 - **Click tracking** (`tracking.ts`, started once GTM is loaded): `config.tracking.rules`
   (`configuration.md`) + `data-track="<event>"`; pushes `{ event, link_url, link_text (≤ 80),
   link_location }`.
-- **Look:** customer CSS (colours, spacing, layout of the actions); `base.css` holds structure only.
+- **Look:** customer CSS (colours, spacing, layout of the actions); `consent.css` holds structure only.
 
 ## Click-to-load (`click-to-load.ts`, `macros/click-to-load.njk`)
 
@@ -321,7 +323,7 @@ consent, so the placeholder names the provider and links the privacy policy.
   `{{ clickToLoad({ src, title, provider, ratio?, allow?, allowfullscreen? }) }}`. `title` is
   required (iframe title + button label "Inhalt laden: …").
 - Markup: `[data-click-to-load][data-src][data-title]` (box with `aspect-ratio:
-  var(--click-to-load-ratio)` in `base.css`, so nothing shifts), placeholder
+  var(--click-to-load-ratio)` in `click-to-load.css` — import it, so nothing shifts), placeholder
   `[data-click-to-load-placeholder]` with `button[data-click-to-load-button]` (`btn`). Click →
   placeholder removed, iframe appended and focused, `data-click-to-load-state="loaded"`.
 - Per click, nothing remembered. Add the provider's host to `headers.extra['frame-src']`, and an
