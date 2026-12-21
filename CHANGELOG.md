@@ -8,6 +8,11 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 
 Pair with core-back's matching release (settings `gtmMarketing`, `gtmAuth`, `gtmPreview`).
 
+- **Hidden pages:** pages and posts with core-back's new `noindex` switch get robots
+  `noindex,nofollow`, no canonical/hreflang/JSON-LD (share tags stay — they're shared by link) and
+  are left out of the sitemaps and `llms.txt` (a hidden home page also drops the Home and
+  language links there). `ResolvedPage` / `ResolvedPost` gain `noindex: boolean`. Upgrading:
+  nothing — the field defaults to off.
 - **New feature flag `analytics`** (off by default; set it in core-back too): consent banner +
   Google Tag Manager after consent (Consent Mode v2 basic), with `settings.gtmId` set. Without the
   flag the GTM settings are ignored (until now `gtmId` did nothing at all): before a choice nothing loads from Google; statistics and marketing

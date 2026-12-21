@@ -22,6 +22,7 @@ export function resolvePages(
       url,
       locale: ctx.locale,
       modules: resolveModules(p.modules, ctx, moduleHook),
+      noindex: p.noindex === true,
       seo:     ctx.resolveSeo(p.seo),
       ...(resolveHook ? resolveHook(p, ctx) : {}),
     }

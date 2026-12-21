@@ -29,5 +29,10 @@ Organization block to stay self-contained.
 - A new system page that sets `noindex: true` automatically gets the minimal head.
 - Related fix in the same change: `og:image:alt` uses the share image's own `alt` and is omitted
   when that's empty (it used to repeat the page title).
+- **Editor-hidden pages (2026-12-21):** a `page` / `post` with the Studio switch `noindex`
+  (`pageDoc.noindex`) gets robots `noindex,nofollow` and no canonical, hreflang or core JSON-LD
+  (WebSite/Organization and the page schema), but **keeps og:* / twitter:***: unlike system pages,
+  such a page (a guest folder, a mailing landing page) is shared by link, so the link preview
+  matters. It is also left out of the sitemaps and `llms.txt`.
 - `og:locale` intentionally stays the bare locale (`de`/`en`), not the OG `de_AT` form — chosen by
   the maintainer; don't "fix" it without asking.

@@ -1,12 +1,13 @@
 {%- set _locale   = page.lang or coreConfig.defaultLocale -%}
 {%- set _settings = cms[_locale].settings -%}
 
-{# WebSite schema — present when baseUrl is known, except on noindex pages #}
-{%- if not noindex %}
+{# WebSite schema — present when baseUrl is known, except on noindex pages (system pages via
+   front matter, editor-hidden pages via pageDoc.noindex) #}
+{%- if not noindex and not pageDoc.noindex %}
 {{ _settings | webSiteSchema | safe }}
 {%- endif %}
 {# Page-type schema — driven by pageDoc set in each page template #}
-{%- if pageDoc and coreConfig.baseUrl -%}
+{%- if pageDoc and coreConfig.baseUrl and not pageDoc.noindex -%}
   {{ pageDoc | pageSchema(_settings) | safe }}
 {%- endif -%}
 {# Custom schemas pushed from page templates #}

@@ -18,7 +18,9 @@ Pipeline:
    `VINOFACT_PROFILE_SLUG` are in env).
 5. **Per-locale loop** (see below) → builds each `cms[locale]` and pushes into the flat arrays.
 6. After the loop: `cms.sitemaps = buildSitemaps(...)`, `cms.llms = buildLlmsTxt(...)`, then
-   `extensions.onCmsBuilt?(cms)`.
+   `extensions.onCmsBuilt?(cms)`. Both skip pages/posts with `noindex` (editor-hidden); a hidden
+   home page also drops `llms.txt`'s Home line and the "## Optional" language links. Both are
+   exported from `resolver.ts` for tests (`__tests__/sitemaps-llms.test.ts`), not from the package.
 
 **Preview build:** `fetchQuery` enables Sanity stega + `resultSourceMap` when `buildMode === 'preview'`
 and a `studioUrl` is set. Even in preview it fetches **all** documents (not just the previewed one),

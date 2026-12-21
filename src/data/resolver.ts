@@ -271,9 +271,10 @@ export async function buildCmsData(
 /**
  * Build the /llms.txt content (llmstxt.org convention): an H1 site name, a
  * blockquote summary, and curated link sections for the default locale. Follows
- * doIndexPages — a non-indexable site emits only the header/summary.
+ * doIndexPages — a non-indexable site emits only the header/summary. Pages an editor hid
+ * (`noindex`) are left out; a hidden home page also drops the Home and other-language links.
  */
-function buildLlmsTxt(cms: CmsData, config: CoreContext['config']): string {
+export function buildLlmsTxt(cms: CmsData, config: CoreContext['config']): string {
   const { defaultLocale, locales, baseUrl, features, doIndexPages } = config
   const data = cms[defaultLocale] as CmsLocaleData | undefined
   const s = data?.settings
@@ -284,10 +285,12 @@ function buildLlmsTxt(cms: CmsData, config: CoreContext['config']): string {
   lines.push('', `Available languages: ${locales.join(', ')}.`)
 
   if (doIndexPages && data) {
+    const homeHidden = (data.pages ?? []).some(p => p.url === data.homeUrl && p.noindex)
     const pageLinks = (data.pages ?? [])
-      .filter(p => p.url !== data.homeUrl)
+      .filter(p => p.url !== data.homeUrl && !p.noindex)
       .map(p => `- [${p.title}](${abs(p.url)})`)
-    lines.push('', '## Pages', '', `- [Home](${abs(data.homeUrl)})`, ...pageLinks)
+    const homeLink = homeHidden ? [] : [`- [Home](${abs(data.homeUrl)})`]
+    lines.push('', '## Pages', '', ...homeLink, ...pageLinks)
 
     const hasShopUrl = !!data.shopUrl && data.shopUrl !== '#'
     if (features.shop.enabled && (data.categories?.length || hasShopUrl)) {
@@ -297,7 +300,7 @@ function buildLlmsTxt(cms: CmsData, config: CoreContext['config']): string {
     }
 
     const otherLocaleLinks = locales
-      .filter(l => l !== defaultLocale)
+      .filter(l => l !== defaultLocale && !homeHidden)
       .map(l => {
         const ld = cms[l] as CmsLocaleData | undefined
         return ld?.homeUrl ? `- [${l.toUpperCase()} version](${abs(ld.homeUrl)})` : null
@@ -309,7 +312,9 @@ function buildLlmsTxt(cms: CmsData, config: CoreContext['config']): string {
   return lines.join('\n') + '\n'
 }
 
-function buildSitemaps(cms: CmsData, config: CoreContext['config']): Sitemap[] {
+/** One sitemap per document kind (default locale, other locales as alternates); pages and posts
+ *  an editor hid (`noindex`) are left out. */
+export function buildSitemaps(cms: CmsData, config: CoreContext['config']): Sitemap[] {
   const { locales, defaultLocale, baseUrl, features } = config
 
   const toEntry = (doc: { _id: string; _updatedAt: string | null; url: string }): SitemapEntry => ({
@@ -328,7 +333,7 @@ function buildSitemaps(cms: CmsData, config: CoreContext['config']): Sitemap[] {
 
   const sitemaps: Sitemap[] = []
 
-  const pages = (defaultData?.pages ?? []).map(toEntry)
+  const pages = (defaultData?.pages ?? []).filter(p => !p.noindex).map(toEntry)
   if (pages.length) sitemaps.push({ permalink: '/sitemap-pages.xml', entries: pages })
 
   if (features.shop.enabled) {
@@ -342,7 +347,7 @@ function buildSitemaps(cms: CmsData, config: CoreContext['config']): Sitemap[] {
   }
 
   if (features.blog) {
-    const posts = (defaultData?.posts ?? []).map(toEntry)
+    const posts = (defaultData?.posts ?? []).filter(p => !p.noindex).map(toEntry)
     if (posts.length) sitemaps.push({ permalink: '/sitemap-posts.xml', entries: posts })
   }
 

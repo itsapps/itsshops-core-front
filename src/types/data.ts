@@ -404,6 +404,8 @@ export type ResolvedPage = {
   locale: string
   modules: unknown[]
   seo: ResolvedSeo
+  /** Editor-set "hide from search engines": robots noindex, left out of sitemap + llms.txt. */
+  noindex: boolean
   [key: string]: unknown
 }
 
@@ -418,6 +420,8 @@ export type ResolvedPost = {
   publishedAt: string | null
   modules: unknown[]
   seo: ResolvedSeo
+  /** Editor-set "hide from search engines": robots noindex, left out of sitemap + llms.txt. */
+  noindex: boolean
   [key: string]: unknown
 }
 

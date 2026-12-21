@@ -69,6 +69,15 @@ These pages are also `noindex: true`, which gives them a **minimal head**: no ca
 og/twitter tags or WebSite/Organization JSON-LD (only the page's own flag counts, not site-wide
 `doIndexPages`). Why: `decisions/noindex-pages-minimal-head.md`.
 
+**Editor-hidden pages/posts** (Studio switch `noindex` on `page` / `post`, core-back; resolved as
+`ResolvedPage.noindex` / `ResolvedPost.noindex`, always a boolean): for closed audiences reached
+by a link (a guest folder, a mailing landing page). Robots `noindex,nofollow`, **no canonical,
+hreflang or JSON-LD** from core, but **og:* / twitter:* stay** (the page is shared by link — a
+system page's minimal head drops them). Left out of the sitemaps and `llms.txt`
+(`data-layer.md`). No `robots.txt` `Disallow` (a crawler that can't fetch the page never sees its
+noindex); menus stay the editor's choice. Custom schemas pushed via `getBundle "schemas"` still
+render — a module that minds checks `pageDoc.noindex`. Not access protection.
+
 **SEO head** (`core/head/seo.njk`, values from `pageDoc` = the CMS doc of the page):
 - `<title>` = `seo.metaTitle` → doc `title` → `titleKey | trans`, then `" - " + settings.siteTitle`
   (omitted if equal to the site title). The suffix counts toward the ~60-char limit (core-back
@@ -560,7 +569,8 @@ changes only with a build; checkout reads the flag live.
 ### schema.org (JSON-LD, `src/schema/`)
 
 `core/head/schemas.njk` emits, on every non-noindex page, `WebSite` + `Organization` (only when
-`company.name` is set) via `webSiteSchema`, and the page's own schema via `pageSchema`:
+`company.name` is set) via `webSiteSchema`, and the page's own schema via `pageSchema` (an
+editor-hidden page — `pageDoc.noindex` — gets neither):
 
 | Page | Output |
 |---|---|

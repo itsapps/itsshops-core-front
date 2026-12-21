@@ -21,6 +21,7 @@ export function resolvePosts(
       url:         `/${ctx.locale}/${permalinks[ctx.locale].blog}/${slug}/`,
       locale:      ctx.locale,
       publishedAt: p.publishedAt ?? null,
+      noindex:     p.noindex === true,
       modules:     resolveModules(p.modules, ctx, moduleHook),
       seo:         ctx.resolveSeo(p.seo),
       ...(resolveHook ? resolveHook(p, ctx) : {}),

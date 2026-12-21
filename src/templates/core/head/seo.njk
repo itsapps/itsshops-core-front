@@ -8,7 +8,10 @@
 {%- set _shareImg  = _seo.shareImage or _item.image or _settings.defaultShareImage -%}
 {%- set _shareTitle = ((_seo.shareTitle | stegaClean) if _seo.shareTitle else _rawTitle) or _siteTitle -%}
 {%- set _shareDesc  = (_seo.shareDescription | stegaClean) if _seo.shareDescription else _desc -%}
-{%- set _noIndex   = (not coreConfig.doIndexPages) or noindex -%}
+{#- Editor-hidden page/post (Studio switch `noindex`): shared by link, so it keeps its share
+    tags, but gets no canonical/hreflang (decision noindex-pages-minimal-head.md). -#}
+{%- set _hidden    = _item and _item.noindex -%}
+{%- set _noIndex   = (not coreConfig.doIndexPages) or noindex or _hidden -%}
 {#- Page-level noindex (system pages: 404, checkout, withdrawal, …) gets a minimal head: no
     canonical/hreflang/share tags. Site-wide noindex (staging/preview) still renders them. -#}
 {%- set _minimalHead = noindex -%}
@@ -24,7 +27,7 @@
 <meta name="format-detection" content="telephone=no" />
 {% if _desc %}<meta name="description" content="{{ _desc }}" />{% endif %}
 <meta name="robots" content="{{ 'noindex,nofollow' if _noIndex else 'index,follow' }}" />
-{%- if not _minimalHead %}
+{%- if not _minimalHead and not _hidden %}
 {# Canonical + hreflang #}
 {% if coreConfig.baseUrl %}<link rel="canonical" href="{{ coreConfig.baseUrl }}{{ page.url }}" />{% endif %}
 {%- if coreConfig.locales.length > 1 and _item and _item._id -%}
@@ -39,6 +42,8 @@
 <link rel="alternate" hreflang="x-default" href="{{ coreConfig.baseUrl }}{{ _defaultUrl }}" />
   {%- endif -%}
 {%- endif %}
+{%- endif %}
+{%- if not _minimalHead %}
 {# Open Graph #}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="{{ _siteTitle }}" />
