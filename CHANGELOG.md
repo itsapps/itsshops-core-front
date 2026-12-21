@@ -28,9 +28,9 @@ Pair with core-back's matching release (settings `gtmMarketing`, `gtmAuth`, `gtm
   Manager + Analytics, advertising with `gtmMarketing`) and no "no analytics" claim. Without
   `gtmId` the text is unchanged; "Stand" moves to December 2026 (`PRIVACY_POLICY_UPDATED`).
 - Old unused `cookies.*` translation keys replaced by `consent.*` and `clickToLoad.*`.
-- **Mail provider Brevo:** `EMAIL_PROVIDER=brevo` + `BREVO_API_KEY`. HTML mails go out as HTML
-  only (Brevo takes one body type per request); custom headers such as `List-Unsubscribe` are
-  untested with Brevo. The privacy policy names Brevo (processing in the EU).
+- **Mail provider Brevo:** `EMAIL_PROVIDER=brevo` + `BREVO_API_KEY`; mails carry HTML + text part,
+  attachment, Reply-To, BCC and custom headers (checked with real sends). Turn off open/click
+  tracking in the Brevo account. The privacy policy names Brevo (processing in the EU).
 - **Mail without SDKs:** Resend and Mailgun now call their REST APIs with `fetch`; `resend`,
   `mailgun.js` and `form-data` are no longer dependencies (smaller, faster cold starts of the mail
   functions). `sendMail` / `SendMailParams` unchanged. Mailgun is covered by unit tests only — no

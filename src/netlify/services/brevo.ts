@@ -1,8 +1,8 @@
 // Brevo transactional mail over `fetch` (POST /v3/smtp/email). Brevo wants addresses as
-// `{ email, name? }` objects and one body type per request: `htmlContent` when there is HTML
-// (the text part is dropped), else `textContent`. One endpoint worldwide (data in the EU).
-// Custom headers are passed on, but Brevo drops/renames standard ones — `List-Unsubscribe` is
-// untested. BREVO_API_KEY is read on send.
+// `{ email, name? }` objects. `htmlContent` + `textContent` together give a multipart/alternative
+// mail (tested 2026-12); `textContent` alone comes out as HTML only — Brevo wraps it. Custom
+// headers (e.g. `List-Unsubscribe`) are passed on as given. One endpoint worldwide (data in the
+// EU). BREVO_API_KEY is read on send.
 import { parseAddress, postMail, requireEnv, toBase64, toList, type SendMailParams, type SendMailResult } from './email'
 
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email'
@@ -20,7 +20,8 @@ export async function sendMail(params: SendMailParams): Promise<SendMailResult> 
     ...(params.bcc && { bcc: toList(params.bcc).map(parseAddress) }),
     ...(params.replyTo && { replyTo: parseAddress(params.replyTo) }),
     subject: params.subject,
-    ...(params.html ? { htmlContent: params.html } : { textContent: params.text }),
+    ...(params.html && { htmlContent: params.html }),
+    textContent: params.text,
     ...(params.headers && { headers: params.headers }),
     ...(params.attachment && {
       attachment: [{ name: params.attachment.filename, content: toBase64(params.attachment.data) }],

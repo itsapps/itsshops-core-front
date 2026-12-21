@@ -452,11 +452,13 @@ regenerated with breaking majors). `SendMailParams` / `SendMailResult` (`email.t
 - **Resend** — JSON, the keys the SDK sent (`reply_to`, `attachments[{ filename, content: base64,
   content_type }]`).
 - **Brevo** — JSON, addresses as `{ email, name? }` (`parseAddress()` handles `Name <a@b>` and a
-  quoted name), sender name cut to 70 chars. One body type per request: `html` set →
-  `htmlContent` only (the `text` part is dropped), else `textContent`. Attachments by name +
-  base64 (Brevo derives the type from the extension). Custom headers are passed on, but Brevo
-  drops or renames standard ones — **`List-Unsubscribe` (newsletter mail) is untested**. One
-  endpoint worldwide, data in the EU.
+  quoted name), sender name cut to 70 chars. `htmlContent` + `textContent` → a
+  `multipart/alternative` mail; `textContent` alone arrives as HTML only (Brevo wraps it) — both
+  checked with real sends, 2026-12. Attachments by name + base64 (Brevo derives the type from the
+  extension). Custom headers pass through (`List-Unsubscribe` arrives as set; without one Brevo
+  adds its own unsubscribe link). Brevo adds an open-tracking pixel to the HTML part unless
+  tracking is off in the Brevo account — the privacy policy says nothing about tracking, so turn
+  it off in the shop's account. One endpoint worldwide, data in the EU.
 - **Mailgun** — multipart `FormData` (one field per `to`/`bcc`, `h:Reply-To`, `h:<header>`,
   attachment as a `Blob`), Basic auth `api:<key>`, EU endpoint unless `MAILGUN_USE_EU_REGION_URL`
   says otherwise. Unit-tested only — no shop uses it yet; do a real send when one does.

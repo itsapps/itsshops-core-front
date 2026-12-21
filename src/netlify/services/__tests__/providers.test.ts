@@ -60,12 +60,13 @@ describe('brevo', () => {
       replyTo: { email: 'kunde@example.com' },
       subject: 'Bestellung 1001',
       htmlContent: '<p>HTML part</p>',
+      textContent: 'Text part',
       headers: { 'List-Unsubscribe': '<https://shop.example/unsubscribe>' },
       attachment: [{ name: 'rechnung-1001.pdf', content: pdf.toString('base64') }],
     })
   })
 
-  it('text only → textContent; no empty bcc/replyTo/headers/attachment', async () => {
+  it('text only → textContent only; no empty bcc/replyTo/headers/attachment', async () => {
     respond({ messageId: 'm' }, 201)
     const { sendMail } = await import('../brevo')
     await sendMail(minimal)
