@@ -448,7 +448,7 @@ External integrations: `stripe.ts`, `supabase.ts` (users), `sanity.ts`, `email.t
 and tsup inlines every module (`splitting: false`), so an SDK was loaded on every cold start of every
 mail function whatever the provider (`mailgun.js` + `form-data` + `resend`; Brevo's SDK alone ~7 MB,
 regenerated with breaking majors). `SendMailParams` / `SendMailResult` (`email.ts`, exported via
-`functions/utils`) are unchanged. Provider notes:
+`functions/utils`) are unchanged (ADR `decisions/mail-providers-without-sdks.md`). Provider notes:
 - **Resend** — JSON, the keys the SDK sent (`reply_to`, `attachments[{ filename, content: base64,
   content_type }]`).
 - **Brevo** — JSON, addresses as `{ email, name? }` (`parseAddress()` handles `Name <a@b>` and a

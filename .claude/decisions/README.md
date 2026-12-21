@@ -132,3 +132,5 @@ alternative was rejected, a constraint discovered the hard way.
   stacks, choice in localStorage, non-modal banner with room for focus, own CSS files.
 - [no-compare-at-price.md](no-compare-at-price.md) — no compare-at price; a struck price only from
   a running automatic discount (`pricing`, `price` stays regular); date-only periods + rebuild.
+- [mail-providers-without-sdks.md](mail-providers-without-sdks.md) — Resend, Brevo, Mailgun over
+  `fetch` (SDKs were all loaded on every cold start); default provider `resend`.
