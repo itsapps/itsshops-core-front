@@ -49,6 +49,12 @@ Rules of thumb:
     `devDependencies`).
   A new dependency of core itself that the preview doesn't load goes into the starter's list and
   every customer's `netlify.toml`.
+  **The config imports only `.mts` files** (everything reachable from `eleventy.config.mts`,
+  `itsshops.config.mts` and `src/_config/**`, also a helper shared with browser scripts): the preview
+  loads them with plain Node, and there a `.ts` file counts as CommonJS → "does not provide an export
+  named …", HTTP 500 for every page. Neither the build, the tests nor `npm run preview` show it
+  (locally `"type": "module"` applies). So open the Studio's preview once after a staging deploy that
+  touched the config.
 - **pdfkit's standard fonts must be shipped by hand** (`@react-pdf/renderer` ≥ 4.9, which uses
   upstream `pdfkit` 0.20 instead of `@react-pdf/pdfkit`): pdfkit loads the font metrics
   (Helvetica, … — `InvoicePdf.tsx` uses Helvetica) from `pdfkit/js/standard-fonts/*.cjs` via a

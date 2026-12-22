@@ -9,6 +9,9 @@ The data layer wires these in: query building in `src/data/queries.ts`, resoluti
 `src/data/resolver.ts` + `src/data/resolve/`. See [data-layer.md](data-layer.md) for internals; this
 is the customer how-to.
 
+Import only `.mts` files from the config, never `.ts`: the deployed draft preview fails otherwise
+([commerce-and-netlify.md](commerce-and-netlify.md) → `netlify.toml`).
+
 ## The three injection points for GROQ
 
 ### `extensions.fields` — extra projection fields on core types
