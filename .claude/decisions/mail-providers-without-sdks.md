@@ -24,6 +24,8 @@ default live in `src/shared/email-provider.ts`, shared by the functions and the 
 
 - Smaller functions, no SDK upgrades to follow; a provider's API change is ours to track (each
   wrapper is ~30 lines, wire format pinned by unit tests).
+- The retry is ours too: a short one in `postMail()`, only where the provider can't have the mail or
+  says to come back (429, 502, 503, no connection).
 - `SendMailParams` / `sendMail` stayed the same for callers and customers.
 - Provider quirks are handled in the wrapper, e.g. Brevo's address objects and HTML wrapping of a
   text-only mail (`commerce-and-netlify.md` → "Services").

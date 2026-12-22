@@ -10,6 +10,10 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
   `signal` (`AbortSignal`, cancels a hanging send). Without them nothing changes.
 - **`functions/utils`** also exports `validationError` (400 with errors per field) and `safeEqual`
   (constant-time string compare).
+- **Mails are retried briefly:** a send that fails with 429, 502, 503 or without a connection (DNS,
+  refused) is tried up to 2 more times, after 0.5 s and 1 s. A hiccup at the provider no longer
+  loses an order confirmation. Timeouts, dropped connections and other errors fail at once as
+  before (the mail may already be accepted).
 - **Upgrading:** nothing.
 
 ## 7.6.0

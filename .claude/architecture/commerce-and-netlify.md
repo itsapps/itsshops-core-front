@@ -445,14 +445,20 @@ External integrations: `stripe.ts`, `supabase.ts` (users), `sanity.ts`, `email.t
 
 **Mail without SDKs.** Each provider is one `fetch` POST to its REST endpoint (`postMail()` in
 `email.ts`: `User-Agent`, `<Provider> error <status>: <message>` on non-2xx, `<Provider> error:
-<cause>` on a network failure; no retry, and no timeout unless the caller passes `signal`).
+<cause>` on a network failure; no timeout unless the caller passes `signal`). **Short retry:** at
+most 2 retries, after 0.5 s and 1 s, only on 429, 502, 503 or when no connection came about
+(`ENOTFOUND`, `EAI_AGAIN`, `ECONNREFUSED`). An allow-list on purpose: after a timeout, an abort or a
+dropped connection the provider may already have the mail, so a retry could send it twice. Left over:
+a 502/503 after the provider took the mail → a rare duplicate, accepted. `Retry-After` is ignored.
+It bridges a hiccup, not an outage — callers still handle a throw.
 Why: core sends one kind of request per provider, and tsup inlines every module (`splitting: false`), so an SDK was loaded on every cold start of every
 mail function whatever the provider (`mailgun.js` + `form-data` + `resend`; Brevo's SDK alone ~7 MB,
 regenerated with breaking majors). `SendMailParams` / `SendMailResult` (`email.ts`, exported via
 `functions/utils`) stayed the same (ADR `decisions/mail-providers-without-sdks.md`). Two optional
 params per call: `provider` (set → `EMAIL_PROVIDER` isn't read; for a mail that must not depend on
 the shop's own provider, e.g. an alert) and `signal` (cancels the request, e.g.
-`AbortSignal.timeout(8000)`; the send rejects, but the provider may have taken the mail already).
+`AbortSignal.timeout(8000)`; covers all tries and the waits between them; the send rejects, but the
+provider may have taken the mail already).
 Provider notes:
 - **Resend** — JSON, the keys the SDK sent (`reply_to`, `attachments[{ filename, content: base64,
   content_type }]`).
@@ -477,7 +483,7 @@ key is the only one surfaced client-side.
 
 ## Utils & types (`src/netlify/utils/`, `src/netlify/types/`)
 
-`utils/`: `response.ts`, `retry.ts`, `server-auth.ts` (CORS + `requireServerSecret` +
+`utils/`: `response.ts`, `server-auth.ts` (CORS + `requireServerSecret` +
 `allowedOrigins()` + constant-time `safeEqual`), `preview-session.ts` / `preview-headers.ts` (draft
 preview), `captcha.ts`, `i18n.ts`, `logger.ts`,
 `validation.ts`, helpers. `types/`: `api.ts`, `checkout.ts`, `config.ts`, `errors.ts`,

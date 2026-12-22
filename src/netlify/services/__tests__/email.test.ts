@@ -65,6 +65,107 @@ describe('postMail', () => {
   })
 })
 
+describe('postMail retry', () => {
+  const url = 'https://api.example'
+  let fetchMock: ReturnType<typeof vi.fn>
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  // A new Response per call: a body can be read only once.
+  const answer = (status: number) => async () => jsonResponse({ message: `status ${status}` }, status)
+  const networkError = (code: string) => async () => {
+    throw new TypeError('fetch failed', { cause: Object.assign(new Error(code), { code }) })
+  }
+  /** Settled result as text, so a rejection never counts as unhandled while the timers run. */
+  const post = (init: RequestInit = {}) =>
+    postMail('Brevo', url, init).then((json) => JSON.stringify(json), (e: Error) => e.message)
+
+  it.each([429, 502, 503])('%i, then OK → one result, 2 requests, 0.5 s apart', async (status) => {
+    fetchMock.mockImplementationOnce(answer(status)).mockImplementation(async () => jsonResponse({ id: 'x' }))
+    const result = post()
+    await vi.advanceTimersByTimeAsync(499)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    await expect(result).resolves.toBe('{"id":"x"}')
+  })
+
+  it.each(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED'])('%s, then OK → 2 requests', async (code) => {
+    fetchMock.mockImplementationOnce(networkError(code)).mockImplementation(async () => jsonResponse({ id: 'x' }))
+    const result = post()
+    await vi.advanceTimersByTimeAsync(500)
+    await expect(result).resolves.toBe('{"id":"x"}')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('3 × 503 → throws after 1.5 s, no 4th request', async () => {
+    fetchMock.mockImplementation(answer(503))
+    const result = post()
+    await vi.advanceTimersByTimeAsync(1499)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(1)
+    await expect(result).resolves.toBe('Brevo error 503: status 503')
+    await vi.runAllTimersAsync()
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it.each([400, 401, 500, 504])('%i → 1 request', async (status) => {
+    fetchMock.mockImplementation(answer(status))
+    const result = post()
+    await vi.runAllTimersAsync()
+    await expect(result).resolves.toBe(`Brevo error ${status}: status ${status}`)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['UND_ERR_SOCKET', 'ECONNRESET', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT'])(
+    '%s → 1 request (the mail may be accepted, or a retry does not help)',
+    async (code) => {
+      fetchMock.mockImplementation(networkError(code))
+      const result = post()
+      await vi.runAllTimersAsync()
+      await expect(result).resolves.toBe(`Brevo error: ${code}`)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('aborted request → 1 request', async () => {
+    fetchMock.mockRejectedValue(new DOMException('The operation timed out', 'TimeoutError'))
+    const result = post()
+    await vi.runAllTimersAsync()
+    await expect(result).resolves.toBe('Brevo error: The operation timed out')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('2xx whose body breaks off → 1 request (the mail is accepted)', async () => {
+    fetchMock.mockImplementation(async () => new Response(new ReadableStream({
+      start: (stream) => stream.error(new Error('terminated')),
+    })))
+    const result = post()
+    await vi.runAllTimersAsync()
+    await expect(result).resolves.toBe('terminated')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('abort during the wait → rejects at once with the provider error', async () => {
+    fetchMock.mockImplementation(answer(503))
+    const controller = new AbortController()
+    const result = post({ signal: controller.signal })
+    await vi.advanceTimersByTimeAsync(100)
+    controller.abort()
+    await expect(result).resolves.toBe('Brevo error 503: status 503') // no timer advanced
+    expect(vi.getTimerCount()).toBe(0)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('sendMail (provider switch)', () => {
   let fetchMock: ReturnType<typeof vi.fn>
 
