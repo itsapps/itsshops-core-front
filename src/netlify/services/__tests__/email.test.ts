@@ -97,6 +97,12 @@ describe('sendMail (provider switch)', () => {
     expect(fetchMock.mock.calls[0][0]).toBe(url)
   })
 
+  it('params.provider wins; EMAIL_PROVIDER is not read, even an unknown one', async () => {
+    vi.stubEnv('EMAIL_PROVIDER', 'sendgrid')
+    await sendMail({ ...params, provider: 'brevo' })
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.brevo.com/v3/smtp/email')
+  })
+
   it('unknown provider throws, listing all three', async () => {
     vi.stubEnv('EMAIL_PROVIDER', 'sendgrid')
     await expect(sendMail(params)).rejects.toThrow('Unknown EMAIL_PROVIDER "sendgrid". Supported: "resend", "brevo", "mailgun"')

@@ -20,6 +20,7 @@ export {
   confirmSubscription,
 } from '../utils/newsletter-helper'
 export { serverT } from '../utils/i18n'
-export { success, badRequest, errorResponse, methodNotAllowed } from '../utils/response'
+export { success, badRequest, validationError, errorResponse, methodNotAllowed } from '../utils/response'
+export { safeEqual } from '../utils/server-auth'
 export { ErrorCode } from '../types/errors'
 export { log } from '../utils/logger'

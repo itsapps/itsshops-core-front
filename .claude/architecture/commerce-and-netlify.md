@@ -93,8 +93,9 @@ interest list), so customers don't copy core code — `sanityClient`, `fetchEmai
 layout → HTML, `lib/simple-email.tsx` — use it so customer mails look like core's), `validateEmail`, `normalizeEmail`,
 `prepareSubscription` / `confirmSubscription`, `serverT` (core's bundled translations only — not
 the customer's `translations` config), `success` / `badRequest` / `errorResponse` /
-`methodNotAllowed`, `ErrorCode`, `log`. **Re-exports only** — new behaviour for one customer stays
-in the customer repo (core `CLAUDE.md` → "What goes into core"). Add a helper here when a customer
+`validationError` (400 with errors per field) / `methodNotAllowed`, `safeEqual` (constant-time
+compare, e.g. a webhook token), `ErrorCode`, `log`. **Re-exports only** — new behaviour for one
+customer stays in the customer repo (core `CLAUDE.md` → "What goes into core"). Add a helper here when a customer
 function needs it.
 
 ### Adding a new function — what to update
@@ -444,11 +445,15 @@ External integrations: `stripe.ts`, `supabase.ts` (users), `sanity.ts`, `email.t
 
 **Mail without SDKs.** Each provider is one `fetch` POST to its REST endpoint (`postMail()` in
 `email.ts`: `User-Agent`, `<Provider> error <status>: <message>` on non-2xx, `<Provider> error:
-<cause>` on a network failure; no timeout/retry). Why: core sends one kind of request per provider,
-and tsup inlines every module (`splitting: false`), so an SDK was loaded on every cold start of every
+<cause>` on a network failure; no retry, and no timeout unless the caller passes `signal`).
+Why: core sends one kind of request per provider, and tsup inlines every module (`splitting: false`), so an SDK was loaded on every cold start of every
 mail function whatever the provider (`mailgun.js` + `form-data` + `resend`; Brevo's SDK alone ~7 MB,
 regenerated with breaking majors). `SendMailParams` / `SendMailResult` (`email.ts`, exported via
-`functions/utils`) are unchanged (ADR `decisions/mail-providers-without-sdks.md`). Provider notes:
+`functions/utils`) stayed the same (ADR `decisions/mail-providers-without-sdks.md`). Two optional
+params per call: `provider` (set → `EMAIL_PROVIDER` isn't read; for a mail that must not depend on
+the shop's own provider, e.g. an alert) and `signal` (cancels the request, e.g.
+`AbortSignal.timeout(8000)`; the send rejects, but the provider may have taken the mail already).
+Provider notes:
 - **Resend** — JSON, the keys the SDK sent (`reply_to`, `attachments[{ filename, content: base64,
   content_type }]`).
 - **Brevo** — JSON, addresses as `{ email, name? }` (`parseAddress()` handles `Name <a@b>` and a

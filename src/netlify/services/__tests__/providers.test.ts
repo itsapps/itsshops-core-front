@@ -208,3 +208,39 @@ describe('mailgun', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })
+
+describe('signal', () => {
+  const services = {
+    brevo: () => import('../brevo'),
+    resend: () => import('../resend'),
+    mailgun: () => import('../mailgun'),
+  }
+
+  beforeEach(() => {
+    vi.stubEnv('BREVO_API_KEY', 'xkeysib-test')
+    vi.stubEnv('RESEND_API_KEY', 're_test')
+    vi.stubEnv('MAILGUN_API_KEY', 'mg-key')
+    vi.stubEnv('MAILGUN_DOMAIN', 'mg.example.com')
+  })
+
+  it.each(['brevo', 'resend', 'mailgun'] as const)('%s passes it to fetch', async (name) => {
+    respond({ id: 'x' })
+    const { signal } = new AbortController()
+    const { sendMail } = await services[name]()
+    await sendMail({ ...minimal, signal })
+    expect(call().init.signal).toBe(signal)
+  })
+
+  it.each(['brevo', 'resend', 'mailgun'] as const)('%s: an aborted send rejects', async (name) => {
+    // Hangs until aborted, as a provider that never answers.
+    fetchMock.mockImplementation((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+    }))
+    const controller = new AbortController()
+    const { sendMail } = await services[name]()
+    const sending = sendMail({ ...minimal, signal: controller.signal })
+    controller.abort(new Error('took too long'))
+    await expect(sending).rejects.toThrow('error: took too long')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})

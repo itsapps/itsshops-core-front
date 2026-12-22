@@ -1,7 +1,7 @@
 /**
  * Provider-agnostic email facade.
  *
- * Reads EMAIL_PROVIDER from env vars and delegates to the matching service.
+ * Delegates to the service named by EMAIL_PROVIDER (or by `params.provider`, for one call).
  * Supported values: 'resend' (default), 'brevo', 'mailgun'.
  *
  * Every provider calls its REST endpoint with the platform `fetch` — no SDKs: core sends exactly
@@ -12,7 +12,7 @@
  * All other email code should import sendMail from here, not from the
  * individual provider files.
  */
-import { EMAIL_PROVIDERS, parseEmailProvider } from '../../shared/email-provider'
+import { EMAIL_PROVIDERS, parseEmailProvider, type EmailProvider } from '../../shared/email-provider'
 
 export type EmailAttachment = {
   filename: string
@@ -34,13 +34,16 @@ export type SendMailParams = {
   attachment?: EmailAttachment
   /** Extra SMTP headers, e.g. `List-Unsubscribe`. */
   headers?: Record<string, string>
+  /** Provider for this mail only; set → `EMAIL_PROVIDER` isn't read. Its API key must be set. */
+  provider?: EmailProvider
+  /** Cancels the request, e.g. `AbortSignal.timeout(8000)`; without one a send has no time limit. */
+  signal?: AbortSignal
 }
 
 export type SendMailResult = { id?: string }
 
 export async function sendMail(params: SendMailParams): Promise<SendMailResult> {
-  const value = process.env.EMAIL_PROVIDER
-  const provider = parseEmailProvider(value)
+  const provider = params.provider ?? parseEmailProvider(process.env.EMAIL_PROVIDER)
 
   switch (provider) {
     case 'resend': {
@@ -57,7 +60,7 @@ export async function sendMail(params: SendMailParams): Promise<SendMailResult> 
     }
     default: {
       const supported = EMAIL_PROVIDERS.map((p) => `"${p}"`).join(', ')
-      throw new Error(`Unknown EMAIL_PROVIDER "${value}". Supported: ${supported}`)
+      throw new Error(`Unknown EMAIL_PROVIDER "${process.env.EMAIL_PROVIDER}". Supported: ${supported}`)
     }
   }
 }

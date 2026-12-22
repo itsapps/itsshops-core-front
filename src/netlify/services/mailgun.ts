@@ -36,6 +36,7 @@ export async function sendMail(params: SendMailParams): Promise<SendMailResult> 
   const result = await postMail('Mailgun', `${baseUrl()}/v3/${encodeURIComponent(domain)}/messages`, {
     headers: { Authorization: `Basic ${auth}` },
     body: form,
+    signal: params.signal,
   })
   return { id: typeof result.id === 'string' ? result.id : undefined }
 }

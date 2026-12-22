@@ -4,6 +4,14 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## Unreleased
+
+- **`sendMail`:** optional `provider` (this mail only; `EMAIL_PROVIDER` isn't read then) and
+  `signal` (`AbortSignal`, cancels a hanging send). Without them nothing changes.
+- **`functions/utils`** also exports `validationError` (400 with errors per field) and `safeEqual`
+  (constant-time string compare).
+- **Upgrading:** nothing.
+
 ## 7.6.0
 
 Pair with core-back 8.5.0 (settings `gtmMarketing`, `gtmAuth`, `gtmPreview`, page `noindex`).

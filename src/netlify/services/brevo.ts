@@ -31,6 +31,7 @@ export async function sendMail(params: SendMailParams): Promise<SendMailResult> 
   const result = await postMail('Brevo', BREVO_URL, {
     headers: { 'api-key': apiKey, 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify(body),
+    signal: params.signal,
   })
   return { id: typeof result.messageId === 'string' ? result.messageId : undefined }
 }

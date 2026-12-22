@@ -28,6 +28,7 @@ export async function sendMail(params: SendMailParams): Promise<SendMailResult> 
   const result = await postMail('Resend', RESEND_URL, {
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal: params.signal,
   })
   return { id: typeof result.id === 'string' ? result.id : undefined }
 }
