@@ -14,7 +14,15 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
   refused) is tried up to 2 more times, after 0.5 s and 1 s. A hiccup at the provider no longer
   loses an order confirmation. Timeouts, dropped connections and other errors fail at once as
   before (the mail may already be accepted).
-- **Upgrading:** nothing.
+- **Forms: correct "invalid" state for screen readers** (checkout, withdrawal, login, register,
+  recover, reset, newsletter). Firefox announced every empty required field as invalid on load:
+  the fields now carry `aria-required="true"` instead of `required`. Real errors set `aria-invalid`
+  (+ `.is-invalid`, until now only in the checkout) and are linked to their field by
+  `aria-describedby`; login, register, recover and reset also focus the first field the server
+  rejects. The checkout's billing fields are announced as required. `ui-contracts.md` → "Form fields".
+- **Upgrading:** only for a shop that overrides one of these forms (take over `aria-required` and the
+  `id` / `aria-describedby` pairs) or selects by `[required]` / `:required` / `:invalid` in CSS or
+  scripts (use `[aria-required="true"]` / `[aria-invalid="true"]`).
 
 ## 7.6.0
 

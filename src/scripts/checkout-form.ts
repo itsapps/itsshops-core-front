@@ -1,5 +1,6 @@
 import type { AddressInput } from '../shared/checkout-api.js'
 import { validateEmail } from '../shared/validation.js'
+import { clearFieldErrors, setFieldError, showFieldErrors, type FieldError } from './field-errors.js'
 
 // Manual form requires prename + lastname for UX, then combines them into `name`
 // before sending to the server. The server only requires `name`.
@@ -38,8 +39,6 @@ const ZIP_PATTERNS: Record<string, RegExp> = {
   SI: /^\d{4}$/,
   SK: /^\d{3}\s?\d{2}$/,
 }
-
-type FieldError = { field: string; message: string }
 
 export type FormErrorLabels = {
   email: string
@@ -209,45 +208,16 @@ export class CheckoutForm {
   }
 
   showErrors(errors: FieldError[]): void {
-    // Clear previous errors
-    this.form.querySelectorAll('[data-checkout-error]').forEach(el => {
-      el.textContent = ''
-      el.removeAttribute('aria-live')
-    })
-    this.form.querySelectorAll('.is-invalid').forEach(el => {
-      el.classList.remove('is-invalid')
-    })
-
-    for (const error of errors) {
-      const errorEl = this.form.querySelector<HTMLElement>(`[data-checkout-error="${error.field}"]`)
-      if (errorEl) {
-        errorEl.textContent = error.message
-        errorEl.setAttribute('aria-live', 'polite')
-      }
-      const input = this.form.querySelector<HTMLElement>(`[name="${error.field}"]`)
-      input?.classList.add('is-invalid')
-    }
-
-    // Scroll to first error
-    if (errors.length > 0) {
-      const firstInput = this.form.querySelector<HTMLElement>(`[name="${errors[0].field}"]`)
-      firstInput?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      firstInput?.focus()
-    }
+    showFieldErrors(this.form, errors)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   /** Mark one field invalid without moving focus (e.g. after a mode switch from a radio). */
   markError(field: string, message: string): void {
-    const errorEl = this.form.querySelector<HTMLElement>(`[data-checkout-error="${field}"]`)
-    if (errorEl) {
-      errorEl.textContent = message
-      errorEl.setAttribute('aria-live', 'polite')
-    }
-    this.form.querySelector<HTMLElement>(`[name="${field}"]`)?.classList.add('is-invalid')
+    setFieldError(this.form, field, message, true)
   }
 
   clearErrors(): void {
-    this.showErrors([])
+    clearFieldErrors(this.form)
   }
 
   private getFieldValue(name: string): string {

@@ -19,19 +19,19 @@
     <form class="form" novalidate>
       <div class="form-field">
         <label for="withdraw-name">{{ 'forms.fields.name.label' | trans }}</label>
-        <input type="text" id="withdraw-name" name="name" required maxlength="100" autocomplete="name" aria-describedby="withdraw-name-error">
+        <input type="text" id="withdraw-name" name="name" aria-required="true" maxlength="100" autocomplete="name" aria-describedby="withdraw-name-error">
         <span class="form-field__error" id="withdraw-name-error" data-field-error="name" hidden></span>
       </div>
 
       <div class="form-field">
         <label for="withdraw-order-number">{{ 'forms.fields.orderNumber.label' | trans }}</label>
-        <input type="text" id="withdraw-order-number" name="orderNumber" required maxlength="100" autocomplete="off" aria-describedby="withdraw-order-number-error">
+        <input type="text" id="withdraw-order-number" name="orderNumber" aria-required="true" maxlength="100" autocomplete="off" aria-describedby="withdraw-order-number-error">
         <span class="form-field__error" id="withdraw-order-number-error" data-field-error="orderNumber" hidden></span>
       </div>
 
       <div class="form-field">
         <label for="withdraw-email">{{ 'forms.fields.email.label' | trans }}</label>
-        <input type="email" id="withdraw-email" name="email" required autocomplete="email" aria-describedby="withdraw-email-error">
+        <input type="email" id="withdraw-email" name="email" aria-required="true" autocomplete="email" aria-describedby="withdraw-email-error">
         <span class="form-field__error" id="withdraw-email-error" data-field-error="email" hidden></span>
       </div>
 

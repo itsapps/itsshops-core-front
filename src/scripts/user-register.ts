@@ -1,5 +1,6 @@
 import type { RegisterInput, RegisterResult } from '../shared/user-api.js'
 import { validateEmail, validatePassword } from '../shared/validation.js'
+import { clearFieldErrors, showFieldErrors, toFieldErrors, type FieldError } from './field-errors.js'
 import { hasCaptcha, ensureHcaptchaScript, getCaptchaToken, resetCaptcha } from './captcha.js'
 
 const REQUIRED_INPUTS_FOR_FIELD: Record<string, string[]> = {
@@ -25,7 +26,7 @@ export function initUserRegister(): void {
     if (!wrapper) continue
     wrapper.removeAttribute('hidden')
     for (const inputName of REQUIRED_INPUTS_FOR_FIELD[field] ?? []) {
-      wrapper.querySelector<HTMLElement>(`[name="${inputName}"]`)?.setAttribute('required', '')
+      wrapper.querySelector<HTMLElement>(`[name="${inputName}"]`)?.setAttribute('aria-required', 'true')
     }
   }
 
@@ -34,18 +35,8 @@ export function initUserRegister(): void {
   const submitLoading = form.querySelector<HTMLElement>('[data-submit-loading]')
   const formError = form.querySelector<HTMLElement>('[data-form-error]')
 
-  function setFieldError(field: string, message: string | null): void {
-    const el = form!.querySelector<HTMLElement>(`[data-field-error="${field}"]`)
-    if (!el) return
-    el.textContent = message ?? ''
-    el.hidden = !message
-  }
-
   function clearErrors(): void {
-    form!.querySelectorAll<HTMLElement>('[data-field-error]').forEach(el => {
-      el.textContent = ''
-      el.hidden = true
-    })
+    clearFieldErrors(form!)
     if (formError) formError.hidden = true
   }
 
@@ -56,12 +47,8 @@ export function initUserRegister(): void {
   }
 
   function validateForm(data: FormData): boolean {
-    let firstError: string | null = null
-
-    function fail(field: string, msg: string): void {
-      setFieldError(field, msg)
-      if (!firstError) firstError = field
-    }
+    const errors: FieldError[] = []
+    const fail = (field: string, message: string) => errors.push({ field, message })
 
     const email = (data.get('email') as string) ?? ''
     if (!validateEmail(email)) fail('email', root!.dataset.tErrorEmail ?? 'Invalid email')
@@ -86,11 +73,8 @@ export function initUserRegister(): void {
         fail('country', root!.dataset.tErrorCountry ?? 'Required')
     }
 
-    if (firstError) {
-      form!.querySelector<HTMLElement>(`[name="${firstError}"]`)?.focus()
-    }
-
-    return firstError === null
+    showFieldErrors(form!, errors)
+    return errors.length === 0
   }
 
   let isSubmitting = false
@@ -146,9 +130,7 @@ export function initUserRegister(): void {
       }
 
       if (json.error?.details) {
-        for (const [field, msg] of Object.entries(json.error.details)) {
-          setFieldError(field, msg)
-        }
+        showFieldErrors(form, toFieldErrors(json.error.details))
       } else if (json.error?.message && formError) {
         formError.textContent = json.error.message
         formError.hidden = false

@@ -1,4 +1,5 @@
 import type { RecoverInput, RecoverResult } from '../shared/user-api.js'
+import { clearFieldErrors, showFieldErrors } from './field-errors.js'
 import { hasCaptcha, ensureHcaptchaScript, getCaptchaToken, resetCaptcha } from './captcha.js'
 
 export function initUserRecover(): void {
@@ -17,13 +18,6 @@ export function initUserRecover(): void {
   const submitLoading = form.querySelector<HTMLElement>('[data-submit-loading]')
   const formError = form.querySelector<HTMLElement>('[data-form-error]')
 
-  function setFieldError(field: string, message: string | null): void {
-    const el = form!.querySelector<HTMLElement>(`[data-field-error="${field}"]`)
-    if (!el) return
-    el.textContent = message ?? ''
-    el.hidden = !message
-  }
-
   function setLoading(loading: boolean): void {
     if (submitBtn) submitBtn.disabled = loading
     if (submitText) submitText.hidden = loading
@@ -36,7 +30,7 @@ export function initUserRecover(): void {
     e.preventDefault()
     if (isSubmitting) return
     if (formError) formError.hidden = true
-    setFieldError('email', null)
+    clearFieldErrors(form)
 
     const captchaPresent = hasCaptcha(root)
     const captchaToken = captchaPresent ? getCaptchaToken(root) : ''
@@ -70,7 +64,7 @@ export function initUserRecover(): void {
       }
 
       if (json.error?.details?.email) {
-        setFieldError('email', json.error.details.email)
+        showFieldErrors(form, [{ field: 'email', message: json.error.details.email }])
       } else if (json.error?.message && formError) {
         formError.textContent = json.error.message
         formError.hidden = false

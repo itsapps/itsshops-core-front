@@ -1,4 +1,5 @@
 import type { ResetInput, ResetResult } from '../shared/user-api.js'
+import { clearFieldErrors, showFieldErrors } from './field-errors.js'
 import { deleteLocalUser } from './user-store.js'
 
 export function initUserReset(): void {
@@ -28,13 +29,6 @@ export function initUserReset(): void {
   const submitLoading = form.querySelector<HTMLElement>('[data-submit-loading]')
   const formError = form.querySelector<HTMLElement>('[data-form-error]')
 
-  function setFieldError(field: string, message: string | null): void {
-    const el = form!.querySelector<HTMLElement>(`[data-field-error="${field}"]`)
-    if (!el) return
-    el.textContent = message ?? ''
-    el.hidden = !message
-  }
-
   function setLoading(loading: boolean): void {
     if (submitBtn) submitBtn.disabled = loading
     if (submitText) submitText.hidden = loading
@@ -48,7 +42,7 @@ export function initUserReset(): void {
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     if (isSubmitting) return
-    setFieldError('password', null)
+    clearFieldErrors(form)
     if (formError) formError.hidden = true
     isSubmitting = true
     setLoading(true)
@@ -73,7 +67,7 @@ export function initUserReset(): void {
       }
 
       if (json.error?.details?.password) {
-        setFieldError('password', json.error.details.password)
+        showFieldErrors(form, [{ field: 'password', message: json.error.details.password }])
       } else if (json.error?.message && formError) {
         formError.textContent = json.error.message
         formError.hidden = false

@@ -1,7 +1,8 @@
 // Brevo transactional mail over `fetch` (POST /v3/smtp/email). Brevo wants addresses as
 // `{ email, name? }` objects. `htmlContent` + `textContent` together give a multipart/alternative
 // mail (tested 2026-12); `textContent` alone comes out as HTML only — Brevo wraps it. Custom
-// headers (e.g. `List-Unsubscribe`) are passed on as given. One endpoint worldwide (data in the
+// headers are passed on as given, except `List-Unsubscribe`: only with an https link in it, otherwise
+// Brevo puts in its own unsubscribe link (2026-12). One endpoint worldwide (data in the
 // EU). BREVO_API_KEY is read on send.
 import { parseAddress, postMail, requireEnv, toBase64, toList, type SendMailParams, type SendMailResult } from './email'
 

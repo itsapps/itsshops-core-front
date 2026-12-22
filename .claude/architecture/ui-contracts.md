@@ -204,6 +204,22 @@ No script; the contract is the markup.
 | Age gate (`age-gate.ts` + inline) | `[data-age-gate]`, `[data-age-gate-confirm|deny]`, `[data-age-gate-denied-msg]` | `html[data-age-gate-state="pending|open"]`; structure in `age-gate.css`, the buttons' look is customer CSS |
 | Checkout (`checkout.ts`) | `[data-checkout]` + `[data-checkout-*]` regions | `data-checkout-state`, `aria-busy` on the container; `checkout.css` |
 
+## Form fields (`field-errors.ts`, every core form)
+
+- **Required:** `aria-required="true"`, never `required`: Firefox reports every empty `required`
+  control, and its form, as invalid to screen readers before anyone typed (Chrome doesn't, so
+  Chrome-based checks miss it). The forms are `novalidate`; the scripts validate. Not allowed on a
+  radio button — put it on a `role="radiogroup"`.
+- **Markup:** control with `id` + `name` + `aria-describedby="<id>-error"`; error element
+  `<span id="<id>-error" class="form-field__error" data-field-error="<name>">` (checkout:
+  `data-checkout-error`). An `aria-describedby` that already names a hint keeps it (space-separated).
+- **On an error** the control gets `aria-invalid="true"` + `.is-invalid` (`form.css` styles both),
+  the text goes into the error element, focus to the first invalid field. Submitting again clears
+  and re-checks.
+- **Live region:** focus already reads the linked text, so the error element gets
+  `aria-live="polite"` only when focus doesn't move to its field — submitted with Enter from that field,
+  or `CheckoutForm.markError()` (mode switch to delivery). More would announce it twice.
+
 ## Checkout discounts (`checkout-coupon.ts`, `order-totals.ts`)
 
 - **Totals rows:** one `totalsRow` (`macros/cart.njk`) per applied **items/order** discount with

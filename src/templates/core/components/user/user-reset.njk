@@ -11,8 +11,8 @@
     <form class="form" novalidate>
       <div class="form-field">
         <label for="reset-password">{{ 'forms.fields.password.label' | trans }}</label>
-        <input type="password" id="reset-password" name="password" required autocomplete="new-password">
-        <span class="form-field__error" data-field-error="password"></span>
+        <input type="password" id="reset-password" name="password" aria-required="true" autocomplete="new-password" aria-describedby="reset-password-error">
+        <span id="reset-password-error" class="form-field__error" data-field-error="password"></span>
       </div>
 
       <div class="form__error" role="alert" hidden data-form-error></div>

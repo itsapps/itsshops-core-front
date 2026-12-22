@@ -1,4 +1,5 @@
 import type { LoginInput, LoginResult } from '../shared/user-api.js'
+import { clearFieldErrors, showFieldErrors, toFieldErrors } from './field-errors.js'
 import { setLocalUser } from './user-store.js'
 import { safeRedirectPath } from '../shared/safe-redirect.js'
 
@@ -16,18 +17,8 @@ export function initUserLogin(): void {
   const submitLoading = form.querySelector<HTMLElement>('[data-submit-loading]')
   const formError = form.querySelector<HTMLElement>('[data-form-error]')
 
-  function setFieldError(field: string, message: string | null): void {
-    const el = form!.querySelector<HTMLElement>(`[data-field-error="${field}"]`)
-    if (!el) return
-    el.textContent = message ?? ''
-    el.hidden = !message
-  }
-
   function clearErrors(): void {
-    form!.querySelectorAll<HTMLElement>('[data-field-error]').forEach(el => {
-      el.textContent = ''
-      el.hidden = true
-    })
+    clearFieldErrors(form!)
     if (formError) formError.hidden = true
   }
 
@@ -68,9 +59,7 @@ export function initUserLogin(): void {
       }
 
       if (json.error?.details) {
-        for (const [field, msg] of Object.entries(json.error.details)) {
-          setFieldError(field, msg)
-        }
+        showFieldErrors(form, toFieldErrors(json.error.details))
       } else if (json.error?.message && formError) {
         formError.textContent = json.error.message
         formError.hidden = false

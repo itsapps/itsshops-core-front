@@ -15,8 +15,8 @@
        .form-field__checkbox    inline checkbox row
        .form__error             form-level alert
 
-   JS contract preserved: scripts key off data-* attributes and toggle
-   .is-invalid on the control — both are honoured below, no class is read by JS. */
+   JS contract preserved: scripts key off data-* attributes and set
+   aria-invalid + .is-invalid on the control — both are honoured below, no class is read by JS. */
 
 .form {
   display: flex;
@@ -67,9 +67,8 @@
   border-color: var(--field-focus-color, var(--color-text, CanvasText));
 }
 
-/* validation error state — the checkout JS toggles .is-invalid on the control;
-   defining it here gives every form the same error affordance for free */
-.form-field :is(input, textarea, select).is-invalid {
+/* validation error state — field-errors.ts sets aria-invalid and .is-invalid on the control */
+.form-field :is(input, textarea, select):is([aria-invalid="true"], .is-invalid) {
   border-color: var(--color-error, #b3261e);
 }
 

@@ -1,5 +1,6 @@
 import type { NewsletterSubscribeInput } from '../shared/newsletter-api.js'
 import { validateEmail } from '../shared/validation.js'
+import { clearFieldErrors, showFieldErrors } from './field-errors.js'
 import { hasCaptcha, ensureHcaptchaScript, getCaptchaToken, resetCaptcha } from './captcha.js'
 
 /**
@@ -32,7 +33,6 @@ export function initNewsletterForm(root: HTMLElement): void {
   const submitBtn = form.querySelector<HTMLButtonElement>('[type="submit"]')
   const submitText = form.querySelector<HTMLElement>('[data-submit-text]')
   const submitLoading = form.querySelector<HTMLElement>('[data-submit-loading]')
-  const fieldError = form.querySelector<HTMLElement>('[data-field-error="email"]')
   const formError = form.querySelector<HTMLElement>('[data-form-error]')
   const successEl = root.querySelector<HTMLElement>('[data-newsletter-success]')
 
@@ -40,12 +40,6 @@ export function initNewsletterForm(root: HTMLElement): void {
     if (submitBtn) submitBtn.disabled = loading
     if (submitText) submitText.hidden = loading
     if (submitLoading) submitLoading.hidden = !loading
-  }
-
-  function showFieldError(message: string | null): void {
-    if (!fieldError) return
-    fieldError.textContent = message ?? ''
-    fieldError.hidden = !message
   }
 
   function showFormError(message: string): void {
@@ -60,14 +54,13 @@ export function initNewsletterForm(root: HTMLElement): void {
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     if (isSubmitting) return
-    showFieldError(null)
+    clearFieldErrors(form)
     if (formError) formError.hidden = true
 
     const data = new FormData(form)
     const email = ((data.get('email') as string) ?? '').trim()
     if (!validateEmail(email)) {
-      showFieldError(root.dataset.tErrorEmail ?? 'Invalid email')
-      form.querySelector<HTMLElement>('[name="email"]')?.focus()
+      showFieldErrors(form, [{ field: 'email', message: root.dataset.tErrorEmail ?? 'Invalid email' }])
       return
     }
 

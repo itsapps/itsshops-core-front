@@ -25,77 +25,77 @@
       <div class="form__group">
         <div class="form-field">
           <label for="register-email">{{ 'forms.fields.email.label' | trans }}</label>
-          <input type="email" id="register-email" name="email" required autocomplete="email">
-          <span class="form-field__error" data-field-error="email"></span>
+          <input type="email" id="register-email" name="email" aria-required="true" autocomplete="email" aria-describedby="register-email-error">
+          <span id="register-email-error" class="form-field__error" data-field-error="email"></span>
         </div>
 
         <div class="form-field" data-register-field="prename" hidden>
           <label for="register-prename">{{ 'forms.fields.prename.label' | trans }}</label>
-          <input type="text" id="register-prename" name="prename" autocomplete="given-name">
-          <span class="form-field__error" data-field-error="prename"></span>
+          <input type="text" id="register-prename" name="prename" autocomplete="given-name" aria-describedby="register-prename-error">
+          <span id="register-prename-error" class="form-field__error" data-field-error="prename"></span>
         </div>
 
         <div class="form-field" data-register-field="lastname" hidden>
           <label for="register-lastname">{{ 'forms.fields.lastname.label' | trans }}</label>
-          <input type="text" id="register-lastname" name="lastname" autocomplete="family-name">
-          <span class="form-field__error" data-field-error="lastname"></span>
+          <input type="text" id="register-lastname" name="lastname" autocomplete="family-name" aria-describedby="register-lastname-error">
+          <span id="register-lastname-error" class="form-field__error" data-field-error="lastname"></span>
         </div>
 
         <div class="form-field" data-register-field="phone" hidden>
           <label for="register-phone">{{ 'forms.fields.phone.label' | trans }}</label>
-          <input type="tel" id="register-phone" name="phone" autocomplete="tel">
-          <span class="form-field__error" data-field-error="phone"></span>
+          <input type="tel" id="register-phone" name="phone" autocomplete="tel" aria-describedby="register-phone-error">
+          <span id="register-phone-error" class="form-field__error" data-field-error="phone"></span>
         </div>
       </div>
 
       <div class="form__group" data-register-field="address" hidden>
         <div class="form-field">
           <label for="register-line1">{{ 'forms.fields.street.label' | trans }}</label>
-          <input type="text" id="register-line1" name="line1" autocomplete="address-line1">
-          <span class="form-field__error" data-field-error="line1"></span>
+          <input type="text" id="register-line1" name="line1" autocomplete="address-line1" aria-describedby="register-line1-error">
+          <span id="register-line1-error" class="form-field__error" data-field-error="line1"></span>
         </div>
 
         <div class="form-field">
           <label for="register-line2">{{ 'forms.fields.line2.label' | trans }}</label>
-          <input type="text" id="register-line2" name="line2" autocomplete="address-line2">
-          <span class="form-field__error" data-field-error="line2"></span>
+          <input type="text" id="register-line2" name="line2" autocomplete="address-line2" aria-describedby="register-line2-error">
+          <span id="register-line2-error" class="form-field__error" data-field-error="line2"></span>
         </div>
 
         <div class="form-field">
           <label for="register-zip">{{ 'forms.fields.zip.label' | trans }}</label>
-          <input type="text" id="register-zip" name="zip" autocomplete="postal-code">
-          <span class="form-field__error" data-field-error="zip"></span>
+          <input type="text" id="register-zip" name="zip" autocomplete="postal-code" aria-describedby="register-zip-error">
+          <span id="register-zip-error" class="form-field__error" data-field-error="zip"></span>
         </div>
 
         <div class="form-field">
           <label for="register-city">{{ 'forms.fields.city.label' | trans }}</label>
-          <input type="text" id="register-city" name="city" autocomplete="address-level2">
-          <span class="form-field__error" data-field-error="city"></span>
+          <input type="text" id="register-city" name="city" autocomplete="address-level2" aria-describedby="register-city-error">
+          <span id="register-city-error" class="form-field__error" data-field-error="city"></span>
         </div>
 
         <div class="form-field">
           <label for="register-state">{{ 'forms.fields.state.label' | trans }}</label>
-          <input type="text" id="register-state" name="state" autocomplete="address-level1">
-          <span class="form-field__error" data-field-error="state"></span>
+          <input type="text" id="register-state" name="state" autocomplete="address-level1" aria-describedby="register-state-error">
+          <span id="register-state-error" class="form-field__error" data-field-error="state"></span>
         </div>
 
         <div class="form-field">
           <label for="register-country">{{ 'forms.fields.country.label' | trans }}</label>
-          <select id="register-country" name="country" autocomplete="country">
+          <select id="register-country" name="country" autocomplete="country" aria-describedby="register-country-error">
             <option value="">{{ 'forms.fields.country.none' | trans }}</option>
             {%- for c in _locale | countryList %}
             <option value="{{ c.code }}">{{ c.name }}</option>
             {%- endfor %}
           </select>
-          <span class="form-field__error" data-field-error="country"></span>
+          <span id="register-country-error" class="form-field__error" data-field-error="country"></span>
         </div>
       </div>
 
       <div>
         <div class="form-field">
           <label for="register-password">{{ 'forms.fields.password.label' | trans }}</label>
-          <input type="password" id="register-password" name="password" required autocomplete="new-password">
-          <span class="form-field__error" data-field-error="password"></span>
+          <input type="password" id="register-password" name="password" aria-required="true" autocomplete="new-password" aria-describedby="register-password-error">
+          <span id="register-password-error" class="form-field__error" data-field-error="password"></span>
         </div>
       </div>
 

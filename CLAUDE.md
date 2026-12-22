@@ -87,6 +87,8 @@ regresses accessibility is a bug.** Aim for WCAG 2.2 AA. When adding or changing
   order. Overlays/menus/dialogs trap focus by inerting the rest of the page
   (`lockInertOutside()` in `src/scripts/inert-lock.ts`; `{ deep: true }` when the overlay lives
   inside `<main>`), close on Escape, and restore focus.
+- **Form fields:** `aria-required="true"`, never `required` (Firefox reports empty `required` fields as
+  invalid on load); errors only via `src/scripts/field-errors.ts` (`ui-contracts.md` → "Form fields").
 - **State & names:** keep `aria-expanded`/`aria-controls`/`aria-current`/`aria-busy` in sync from
   JS; icon-only controls get an `aria-label` (translated via i18n, never hardcoded); decorative
   icons/images `aria-hidden` / `alt=""`, meaningful images get real `alt`.

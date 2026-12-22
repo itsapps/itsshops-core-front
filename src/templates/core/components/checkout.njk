@@ -115,8 +115,8 @@
             <legend>{{ 'checkout.sections.contact' | trans }}</legend>
             <div class="form-field">
               <label for="checkout-email">{{ 'forms.fields.email.label' | trans }}</label>
-              <input type="email" id="checkout-email" name="contactEmail" required autocomplete="email">
-              <span data-checkout-error="contactEmail" class="form-field__error"></span>
+              <input type="email" id="checkout-email" name="contactEmail" aria-required="true" autocomplete="email" aria-describedby="checkout-email-error">
+              <span id="checkout-email-error" data-checkout-error="contactEmail" class="form-field__error"></span>
             </div>
           </fieldset>
 
@@ -138,44 +138,44 @@
             <div class="form__row">
               <div class="form-field">
                 <label for="checkout-prename">{{ 'forms.fields.prename.label' | trans }}</label>
-                <input type="text" id="checkout-prename" name="shipping.prename" required autocomplete="given-name">
-                <span data-checkout-error="shipping.prename" class="form-field__error"></span>
+                <input type="text" id="checkout-prename" name="shipping.prename" aria-required="true" autocomplete="given-name" aria-describedby="checkout-prename-error">
+                <span id="checkout-prename-error" data-checkout-error="shipping.prename" class="form-field__error"></span>
               </div>
               <div class="form-field">
                 <label for="checkout-lastname">{{ 'forms.fields.lastname.label' | trans }}</label>
-                <input type="text" id="checkout-lastname" name="shipping.lastname" required autocomplete="family-name">
-                <span data-checkout-error="shipping.lastname" class="form-field__error"></span>
+                <input type="text" id="checkout-lastname" name="shipping.lastname" aria-required="true" autocomplete="family-name" aria-describedby="checkout-lastname-error">
+                <span id="checkout-lastname-error" data-checkout-error="shipping.lastname" class="form-field__error"></span>
               </div>
             </div>
             <div class="form-field">
               <input type="hidden" name="shipping.name" value="">
               <label for="checkout-line1">{{ 'forms.fields.street.label' | trans }}</label>
-              <input type="text" id="checkout-line1" name="shipping.line1" required autocomplete="address-line1">
-              <span data-checkout-error="shipping.line1" class="form-field__error"></span>
+              <input type="text" id="checkout-line1" name="shipping.line1" aria-required="true" autocomplete="address-line1" aria-describedby="checkout-line1-error">
+              <span id="checkout-line1-error" data-checkout-error="shipping.line1" class="form-field__error"></span>
             </div>
             <div class="form__row">
               <div class="form-field form-field--zip">
                 <label for="checkout-zip">{{ 'forms.fields.zip.label' | trans }}</label>
-                <input type="text" id="checkout-zip" name="shipping.zip" required autocomplete="postal-code">
-                <span data-checkout-error="shipping.zip" class="form-field__error"></span>
+                <input type="text" id="checkout-zip" name="shipping.zip" aria-required="true" autocomplete="postal-code" aria-describedby="checkout-zip-error">
+                <span id="checkout-zip-error" data-checkout-error="shipping.zip" class="form-field__error"></span>
               </div>
               <div class="form-field">
                 <label for="checkout-city">{{ 'forms.fields.city.label' | trans }}</label>
-                <input type="text" id="checkout-city" name="shipping.city" required autocomplete="address-level2">
-                <span data-checkout-error="shipping.city" class="form-field__error"></span>
+                <input type="text" id="checkout-city" name="shipping.city" aria-required="true" autocomplete="address-level2" aria-describedby="checkout-city-error">
+                <span id="checkout-city-error" data-checkout-error="shipping.city" class="form-field__error"></span>
               </div>
             </div>
             <div class="form-field">
               <label for="checkout-country">{{ 'forms.fields.country.label' | trans }}</label>
-              <select id="checkout-country" name="shipping.country" data-checkout-country required autocomplete="country">
+              <select id="checkout-country" name="shipping.country" data-checkout-country aria-required="true" autocomplete="country" aria-describedby="checkout-country-error">
                 <option value="">{{ 'forms.fields.country.none' | trans }}</option>
               </select>
-              <span data-checkout-error="shipping.country" class="form-field__error"></span>
+              <span id="checkout-country-error" data-checkout-error="shipping.country" class="form-field__error"></span>
             </div>
             <div class="form-field">
               <label for="checkout-phone">{{ 'forms.fields.phone.labelOptional' | trans }}</label>
-              <input type="tel" id="checkout-phone" name="shipping.phone" autocomplete="tel" maxlength="40">
-              <span data-checkout-error="shipping.phone" class="form-field__error"></span>
+              <input type="tel" id="checkout-phone" name="shipping.phone" autocomplete="tel" maxlength="40" aria-describedby="checkout-phone-error">
+              <span id="checkout-phone-error" data-checkout-error="shipping.phone" class="form-field__error"></span>
             </div>
           </fieldset>
 
@@ -192,44 +192,44 @@
               <div class="form__row">
                 <div class="form-field">
                   <label for="checkout-billing-prename">{{ 'forms.fields.prename.label' | trans }}</label>
-                  <input type="text" id="checkout-billing-prename" name="billing.prename" autocomplete="billing given-name">
-                  <span data-checkout-error="billing.prename" class="form-field__error"></span>
+                  <input type="text" id="checkout-billing-prename" name="billing.prename" aria-required="true" autocomplete="billing given-name" aria-describedby="checkout-billing-prename-error">
+                  <span id="checkout-billing-prename-error" data-checkout-error="billing.prename" class="form-field__error"></span>
                 </div>
                 <div class="form-field">
                   <label for="checkout-billing-lastname">{{ 'forms.fields.lastname.label' | trans }}</label>
-                  <input type="text" id="checkout-billing-lastname" name="billing.lastname" autocomplete="billing family-name">
-                  <span data-checkout-error="billing.lastname" class="form-field__error"></span>
+                  <input type="text" id="checkout-billing-lastname" name="billing.lastname" aria-required="true" autocomplete="billing family-name" aria-describedby="checkout-billing-lastname-error">
+                  <span id="checkout-billing-lastname-error" data-checkout-error="billing.lastname" class="form-field__error"></span>
                 </div>
               </div>
               <div class="form-field">
                 <input type="hidden" name="billing.name" value="">
                 <label for="checkout-billing-line1">{{ 'forms.fields.street.label' | trans }}</label>
-                <input type="text" id="checkout-billing-line1" name="billing.line1" autocomplete="billing address-line1">
-                <span data-checkout-error="billing.line1" class="form-field__error"></span>
+                <input type="text" id="checkout-billing-line1" name="billing.line1" aria-required="true" autocomplete="billing address-line1" aria-describedby="checkout-billing-line1-error">
+                <span id="checkout-billing-line1-error" data-checkout-error="billing.line1" class="form-field__error"></span>
               </div>
               <div class="form__row">
                 <div class="form-field form-field--zip">
                   <label for="checkout-billing-zip">{{ 'forms.fields.zip.label' | trans }}</label>
-                  <input type="text" id="checkout-billing-zip" name="billing.zip" autocomplete="billing postal-code">
-                  <span data-checkout-error="billing.zip" class="form-field__error"></span>
+                  <input type="text" id="checkout-billing-zip" name="billing.zip" aria-required="true" autocomplete="billing postal-code" aria-describedby="checkout-billing-zip-error">
+                  <span id="checkout-billing-zip-error" data-checkout-error="billing.zip" class="form-field__error"></span>
                 </div>
                 <div class="form-field">
                   <label for="checkout-billing-city">{{ 'forms.fields.city.label' | trans }}</label>
-                  <input type="text" id="checkout-billing-city" name="billing.city" autocomplete="billing address-level2">
-                  <span data-checkout-error="billing.city" class="form-field__error"></span>
+                  <input type="text" id="checkout-billing-city" name="billing.city" aria-required="true" autocomplete="billing address-level2" aria-describedby="checkout-billing-city-error">
+                  <span id="checkout-billing-city-error" data-checkout-error="billing.city" class="form-field__error"></span>
                 </div>
               </div>
               <div class="form-field">
                 <label for="checkout-billing-country">{{ 'forms.fields.country.label' | trans }}</label>
-                <select id="checkout-billing-country" name="billing.country" data-checkout-billing-country autocomplete="billing country">
+                <select id="checkout-billing-country" name="billing.country" data-checkout-billing-country aria-required="true" autocomplete="billing country" aria-describedby="checkout-billing-country-error">
                   <option value="">{{ 'forms.fields.country.none' | trans }}</option>
                 </select>
-                <span data-checkout-error="billing.country" class="form-field__error"></span>
+                <span id="checkout-billing-country-error" data-checkout-error="billing.country" class="form-field__error"></span>
               </div>
               <div class="form-field">
                 <label for="checkout-billing-phone">{{ 'forms.fields.phone.labelOptional' | trans }}</label>
-                <input type="tel" id="checkout-billing-phone" name="billing.phone" autocomplete="billing tel" maxlength="40">
-                <span data-checkout-error="billing.phone" class="form-field__error"></span>
+                <input type="tel" id="checkout-billing-phone" name="billing.phone" autocomplete="billing tel" maxlength="40" aria-describedby="checkout-billing-phone-error">
+                <span id="checkout-billing-phone-error" data-checkout-error="billing.phone" class="form-field__error"></span>
               </div>
             </div>
           </fieldset>
