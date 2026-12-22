@@ -20,6 +20,8 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
   (+ `.is-invalid`, until now only in the checkout) and are linked to their field by
   `aria-describedby`; login, register, recover and reset also focus the first field the server
   rejects. The checkout's billing fields are announced as required. `ui-contracts.md` → "Form fields".
+- **Checkout with an empty cart** no longer stays `aria-busy="true"` (screen readers may skip the
+  "cart is empty" message of a busy region).
 - **Checkout coupon input is a `.form-field`:** it takes its look from `form.css` and the shop's
   `--field-*` tokens like every other field (until now core gave it none); its error is linked to it.
 - **Upgrading:** delete an own field look on `.checkout-coupon__input` (border, padding, font,

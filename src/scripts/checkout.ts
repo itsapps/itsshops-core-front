@@ -200,6 +200,9 @@ export async function initCheckout(): Promise<void> {
   const cart = getCart()
   if (cart.length === 0) {
     container.innerHTML = `<p data-checkout-empty>${t.cartEmpty}</p>`
+    // The markup starts as loading; no calculate runs here to end that.
+    container.setAttribute('data-checkout-state', 'ready')
+    container.setAttribute('aria-busy', 'false')
     return
   }
 
