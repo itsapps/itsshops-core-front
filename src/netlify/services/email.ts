@@ -132,8 +132,9 @@ async function tryPost(provider: string, url: string, request: RequestInit): Pro
     response = await fetch(url, request)
   } catch (err) {
     const cause = err instanceof Error && err.cause instanceof Error ? err.cause : undefined
-    const message = cause?.message ?? (err instanceof Error ? err.message : String(err))
     const code = (cause as NodeJS.ErrnoException | undefined)?.code
+    // Several IPs, all refused → an AggregateError with a code but an empty message.
+    const message = cause?.message || code || (err instanceof Error ? err.message : String(err))
     return {
       ok: false,
       error: new Error(`${provider} error: ${message}`, { cause: err }),

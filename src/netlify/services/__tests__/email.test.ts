@@ -106,6 +106,15 @@ describe('postMail retry', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
+  it('cause without a message (several IPs, all refused) → its code', async () => {
+    fetchMock.mockImplementation(async () => {
+      throw new TypeError('fetch failed', { cause: Object.assign(new AggregateError([]), { code: 'ECONNREFUSED' }) })
+    })
+    const result = post()
+    await vi.runAllTimersAsync()
+    await expect(result).resolves.toBe('Brevo error: ECONNREFUSED')
+  })
+
   it('3 × 503 → throws after 1.5 s, no 4th request', async () => {
     fetchMock.mockImplementation(answer(503))
     const result = post()
