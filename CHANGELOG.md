@@ -14,6 +14,15 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 - **Upgrading:** nothing has to change; an own `header.njk` keeps working. Recommended when it is
   touched next: use the partials. Several older copies skip `system` and `submenu` menu items.
 
+- **`module._key` is always there:** core selects `_key` for every page and post module. Until now a
+  module only had it if its own projection listed it, else ids built from it were `…-undefined`.
+- **Empty modules leave nothing behind:** a module whose template renders nothing no longer gets an
+  empty `div.module` (and its spacing). `.module:first-child` / `+ .module` see visible modules only.
+- **"No template found for module type"** is logged only when the template is really missing, no longer
+  for one that renders nothing (new filter `hasModuleTemplate`).
+- **Upgrading:** nothing has to change. Ids a template builds from `module._key` with a fallback
+  change from the fallback to the key; check only if CSS, scripts or links refer to them.
+
 ## 7.7.0
 
 - **`sendMail`:** optional `provider` (this mail only; `EMAIL_PROVIDER` isn't read then) and

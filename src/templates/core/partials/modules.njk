@@ -7,7 +7,11 @@
   Core built-ins live in overridable/modules/ and can be overridden per project.
   Custom module types: drop src/_includes/overridable/modules/{type}.njk.
 
-  Each module template sees `_isFirstModule` (bool) and `_moduleIndex` (0-based position) — e.g.
+  A module that renders nothing (only whitespace) leaves nothing on the page, not even the wrapper.
+  Only a type without any template logs a warning.
+
+  Each module template sees `_isFirstModule` (bool) and `_moduleIndex` (0-based position in the
+  CMS list, empty modules included) — e.g.
   load images eagerly only in a module that is likely above the fold.
 #}
 {% for module in modules %}
@@ -16,9 +20,7 @@
   {%- set _moduleContent -%}
     {%- include "overridable/modules/" + module._type + ".njk" ignore missing -%}
   {%- endset -%}
-  {%- if not _moduleContent -%}
-    {{- ("No template found for module type: " + module._type) | log -}}
-  {%- endif -%}
+  {%- if _moduleContent | trim -%}
   {% block before_module %}{% endblock %}
   <div class="module module--{{ module._type }}">
     {% block module_content %}
@@ -26,4 +28,7 @@
     {% endblock %}
   </div>
   {% block after_module %}{% endblock %}
+  {%- elif not (module._type | hasModuleTemplate) -%}
+    {{- ("No template found for module type: " + module._type) | log -}}
+  {%- endif -%}
 {% endfor %}

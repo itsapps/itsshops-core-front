@@ -13,6 +13,7 @@ import { buildPrivacyPolicy, missingPrivacyData, type PrivacyPolicyInput } from 
 import { ORDER_META_RETENTION_DAYS } from "../config/constants"
 import { formatVolumeMl } from "../shared/format-volume"
 import { intlLocale } from "../i18n/format-locale"
+import { hasModuleTemplate } from "../config/templates"
 import type { CmsLocaleData } from "../types/data"
 
 function toIsoString(text: string) {
@@ -316,6 +317,7 @@ export const createFilters = (ctx: CoreContext) => {
   eleventyConfig.addFilter("hasModule", (modules: any[], type: string) =>
     (modules ?? []).some((m: any) => m._type === type) as any
   );
+  eleventyConfig.addFilter("hasModuleTemplate", (type: string) => hasModuleTemplate(type) as any);
   eleventyConfig.addFilter("resolveProductRefs", resolveProductRefs);
   eleventyConfig.addFilter("findById", findById);
   eleventyConfig.addFilter("findByProductId", findByProductId);

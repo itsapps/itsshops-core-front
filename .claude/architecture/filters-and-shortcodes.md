@@ -53,6 +53,7 @@ regional tag ([i18n.md](i18n.md) → "Language vs. region").
 | `resolveProductRefs` | Resolve an array of product references to resolved variants. |
 | `filterByCategory` / `filterGroupsForProducts` | Category filtering + which filter groups apply to a product set. |
 | `hasModule(type)` | Does a `modules[]` array contain a module of `type`. |
+| `hasModuleTemplate` | Is there an `overridable/modules/<type>.njk` for a module type, in the project or in core? Used by `core/partials/modules.njk` for its missing-template warning. |
 | `limit(n)` / `map(path)` / `sortBy(path, reverse?)` | Array take / pluck / sort by key. |
 | `countryName(code)` / `countryList(locale?)` | Country display name / option list (every ISO country, names from `Intl.DisplayNames` — the Studio's `allCountryOptions` in core-back uses the same source). |
 | `linkActiveState(url)` | Active-nav helper for the current page. |
