@@ -89,7 +89,9 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
       `production` dataset set `gtmId` (+ `gtmMarketing` if it has ad tags) and leave `gtmAuth` /
       `gtmPreview` **empty** — a dataset copied from staging carries the staging environment along.
       Compare the GA4 staging property with the live one (key events, custom dimensions,
-      cross-domain: not part of the container). Container rules: `ui-contracts.md` → "The GTM container".
+      cross-domain: not part of the container). With `gtmMarketing`: one `extraSections` entry per ad
+      provider in the privacy policy (core's "advertising" section refers to them; provider + address,
+      data, cookies + lifetimes, transfer), and no pixel reads form data. Container rules: `ui-contracts.md` → "The GTM container".
 - [ ] Shipping methods: delivery time (optional) and realistic rates — the "Versand & Zahlung" page
       shows them as they are.
 

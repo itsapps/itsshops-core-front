@@ -346,6 +346,13 @@ drops the GTM values (`gtmId` = null), so nothing turns on from a stray settings
   parameters from data-layer variables (`link_url`, `link_text`, `link_location`).
 - **No Custom HTML tags, no Custom JavaScript variables** — our CSP blocks them. A pixel without a
   gallery template becomes a small custom template (`injectScript`, `createQueue`).
+- **Pixels must not read form data:** Meta's and OpenAI's pixels can hash e-mail addresses typed into
+  any form and send them along ("automatic advanced matching", a setting in the provider's account;
+  both seen active on a real pixel, 2026-12-22). That contradicts a privacy policy that says form
+  data only serves the enquiry or order. Off from our side: Meta tag template → `disableAutoConfig`
+  (also stops automatic button-click events); OpenAI → leave `bzrcdn.openai.com` out of
+  `connect-src` (blocks its `pixel-config`; `script-src` still needs it). Test: type a dummy address
+  into a form and look for its SHA-256 in all third-party requests.
 - **CSP:** hosts the tags load → `headers.extra` (`csp-and-headers.md` → "GTM tags").
 - **Staging:** a GTM environment (`gtmAuth`/`gtmPreview`, only in the staging dataset); a lookup
   variable on the page hostname picks the GA4 property (live hostnames → live, default → staging);

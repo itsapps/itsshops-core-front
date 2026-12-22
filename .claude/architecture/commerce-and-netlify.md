@@ -844,7 +844,7 @@ Each section has a condition, so the text follows the features:
 | captcha (hCaptcha, lists the forms) | `captchaSiteKey` + users or newsletter (the forms that load it; newsletter only with `features.newsletter.captcha`) |
 | vinofact | vinofact on **and** `'bottleImage'` in `vinofact.fields` (only bottle images load from `i.vinofact.com`) |
 | consent (+ "change cookie settings" button), analytics (GTM + GA4, Google), advertising | `features.analytics` + `settings.gtmId`; advertising only with `settings.gtmMarketing`; overview, storage intro/outro switch to their `…Tracking` keys and storage lists the consent choice |
-| `module.extraSections` (editor: map, embeds, specific ad providers …) | after vinofact / the GTM sections, before storage |
+| `module.extraSections` (editor: map, embeds, specific ad providers …; plain text, blank line = new paragraph, URLs are not linked) | after vinofact / the GTM sections, before storage |
 | storage (list: cart/coupon, pending payment, order snapshot, age gate, recent searches — the last only with `extensions.search`; nothing stored → one "no cookies, no browser storage" sentence) | always, items filtered |
 | required data, automated decisions (+ Stripe fraud screening) | checkout / always |
 | rights, complaint (DSB), "Stand" line | always |
