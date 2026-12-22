@@ -4,7 +4,7 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
-## Unreleased
+## 7.7.0
 
 - **`sendMail`:** optional `provider` (this mail only; `EMAIL_PROVIDER` isn't read then) and
   `signal` (`AbortSignal`, cancels a hanging send). Without them nothing changes.
@@ -24,10 +24,12 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
   "cart is empty" message of a busy region).
 - **Checkout coupon input is a `.form-field`:** it takes its look from `form.css` and the shop's
   `--field-*` tokens like every other field (until now core gave it none); its error is linked to it.
-- **Upgrading:** delete an own field look on `.checkout-coupon__input` (border, padding, font,
-  focus) — the tokens do it now. Otherwise only for a shop that overrides one of these forms (take over `aria-required` and the
-  `id` / `aria-describedby` pairs) or selects by `[required]` / `:required` / `:invalid` in CSS or
-  scripts (use `[aria-required="true"]` / `[aria-invalid="true"]`).
+- **Upgrading:** nothing has to change. Recommended:
+  - Delete an own field look on `.checkout-coupon__input` (border, padding, font, focus) — the
+    `--field-*` tokens do it now.
+  - A shop that overrides one of these forms: take over `aria-required` and the `id` /
+    `aria-describedby` pairs. Own CSS or scripts that select by `[required]` / `:required` /
+    `:invalid`: use `[aria-required="true"]` / `[aria-invalid="true"]`.
 
 ## 7.6.0
 
