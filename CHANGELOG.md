@@ -28,6 +28,12 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 - **Upgrading:** nothing has to change. A shop with its own lightbox look checks the buttons where
   they sit on the image (`background: none` on `.lightbox__nav, .lightbox__close` restores the old look).
 
+- **Lightbox keyboard fix:** at the first and last image the previous/next button is `aria-disabled`
+  instead of `disabled`. Before, it lost the focus there and the arrow keys stopped working until the
+  next Tab. Slides that aren't shown are now really hidden from screen readers (`aria-hidden="true"`).
+- **Upgrading:** only a shop that styles `.lightbox__nav:disabled` itself changes the selector to
+  `.lightbox__nav[aria-disabled="true"]`.
+
 - **Dated rebuild for any content:** new function `functions/dated-rebuild`,
   `createDatedRebuildHandler({ fetchPeriods, title })`. It starts the site's build hook on the day a
   period begins and the day after it ended, e.g. for offers or events that show and hide by date.

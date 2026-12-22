@@ -60,7 +60,7 @@
 }
 .lightbox__nav--prev { inset-inline-start: 0; }
 .lightbox__nav--next { inset-inline-end: 0; }
-.lightbox__nav:disabled {
+.lightbox__nav[aria-disabled="true"] {
   opacity: 0.35;
   cursor: default;
 }

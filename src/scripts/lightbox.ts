@@ -82,12 +82,14 @@ function update(): void {
   // keep only the current slide in the a11y tree
   const slides = track.children
   for (let s = 0; s < slides.length; s++) {
-    slides[s].toggleAttribute('aria-hidden', s !== i)
+    if (s === i) slides[s].removeAttribute('aria-hidden')
+    else slides[s].setAttribute('aria-hidden', 'true')
   }
-  // disable nav at the bounds (no looping)
+  // no looping: mark the nav at the bounds (Embla ignores the click there). `aria-disabled`, not
+  // `disabled`: that would drop the keyboard focus, and the arrow keys with it
   if (embla) {
-    elPrev.disabled = !embla.canScrollPrev()
-    elNext.disabled = !embla.canScrollNext()
+    elPrev.setAttribute('aria-disabled', String(!embla.canScrollPrev()))
+    elNext.setAttribute('aria-disabled', String(!embla.canScrollNext()))
   }
   if (it?.download) {
     elDownload.href = it.download
