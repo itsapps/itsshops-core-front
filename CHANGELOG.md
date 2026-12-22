@@ -72,8 +72,8 @@ Pair with core-back 8.5.0 (settings `gtmMarketing`, `gtmAuth`, `gtmPreview`, pag
   - Turning on `analytics` (core-front + core-back): import `consent.css` (without it the banner
     never hides); a **footer override** must include
     `{% include "core/partials/consent-open.njk" %}`; style `.consent-banner` and `.consent-open`;
-    add hosts the container's tags load to `headers.extra`; give ad tags GTM's `ad_storage`
-    consent check; set `gtmMarketing` if the container has ad tags.
+    add hosts the container's tags load to `headers.extra`; give GA4 tags GTM's additional consent
+    check `analytics_storage`, all other tags `ad_storage` (`ui-contracts.md` → "The GTM container"); set `gtmMarketing` if the container has ad tags.
   - A site that overrides `privacyPolicy.*` (frozen wording): diff against the new keys
     (`overview.*Tracking`, `consent`, `analytics`, `advertising`, `storage.introTracking`,
     `outroTracking`, `items.consent`, `consentButton`) if it ever sets a `gtmId`.

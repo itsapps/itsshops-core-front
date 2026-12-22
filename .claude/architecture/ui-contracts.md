@@ -301,8 +301,8 @@ drops the GTM values (`gtmId` = null), so nothing turns on from a stray settings
 - **Order** (`window.itsshops.gtm.load`, one place): `gtag('consent','default', all denied)` →
   `gtag('consent','update', choice)` → `gtm.js` (+ `gtm_auth`/`gtm_preview`/`gtm_cookies_win`).
   Statistics → `analytics_storage`; marketing → `ad_storage`, `ad_user_data`, `ad_personalization`.
-  Statistics-only consent loads GTM with ads denied: ad tags in the container need GTM's consent
-  check (`ad_storage`).
+  GTM loads with **either** category, so every tag needs an additional consent check in GTM
+  ("The GTM container" below).
 - **Markup:** `overridable/consent-banner.njk` → `core/components/consent-banner.njk`, right after
   the skip link. `section#consent-banner[data-consent][aria-labelledby]`, two layers
   `[data-consent-layer="main|settings"]` (settings starts `hidden`), each with an `h2
@@ -334,6 +334,28 @@ drops the GTM values (`gtmId` = null), so nothing turns on from a stray settings
   (`configuration.md`) + `data-track="<event>"`; pushes `{ event, link_url, link_text (≤ 80),
   link_location }`.
 - **Look:** customer CSS (colours, spacing, layout of the actions); `consent.css` holds structure only.
+
+### The GTM container (what it must look like)
+
+- **Consent:** every GA4 tag gets the additional consent check `analytics_storage`, every other tag
+  (conversion linker, Ads, pixels) `ad_storage`. Google's built-in checks aren't enough: with
+  marketing only, GA4 still sends events (cookieless), with statistics only the conversion linker
+  sends an Ads ping (seen in a browser test, 2026-12-22).
+- **Triggers:** page view = *Initialization – All Pages* (GTM loads after the choice, so consent is
+  already set); clicks and forms = custom events with the names core or `tracking.rules` push,
+  parameters from data-layer variables (`link_url`, `link_text`, `link_location`).
+- **No Custom HTML tags, no Custom JavaScript variables** — our CSP blocks them. A pixel without a
+  gallery template becomes a small custom template (`injectScript`, `createQueue`).
+- **CSP:** hosts the tags load → `headers.extra` (`csp-and-headers.md` → "GTM tags").
+- **Staging:** a GTM environment (`gtmAuth`/`gtmPreview`, only in the staging dataset); a lookup
+  variable on the page hostname picks the GA4 property (live hostnames → live, default → staging);
+  ad and pixel tags fire only on the live hostnames.
+- **Testing:** in a real browser, all four choices (all / statistics / marketing / none). To test
+  live-hostname tags before go-live, serve the build under the live hostname by request
+  interception (Puppeteer) and stub everything that would send data — including `GET` scripts of
+  ad hosts, which are hits themselves. Meta's pixel sends nothing to a headless user agent.
+- On `*.netlify.app` Firefox logs `Cookie "_ga" has been rejected for invalid domain`: Google tries
+  the parent domain first (a public suffix), then sets the cookie on the host. Harmless.
 
 ## Click-to-load (`click-to-load.ts`, `macros/click-to-load.njk`)
 

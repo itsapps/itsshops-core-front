@@ -85,6 +85,11 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
 - [ ] **Shop settings → Returns:** return costs (`returnShippingBorneBy` — owner decision), return
       address if different from the company address, **start of the withdrawal period**,
       **exceptions** (§ 18), optional return note.
+- [ ] **With `analytics`:** publish the GTM container (a manual step in the GTM UI); in the
+      `production` dataset set `gtmId` (+ `gtmMarketing` if it has ad tags) and leave `gtmAuth` /
+      `gtmPreview` **empty** — a dataset copied from staging carries the staging environment along.
+      Compare the GA4 staging property with the live one (key events, custom dimensions,
+      cross-domain: not part of the container). Container rules: `ui-contracts.md` → "The GTM container".
 - [ ] Shipping methods: delivery time (optional) and realistic rates — the "Versand & Zahlung" page
       shows them as they are.
 

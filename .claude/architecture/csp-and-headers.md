@@ -27,8 +27,13 @@ which are **feature-driven**:
 
 Then `mergeExtra(base, config.headers.extra)` appends the customer's site-wide sources (below).
 
-GTM tags that load other hosts (Google Ads/doubleclick, other pixels) need those hosts in
-`headers.extra`; **Custom HTML tags and custom JavaScript variables** in a container need
+**GTM tags** that load other hosts (Google Ads/doubleclick, other pixels) need those hosts in
+`headers.extra`. A GA4 property linked to Google Ads loads remarketing by itself, without an Ads tag
+in the container: `googleads.g.doubleclick.net` in `script-src`; that host plus `www.google.com`,
+the country host (`www.google.at`), `ad.doubleclick.net` and `stats.g.doubleclick.net` in
+`connect-src` and `img-src` (observed 2026-12-22). Leave `pagead2.googlesyndication.com` out: Google
+pings it when marketing is declined. Meta's pixel also needs `www.facebook.com` in `frame-src`.
+**Custom HTML tags and custom JavaScript variables** in a container need
 `'unsafe-inline'` / `'unsafe-eval'`, which this CSP never allows — use GTM's tag templates instead.
 GTM Preview / Tag Assistant needs extra hosts too: add them only on a staging build.
 Click-to-load embeds (`ui-contracts.md`) need their host in `frame-src`.
