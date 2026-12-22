@@ -39,7 +39,8 @@ extensions: {
   },
 }
 ```
-Render each custom module with an overridable template (below).
+Core always selects `_type` and `_key`; a projection doesn't have to list them. Use `module._key` for ids
+that must be unique on the page. Render each custom module with an overridable template (below).
 
 ### `extensions.queries` — whole custom document types
 A named GROQ query whose result is merged into `cms[locale].<name>`. Pair with `resolveData` to shape
@@ -115,7 +116,8 @@ Set breakpoints here to inspect data end to end.
 ## Templates for custom content
 
 Extensions get the data in; templates render it (see [templates-and-assets.md](templates-and-assets.md)):
-- custom page modules → `src/_includes/overridable/modules/<moduleType>.njk` in the customer project;
+- custom page modules → `src/_includes/overridable/modules/<moduleType>.njk` in the customer project.
+  A template that outputs nothing (no data yet) leaves no trace on the page, so it needs no wrapper check;
 - custom document types → a page template paginating `cms[locale].<name>`;
 - overriding any core template → place a file at the matching `overridable/` path.
 

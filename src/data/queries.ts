@@ -24,7 +24,8 @@ export function buildModulesProjection(docType: string, extensions?: Config['ext
   const conditions = Object.entries(modules)
     .map(([type, projection]) => `_type == '${type}' => ${projection}`)
     .join(',\n    ')
-  return `modules[disabled != true]{\n    _type,\n    ${conditions}\n  }`
+  // `_type` + `_key` for every module, so templates can build unique ids from `module._key`.
+  return `modules[disabled != true]{\n    _type,\n    _key,\n    ${conditions}\n  }`
 }
 
 // ---------------------------------------------------------------------------

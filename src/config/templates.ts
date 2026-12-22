@@ -11,6 +11,13 @@ const layoutsDir    = path.join(templatesRoot, 'layouts')
 const coreDir       = path.join(templatesRoot, 'core')
 const corePagesRoot = path.join(templatesRoot, 'pages')
 
+/** Is there an `overridable/modules/<type>.njk`, in the project or in core? (`ignore missing` can't
+ *  tell a missing template from one that renders nothing.) */
+export const hasModuleTemplate = (
+  type: string,
+  roots: string[] = [path.resolve('src/_includes'), templatesRoot],
+): boolean => roots.some(root => fs.existsSync(path.join(root, 'overridable/modules', `${type}.njk`)))
+
 export const setupTemplates = (ctx: CoreContext) => {
   const { eleventyConfig, config } = ctx
 

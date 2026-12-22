@@ -342,8 +342,11 @@ reordered) and check computed styles (`workflows/compare-customer-builds.md`).
   `<img>` reuses the preload request, so the img's own priority never applies, and an unprioritised
   image preload runs at Low — on a live shop it finished after seven lazy carousel images (Speed Index
   3.9 s on mobile).
+- **Module wrapper:** `core/partials/modules.njk` puts each module in `div.module.module--<type>`. A
+  module that renders only whitespace gets no wrapper, so `.module + .module` spacing and
+  `:first-child` see visible modules only. A type without a template logs "No template found".
 - **Above the fold in modules:** module templates rendered through `core/partials/modules.njk` see
-  `_isFirstModule` and `_moduleIndex` (0-based). A module whose first images can be the LCP (a
+  `_isFirstModule` and `_moduleIndex` (0-based, position in the CMS list, empty modules included). A module whose first images can be the LCP (a
   product/category grid right below a page header) loads them `loading: "eager"` (and the very
   first `fetchpriority: "high"`) only while `_moduleIndex` is small — `image` defaults to `lazy`,
   and a lazy LCP image waits for layout (on a live shop ~1.5 s "resource load delay").
