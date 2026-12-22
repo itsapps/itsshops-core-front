@@ -333,7 +333,8 @@ drops the GTM values (`gtmId` = null), so nothing turns on from a stray settings
   `window.itsshops.track(event, params)` (no-op until GTM is loaded).
 - **Click tracking** (`tracking.ts`, started once GTM is loaded): `config.tracking.rules`
   (`configuration.md`) + `data-track="<event>"`; pushes `{ event, link_url, link_text (≤ 80),
-  link_location }`.
+  link_location }`. A click before that isn't tracked — a browser test must wait for `gtm.load` in
+  the `dataLayer` first, on every page.
 - **Look:** customer CSS (colours, spacing, layout of the actions); `consent.css` holds structure only.
 
 ### The GTM container (what it must look like)
