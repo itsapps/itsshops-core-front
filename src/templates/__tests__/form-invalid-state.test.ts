@@ -32,6 +32,14 @@ const FORMS: Record<string, string[]> = {
   'newsletter/newsletter-form.njk': ['email'],
 }
 
+it('checkout.njk links the coupon error to its input', () => {
+  const root = document.createElement('div')
+  root.innerHTML = env.render('core/components/checkout.njk', context)
+  const errorId = root.querySelector('[data-checkout-coupon-error]')!.id
+  expect(errorId).not.toBe('')
+  expect(root.querySelector('[data-checkout-coupon-input]')!.getAttribute('aria-describedby')).toBe(errorId)
+})
+
 describe.each(Object.entries(FORMS))('%s', (template, required) => {
   const root = document.createElement('div')
   root.innerHTML = env.render(`core/components/${template}`, context)

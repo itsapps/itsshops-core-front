@@ -60,6 +60,14 @@ describe('CheckoutCoupon.render', () => {
     expect(err.textContent).toBe('Nicht mit Aktion „<b>Herbst</b>“ kombinierbar')
     expect(err.querySelector('b')).toBeNull()
   })
+
+  it('a rejected code marks the input invalid until the next result without an error', () => {
+    const input = q('[data-checkout-coupon-input]')
+    box.render([auto()], error('COUPON_NOT_COMBINABLE', 'Herbst'))
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    box.render([code()], null)
+    expect(input.hasAttribute('aria-invalid')).toBe(false)
+  })
 })
 
 describe('renderTotals — discount rows', () => {

@@ -263,6 +263,7 @@
                   placeholder="{{ 'checkout.coupon.placeholder' | trans }}"
                   autocomplete="off"
                   spellcheck="false"
+                  aria-describedby="checkout-coupon-error"
                 >
                 <button type="button" data-checkout-coupon-apply class="checkout-coupon__apply btn btn--secondary">
                   {{ 'checkout.coupon.apply' | trans }}
@@ -274,7 +275,7 @@
               <p data-checkout-coupon-applied class="checkout-coupon__applied" hidden>
                 {{ 'checkout.coupon.applied' | trans }}: <code data-checkout-coupon-applied-code></code>
               </p>
-              <p data-checkout-coupon-error class="checkout-coupon__error" role="alert" hidden></p>
+              <p id="checkout-coupon-error" data-checkout-coupon-error class="checkout-coupon__error" role="alert" hidden></p>
               {#- Always in the DOM (a polite live region is announced reliably only then); empty = nothing to say. #}
               <p data-checkout-coupon-hint class="checkout-coupon__hint" role="status"></p>
             </div>

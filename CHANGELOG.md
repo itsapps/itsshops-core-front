@@ -19,7 +19,8 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
   the fields now carry `aria-required="true"` instead of `required`. Real errors set `aria-invalid`
   (+ `.is-invalid`, until now only in the checkout) and are linked to their field by
   `aria-describedby`; login, register, recover and reset also focus the first field the server
-  rejects. The checkout's billing fields are announced as required. `ui-contracts.md` → "Form fields".
+  rejects. The checkout's billing fields are announced as required, and a
+  rejected coupon code marks its input as invalid. `ui-contracts.md` → "Form fields".
 - **Upgrading:** only for a shop that overrides one of these forms (take over `aria-required` and the
   `id` / `aria-describedby` pairs) or selects by `[required]` / `:required` / `:invalid` in CSS or
   scripts (use `[aria-required="true"]` / `[aria-invalid="true"]`).

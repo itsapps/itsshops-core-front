@@ -231,6 +231,10 @@
   min-width: 0;
 }
 
+.checkout-coupon__input[aria-invalid="true"] {
+  border-color: var(--color-error, #b3261e);
+}
+
 .checkout-coupon__error[hidden],
 .checkout-coupon__applied[hidden] {
   display: none;
