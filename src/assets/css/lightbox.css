@@ -44,7 +44,10 @@
 .lightbox__close {
   position: absolute;
   z-index: 1;
-  background: none;
+  /* 44px target; dark ground, so the white signs show on bright photos (WCAG 1.4.11) */
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  background: rgba(0, 0, 0, 0.7);
   border: 0;
   color: inherit;
   cursor: pointer;
