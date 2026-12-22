@@ -596,6 +596,15 @@ editor-hidden page — `pageDoc.noindex` — gets neither):
 | Category | `ItemList` of plain `ListItem`s (`name` = title + label; no `Product` — product markup belongs on product pages) |
 | Page / post | `WebPage` / `BlogPosting` |
 
+The organisation's `@type` is `config.schemaOrg.organizationType` (default `Organization`), its `@id`
+always `<baseUrl>#organization`. `orgRef()` puts the type on every reference too — one `@id` must not
+carry two types.
+
+**Own nodes** (customer modules): build a plain object, render it with the exported
+`jsonLdScript(node)` (strips stega, escapes `<` so CMS text can't end the script) and push it to the
+`schemas` bundle with `| safe`. Refer to the organisation by `{ "@id": "<baseUrl>#organization" }`; core
+emits that node only with `company.name`.
+
 Product `image` = `seo.shareImage` → variant `image` (which already falls back to the product
 image) → none. No VinoFact bottle-image fallback (removed in 5.2.0) — a variant without any Sanity
 image gets no `image`; editors import the bottle shot into the variant in the Studio.

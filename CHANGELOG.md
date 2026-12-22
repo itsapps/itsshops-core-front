@@ -28,6 +28,19 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 - **Upgrading:** nothing has to change. A shop with its own lightbox look checks the buttons where
   they sit on the image (`background: none` on `.lightbox__nav, .lightbox__close` restores the old look).
 
+- **Dated rebuild for any content:** new function `functions/dated-rebuild`,
+  `createDatedRebuildHandler({ fetchPeriods, title })`. It starts the site's build hook on the day a
+  period begins and the day after it ended, e.g. for offers or events that show and hide by date.
+  `discount-rebuild` now runs on it, with the same behaviour and wrapper; only its log lines read
+  differently ("Dated rebuild …" with `title: "Discount period"`).
+- **Organisation type:** `schemaOrg: { organizationType: 'Winery' }` sets the schema.org type of the
+  site's organisation wherever core names it (the node, `publisher`, `author`, `seller`). Default
+  `Organization`, `@id` unchanged.
+- **`jsonLdScript(node)`** is exported: builds a JSON-LD `<script>` for a customer's own nodes, without
+  stega and with `<` escaped. Core's own JSON-LD goes through it, so CMS text containing `</script>`
+  no longer breaks the page.
+- **Upgrading:** nothing has to change. In core's JSON-LD a `<` now reads `\u003c`, the data is the same.
+
 ## 7.7.0
 
 - **`sendMail`:** optional `provider` (this mail only; `EMAIL_PROVIDER` isn't read then) and
