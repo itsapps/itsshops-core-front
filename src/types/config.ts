@@ -431,6 +431,15 @@ export type Config = {
   /** Extra Netlify redirects (old URLs after a relaunch, short links). */
   redirects?: Redirect[]
 
+  /** schema.org JSON-LD that core emits. */
+  schemaOrg?: {
+    /**
+     * `@type` of the site's organisation (`<baseUrl>#organization`), everywhere core refers to it.
+     * `Organization` (default) or a subtype, e.g. `Winery`, `Restaurant`, `LocalBusiness`.
+     */
+    organizationType?: string
+  }
+
   // data extensions
   extensions?: Extensions
 
@@ -576,6 +585,7 @@ export type CoreConfig = {
     routes: Array<{ path: string; extra: ResolvedCspDirectives }>
   }
   redirects: ResolvedRedirect[]
+  schemaOrg: { organizationType: string }
   extensions: Extensions
   menu: { maxDepth: number }
   units: { volume: string; price: { currency: string; currencyLabel?: string } }

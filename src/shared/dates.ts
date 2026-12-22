@@ -1,6 +1,6 @@
 // Calendar-day helpers in the shop's time zone. Browser-safe (no `process.env`): the time zone
 // is a parameter. Used by the discount pipeline (date-only periods), pickup deadlines, the
-// build (`config.shopTimeZone`) and the `discount-rebuild` function.
+// build (`config.shopTimeZone`) and the `dated-rebuild` / `discount-rebuild` functions.
 
 export const DEFAULT_SHOP_TIMEZONE = 'Europe/Vienna'
 const warnedTimeZones = new Set<string>()

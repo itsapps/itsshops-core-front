@@ -110,7 +110,7 @@ Strip it for:
 - **`<head>` / meta / SEO** — `<title>`, meta description, OG/share tags (`core/head/seo.njk` strips
   every value), favicon/webmanifest `content=` and JSON (`site-webmanifest.njk`, `favicons.njk`).
 - **JSON-LD / schema.org** — every string (`src/schema/index.ts` strips inside the `JSON.stringify`
-  replacer).
+  replacer of `jsonLdScript`, also exported for a customer's own nodes).
 - **Comparisons / switches** — e.g. `stegaClean(m._type)` before matching a module type
   (`data/resolve/modules.ts`); an un-cleaned string won't equal the literal.
 - **Slugs & URLs** — before `slugify`/path building and on `href`/`url` values

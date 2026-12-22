@@ -1,14 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import { buildPageDocSchema, buildWebSiteSchema, type SchemaShopData } from '../index'
+import { buildPageDocSchema, buildWebSiteSchema, jsonLdScript, type SchemaShopData } from '../index'
 import { parseDeliveryDays, offerAvailability, variantToCartItem } from '../shipping'
-import type { ResolvedVariant, ResolvedCategory, ResolvedSettings, ResolvedShippingMethod, ResolvedShopSettings } from '../../types/data'
+import type { ResolvedVariant, ResolvedCategory, ResolvedPost, ResolvedSettings, ResolvedShippingMethod, ResolvedShopSettings } from '../../types/data'
 import type { CoreConfig } from '../../types'
 
 const BASE = 'https://shop.example'
 
-function config(shop: { checkout?: boolean; stock?: boolean } = {}): CoreConfig {
+function config(shop: { checkout?: boolean; stock?: boolean } = {}, organizationType = 'Organization'): CoreConfig {
   return {
     baseUrl: BASE,
+    schemaOrg: { organizationType },
     features: { shop: { checkout: shop.checkout ?? true, stock: shop.stock ?? false } },
   } as unknown as CoreConfig
 }
@@ -386,5 +387,44 @@ describe('return policy', () => {
   it('none without company.name or checkout', () => {
     expect(org(settings({ company: null } as any))).toBeUndefined()
     expect(org(settings(), shop(), config({ checkout: false }))).not.toHaveProperty('hasMerchantReturnPolicy')
+  })
+})
+
+describe('organisation type', () => {
+  const post = { _type: 'post', title: 'Beitrag', url: '/de/blog/beitrag/', seo: {} } as unknown as ResolvedPost
+
+  /** Every object that carries the Organization's `@id`, at any depth. */
+  function orgNodes(value: unknown): any[] {
+    if (!value || typeof value !== 'object') return []
+    const own = (value as any)['@id'] === `${BASE}#organization` ? [value] : []
+    return [...own, ...Object.values(value).flatMap(orgNodes)]
+  }
+
+  function allOrgNodes(cfg: CoreConfig): any[] {
+    return orgNodes([
+      ...ld(buildWebSiteSchema(settings(), cfg, 'de', shop())),
+      ...ld(buildPageDocSchema(post, 'de', settings(), cfg, imageUrl)),
+      ...ld(buildPageDocSchema(variant(), 'de', settings(), cfg, imageUrl, [], shop())),
+    ])
+  }
+
+  it.each(['Organization', 'Winery'])('%s on the node, publisher, author and seller', (type) => {
+    // WebSite.publisher, the node, BlogPosting.author + publisher, Offer.seller
+    expect(allOrgNodes(config({}, type)).map(n => n['@type'])).toEqual(Array(5).fill(type))
+  })
+})
+
+describe('jsonLdScript', () => {
+  it('escapes "<" so CMS text can\'t end the script; the data stays the same', () => {
+    const node = { '@type': 'Thing', name: 'a </script><script>alert(1)</script> <!-- b' }
+    const html = jsonLdScript(node)
+    expect(html.match(/<\/script>/g)).toHaveLength(1)
+    expect(html).toContain('\\u003c/script>')
+    expect(ld(html)).toEqual([node])
+  })
+
+  it('leaves text without "<" as it is', () => {
+    expect(jsonLdScript({ name: 'Müller & Söhne > "x"' }))
+      .toBe('<script type="application/ld+json">{"name":"Müller & Söhne > \\"x\\""}</script>')
   })
 })

@@ -78,6 +78,7 @@ export function resolveConfig(config: Config): CoreConfig {
         extra: resolveCspDirectives(r.extra),
       })),
     },
+    schemaOrg: { organizationType: config.schemaOrg?.organizationType ?? 'Organization' },
     redirects:     resolveRedirects(config.redirects),
     extensions:    config.extensions    ?? {},
     menu:          { maxDepth: config.menu?.maxDepth ?? 1 },

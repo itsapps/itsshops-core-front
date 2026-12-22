@@ -36,12 +36,18 @@ export interface SchemaShopData {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function schemaScript(obj: object): string {
-  return `<script type="application/ld+json">${JSON.stringify(obj, (_k, v) => typeof v === 'string' ? stegaClean(v) : v)}</script>`
+/**
+ * One JSON-LD node as a `<script>`: strips stega from every string and escapes `<` as `\u003c`, so
+ * CMS text containing `</script>` can't end the script. Public export — for a customer's own nodes.
+ */
+export function jsonLdScript(obj: object): string {
+  const json = JSON.stringify(obj, (_k, v) => typeof v === 'string' ? stegaClean(v) : v)
+  return `<script type="application/ld+json">${json.replace(/</g, '\\u003c')}</script>`
 }
 
-function orgRef(baseUrl: string): object {
-  return { '@type': 'Organization', '@id': `${baseUrl}#organization` }
+/** The site's Organization. Every use of the `@id` carries the same type (`schemaOrg.organizationType`). */
+function orgRef(config: CoreConfig): object {
+  return { '@type': config.schemaOrg.organizationType, '@id': `${config.baseUrl}#organization` }
 }
 
 /**
@@ -81,9 +87,9 @@ function shopReturnPolicy(settings: ResolvedSettings | null, config: CoreConfig,
   return buildReturnPolicy(settings, shop, config.baseUrl)
 }
 
-function buildOrganizationFull(settings: ResolvedSettings, baseUrl: string, returnPolicy?: object, image?: string): object {
+function buildOrganizationFull(settings: ResolvedSettings, config: CoreConfig, returnPolicy?: object, image?: string): object {
   const { company } = settings
-  if (!company?.name) return orgRef(baseUrl)
+  if (!company?.name) return orgRef(config)
 
   const addr = company.address ? {
     '@type': 'PostalAddress',
@@ -94,9 +100,9 @@ function buildOrganizationFull(settings: ResolvedSettings, baseUrl: string, retu
   } : undefined
 
   return {
-    ...orgRef(baseUrl),
+    ...orgRef(config),
     name:    company.name,
-    url:     baseUrl,
+    url:     config.baseUrl,
     ...(addr             && { address:   addr }),
     ...(company.email    && { email:     company.email }),
     ...(company.phone    && { telephone: company.phone }),
@@ -188,7 +194,7 @@ function buildProductSchema(variant: ResolvedVariant, ctx: SchemaContext): strin
     ? { category: categories.length === 1 ? categories[0] : categories }
     : undefined
 
-  const seller = settings?.company?.name ? orgRef(baseUrl) : undefined
+  const seller = settings?.company?.name ? orgRef(config) : undefined
 
   const firstCategory = variant.categories?.[0]
   const breadcrumbItems = firstCategory
@@ -201,7 +207,7 @@ function buildProductSchema(variant: ResolvedVariant, ctx: SchemaContext): strin
         { name: settings?.siteTitle || '', url: baseUrl },
         { name: variant.title, url: pageUrl },
       ]
-  const breadcrumb = schemaScript(buildBreadcrumb(breadcrumbItems))
+  const breadcrumb = jsonLdScript(buildBreadcrumb(breadcrumbItems))
 
   // A Product without offers is an invalid item for Google — no product markup at all then.
   const offers = buildOffer(variant, pageUrl, seller, ctx)
@@ -224,7 +230,7 @@ function buildProductSchema(variant: ResolvedVariant, ctx: SchemaContext): strin
     .filter((p): p is ResolvedVariant => p != null)
 
   if (siblingPages.length === 0) {
-    return schemaScript({
+    return jsonLdScript({
       '@context': 'https://schema.org',
       '@type':    'Product',
       name:       variant.title,
@@ -246,7 +252,7 @@ function buildProductSchema(variant: ResolvedVariant, ctx: SchemaContext): strin
     && siblingPages.some(p => p.wine?.volume != null && p.wine.volume !== variant.wine!.volume)
   const groupDesc = variant.product.description?.replace(/\s+/g, ' ').trim() || desc
 
-  return schemaScript({
+  return jsonLdScript({
     '@context':     'https://schema.org',
     '@type':        'ProductGroup',
     '@id':          `${baseUrl}#product-${groupId}`,
@@ -301,7 +307,7 @@ function buildCategorySchema(category: ResolvedCategory, ctx: SchemaContext): st
     { name: category.title, url: pageUrl },
   ]
 
-  return schemaScript({
+  return jsonLdScript({
     '@context':    'https://schema.org',
     '@type':       'ItemList',
     name:          category.title,
@@ -309,7 +315,7 @@ function buildCategorySchema(category: ResolvedCategory, ctx: SchemaContext): st
     ...(desc    && { description: desc }),
     numberOfItems: itemListElement.length,
     itemListElement,
-  }) + schemaScript(buildBreadcrumb(breadcrumbItems))
+  }) + jsonLdScript(buildBreadcrumb(breadcrumbItems))
 }
 
 function buildBlogPostingSchema(post: ResolvedPost, ctx: SchemaContext): string {
@@ -325,10 +331,10 @@ function buildBlogPostingSchema(post: ResolvedPost, ctx: SchemaContext): string 
   const _postImg = post.seo?.shareImage || (post.image as any)
   const image    = _postImg ? imageUrl(_postImg, 1200) : undefined
   const isPartOf = { '@type': 'WebSite', '@id': baseUrl }
-  const author   = settings?.company?.name ? orgRef(baseUrl) : undefined
-  const publisher = settings?.company?.name ? orgRef(baseUrl) : undefined
+  const author   = settings?.company?.name ? orgRef(config) : undefined
+  const publisher = settings?.company?.name ? orgRef(config) : undefined
 
-  return schemaScript({
+  return jsonLdScript({
     '@context':  'https://schema.org',
     '@type':     'BlogPosting',
     headline:    post.title,
@@ -357,7 +363,7 @@ function buildWebPageSchema(page: ResolvedPage, ctx: SchemaContext): string {
   const image    = _pageImg ? imageUrl(_pageImg, 1200) : undefined
   const isPartOf = { '@type': 'WebSite', '@id': baseUrl }
 
-  return schemaScript({
+  return jsonLdScript({
     '@context':  'https://schema.org',
     '@type':     'WebPage',
     name:        page.title,
@@ -384,7 +390,7 @@ export function buildWebSiteSchema(
   const returnPolicy = shopReturnPolicy(settings, config, shop)
   const image = settings.defaultShareImage && imageUrl ? imageUrl(settings.defaultShareImage, 1200) : undefined
 
-  const website = schemaScript({
+  const website = jsonLdScript({
     '@context':  'https://schema.org',
     '@type':     'WebSite',
     '@id':       baseUrl,
@@ -392,11 +398,11 @@ export function buildWebSiteSchema(
     url:         baseUrl,
     inLanguage:  locale,
     ...(settings.siteShortDescription && { description: settings.siteShortDescription }),
-    ...(hasOrg                        && { publisher: orgRef(baseUrl) }),
+    ...(hasOrg                        && { publisher: orgRef(config) }),
   })
 
   const organization = hasOrg
-    ? schemaScript({ '@context': 'https://schema.org', ...buildOrganizationFull(settings, baseUrl, returnPolicy, image) })
+    ? jsonLdScript({ '@context': 'https://schema.org', ...buildOrganizationFull(settings, config, returnPolicy, image) })
     : ''
 
   return website + '\n' + organization

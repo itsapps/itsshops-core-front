@@ -95,6 +95,10 @@ repos' configs aligned.
   banner"). Core's rules come first: `a[href^="tel:"]` → `phone_click`, `a[href^="mailto:"]` →
   `email_click`; the first matching rule wins, an element's own `data-track` beats all rules.
   `locations` renames the `link_location` values (default `header` / `footer` / `content`).
+- `schemaOrg?: { organizationType? }` — schema.org `@type` of the site's organisation, default
+  `'Organization'`; a subtype where one fits (`Winery`, `Restaurant`). Must stay an `Organization`
+  subtype: core also uses the node as `publisher`, `author` and `seller`
+  (`templates-and-assets.md` → "schema.org").
 - `developer?: { name?, website? }` — also from `PUBLIC_DEVELOPER_*` env.
 
 ### Headers / CSP
