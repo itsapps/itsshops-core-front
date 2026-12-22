@@ -23,6 +23,11 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 - **Upgrading:** nothing has to change. Ids a template builds from `module._key` with a fallback
   change from the fallback to the key; check only if CSS, scripts or links refer to them.
 
+- **Lightbox buttons** (previous, next, close): dark, translucent ground and at least 44 × 44 px. The
+  white signs were hard to see on bright photos.
+- **Upgrading:** nothing has to change. A shop with its own lightbox look checks the buttons where
+  they sit on the image (`background: none` on `.lightbox__nav, .lightbox__close` restores the old look).
+
 ## 7.7.0
 
 - **`sendMail`:** optional `provider` (this mail only; `EMAIL_PROVIDER` isn't read then) and
