@@ -219,8 +219,9 @@ No script; the contract is the markup.
 - **Live region:** focus already reads the linked text, so the error element gets
   `aria-live="polite"` only when focus doesn't move to its field — submitted with Enter from that field,
   or `CheckoutForm.markError()` (mode switch to delivery). More would announce it twice.
-- **Coupon input:** not a `.form-field` and not in the helper — `checkout-coupon.ts` sets `aria-invalid`
-  itself; the linked error is a `role="alert"` and focus doesn't move.
+- **Coupon input:** a `.form-field` like the others (look via the `--field-*` tokens), its error linked and
+  `role="alert"`. No `aria-invalid` and no red border: the code is optional and a wrong one doesn't
+  block the order.
 
 ## Checkout discounts (`checkout-coupon.ts`, `order-totals.ts`)
 

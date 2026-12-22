@@ -105,10 +105,6 @@ export class CheckoutCoupon {
       }
     }
 
-    // Announced by the error's own role="alert"; focus stays where it is.
-    if (error && !isApplied) this.input?.setAttribute('aria-invalid', 'true')
-    else this.input?.removeAttribute('aria-invalid')
-
     if (this.hintEl) {
       const show = isApplied && notDiscounted.length > 0 && !!this.labels.notDiscounted
       this.hintEl.textContent = show ? fill(this.labels.notDiscounted!, { items: notDiscounted.join(', ') }) : ''

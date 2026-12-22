@@ -254,17 +254,19 @@
             <legend>{{ 'checkout.sections.coupon' | trans }}</legend>
             <div data-checkout-coupon class="checkout-coupon">
               <div class="checkout-coupon__row">
-                <label class="sr-only" for="checkout-coupon-input">{{ 'checkout.coupon.label' | trans }}</label>
-                <input
-                  type="text"
-                  id="checkout-coupon-input"
-                  data-checkout-coupon-input
-                  class="checkout-coupon__input"
-                  placeholder="{{ 'checkout.coupon.placeholder' | trans }}"
-                  autocomplete="off"
-                  spellcheck="false"
-                  aria-describedby="checkout-coupon-error"
-                >
+                <div class="form-field">
+                  <label class="sr-only" for="checkout-coupon-input">{{ 'checkout.coupon.label' | trans }}</label>
+                  <input
+                    type="text"
+                    id="checkout-coupon-input"
+                    data-checkout-coupon-input
+                    class="checkout-coupon__input"
+                    placeholder="{{ 'checkout.coupon.placeholder' | trans }}"
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-describedby="checkout-coupon-error"
+                  >
+                </div>
                 <button type="button" data-checkout-coupon-apply class="checkout-coupon__apply btn btn--secondary">
                   {{ 'checkout.coupon.apply' | trans }}
                 </button>

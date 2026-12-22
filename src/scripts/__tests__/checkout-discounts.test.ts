@@ -61,12 +61,9 @@ describe('CheckoutCoupon.render', () => {
     expect(err.querySelector('b')).toBeNull()
   })
 
-  it('a rejected code marks the input invalid until the next result without an error', () => {
-    const input = q('[data-checkout-coupon-input]')
+  it('a rejected code does not mark the input invalid: it is optional and does not block the order', () => {
     box.render([auto()], error('COUPON_NOT_COMBINABLE', 'Herbst'))
-    expect(input.getAttribute('aria-invalid')).toBe('true')
-    box.render([code()], null)
-    expect(input.hasAttribute('aria-invalid')).toBe(false)
+    expect(q('[data-checkout-coupon-input]').hasAttribute('aria-invalid')).toBe(false)
   })
 })
 

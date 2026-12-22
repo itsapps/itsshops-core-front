@@ -140,7 +140,7 @@
 .form--checkout .form__row {
   margin-block-end: var(--space-xs);
 }
-.form--checkout .form__row .form-field {
+.form--checkout :is(.form__row, .checkout-coupon__row) .form-field {
   margin-block-end: 0;
 }
 
@@ -226,13 +226,14 @@
   align-items: stretch;
 }
 
-.checkout-coupon__input {
+/* Field chrome comes from form.css; here only the place next to the button, at its height. */
+.checkout-coupon__row .form-field {
   flex: 1;
   min-width: 0;
 }
 
-.checkout-coupon__input[aria-invalid="true"] {
-  border-color: var(--color-error, #b3261e);
+.checkout-coupon__input {
+  flex-grow: 1;
 }
 
 .checkout-coupon__error[hidden],

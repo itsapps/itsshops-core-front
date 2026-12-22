@@ -5,16 +5,24 @@
  */
 export type FieldError = { field: string; message: string }
 
-const ERROR_ELEMENTS = '[data-field-error], [data-checkout-error]'
+const ERROR_ATTRIBUTES = ['data-field-error', 'data-checkout-error']
 
+const findErrorElement = (form: HTMLElement, field: string) =>
+  form.querySelector<HTMLElement>(ERROR_ATTRIBUTES.map(attr => `[${attr}="${field}"]`).join(', '))
 const findControl = (form: HTMLElement, field: string) => form.querySelector<HTMLElement>(`[name="${field}"]`)
+
+function setInvalid(control: HTMLElement, invalid: boolean): void {
+  control.classList.toggle('is-invalid', invalid)
+  if (invalid) control.setAttribute('aria-invalid', 'true')
+  else control.removeAttribute('aria-invalid')
+}
 
 /**
  * Set or clear (`null`) the error of one field, without moving focus. `announce` makes the text a
  * live region: only for a control that focus doesn't move to, since focus already reads the linked text.
  */
 export function setFieldError(form: HTMLElement, field: string, message: string | null, announce = false): void {
-  const errorEl = form.querySelector<HTMLElement>(`[data-field-error="${field}"], [data-checkout-error="${field}"]`)
+  const errorEl = findErrorElement(form, field)
   if (errorEl) {
     if (message && announce) errorEl.setAttribute('aria-live', 'polite')
     else errorEl.removeAttribute('aria-live')
@@ -24,21 +32,15 @@ export function setFieldError(form: HTMLElement, field: string, message: string 
   }
 
   const control = findControl(form, field)
-  if (!control) return
-  control.classList.toggle('is-invalid', Boolean(message))
-  if (message) control.setAttribute('aria-invalid', 'true')
-  else control.removeAttribute('aria-invalid')
+  if (control) setInvalid(control, Boolean(message))
 }
 
 export function clearFieldErrors(form: HTMLElement): void {
-  form.querySelectorAll<HTMLElement>(ERROR_ELEMENTS).forEach((el) => {
+  form.querySelectorAll<HTMLElement>(ERROR_ATTRIBUTES.map(attr => `[${attr}]`).join(', ')).forEach((el) => {
     setFieldError(form, el.dataset.fieldError ?? el.dataset.checkoutError ?? '', null)
   })
   // Controls without an error element of their own (template overrides).
-  form.querySelectorAll<HTMLElement>('.is-invalid').forEach((el) => {
-    el.classList.remove('is-invalid')
-    el.removeAttribute('aria-invalid')
-  })
+  form.querySelectorAll<HTMLElement>('.is-invalid').forEach(el => setInvalid(el, false))
 }
 
 /**
