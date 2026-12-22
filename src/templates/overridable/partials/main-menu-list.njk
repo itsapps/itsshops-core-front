@@ -1,0 +1,93 @@
+{#-
+  The settings' main menus as one list, with every link type (internal, system, external,
+  submenu). Only the `<ul>`: the `<nav>` around it (id, label, `inert`, overlay) belongs to the
+  header. Contract: ui-contracts.md → Menu + Submenus.
+  Option, `set` before the include: `_menuIdPrefix` — prefix of the submenu ids (default
+  `site-nav-sub-`); needed when a page renders the list twice (inline + overlay).
+-#}
+{%- set _locale = _locale or page.lang or coreConfig.defaultLocale -%}
+{%- set _settings = cms[_locale].settings -%}
+<ul class="site-nav__list" role="list">
+  {%- for _menuId in _settings.mainMenus -%}
+    {%- set _menu = cms[_locale].menus | findById(_menuId) -%}
+    {%- set _menuIdx = loop.index -%}
+    {%- if _menu -%}
+      {%- for item in _menu.items -%}
+        {%- set _submenuId = (_menuIdPrefix or "site-nav-sub-") + _menuIdx + "-" + loop.index -%}
+        {%- if item.linkType == 'internal' and item.internal -%}
+          {%- set _itemTitle = item.title or (item.internal._id | docById).title -%}
+          <li class="site-nav__item{% if item.children.length %} site-nav__item--has-children{% endif %}">
+            <a
+              href="{{ item.internal._id | pageUrl }}"
+              class="site-nav__link"
+              {{ item.internal._id | pageUrl | linkActiveState | safe }}
+            >{{ _itemTitle }}</a>
+            {%- if item.children.length -%}
+              <button
+                type="button"
+                class="site-nav__submenu-toggle"
+                aria-expanded="false"
+                data-submenu-toggle
+                aria-controls="{{ _submenuId }}"
+              ><span class="sr-only">{{ 'navigation.ariaOpenSubmenu' | trans }}: {{ _itemTitle }}</span></button>
+              <ul class="site-nav__submenu" id="{{ _submenuId }}" role="list">
+                {%- for child in item.children -%}
+                  {%- if child.linkType == 'internal' and child.internal -%}
+                    <li class="site-nav__subitem">
+                      <a href="{{ child.internal._id | pageUrl }}" class="site-nav__sublink" {{ child.internal._id | pageUrl | linkActiveState | safe }}>{{ child.title or (child.internal._id | docById).title }}</a>
+                    </li>
+                  {%- elif child.linkType == 'system' and child.url -%}
+                    <li class="site-nav__subitem">
+                      <a href="{{ child.url }}" class="site-nav__sublink" {{ child.url | linkActiveState | safe }}>{{ child.title }}</a>
+                    </li>
+                  {%- elif child.linkType == 'external' -%}
+                    <li class="site-nav__subitem">
+                      <a href="{{ child.url }}" class="site-nav__sublink" rel="noopener noreferrer">{{ child.title }}</a>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+        {%- elif item.linkType == 'system' and item.url -%}
+          <li class="site-nav__item">
+            <a href="{{ item.url }}" class="site-nav__link" {{ item.url | linkActiveState | safe }}>{{ item.title }}</a>
+          </li>
+        {%- elif item.linkType == 'external' -%}
+          <li class="site-nav__item">
+            <a href="{{ item.url }}" class="site-nav__link" rel="noopener noreferrer">{{ item.title }}</a>
+          </li>
+        {%- elif item.linkType == 'submenu' -%}
+          <li class="site-nav__item site-nav__item--submenu{% if item.children.length %} site-nav__item--has-children{% endif %}">
+            <button
+              type="button"
+              class="site-nav__trigger"
+              aria-expanded="false"
+              data-submenu-toggle
+              aria-controls="{{ _submenuId }}"
+            >{{ item.title }}</button>
+            {%- if item.children.length -%}
+              <ul class="site-nav__submenu" id="{{ _submenuId }}" role="list">
+                {%- for child in item.children -%}
+                  {%- if child.linkType == 'internal' and child.internal -%}
+                    <li class="site-nav__subitem">
+                      <a href="{{ child.internal._id | pageUrl }}" class="site-nav__sublink" {{ child.internal._id | pageUrl | linkActiveState | safe }}>{{ child.title or (child.internal._id | docById).title }}</a>
+                    </li>
+                  {%- elif child.linkType == 'system' and child.url -%}
+                    <li class="site-nav__subitem">
+                      <a href="{{ child.url }}" class="site-nav__sublink" {{ child.url | linkActiveState | safe }}>{{ child.title }}</a>
+                    </li>
+                  {%- elif child.linkType == 'external' -%}
+                    <li class="site-nav__subitem">
+                      <a href="{{ child.url }}" class="site-nav__sublink" rel="noopener noreferrer">{{ child.title }}</a>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+</ul>

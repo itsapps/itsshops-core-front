@@ -58,6 +58,7 @@ hidden, whatever its `display`. Consequences:
 
 ## Submenus (`submenu.ts`, every `[data-submenu-toggle]` button)
 
+- **Markup:** `overridable/partials/main-menu-list.njk` renders it; an own header includes that partial.
 - **Hooks:** a button `[data-submenu-toggle]` with `aria-controls` = the id of its list. Core's
   default header renders it as `.site-nav__submenu-toggle` (item with link + children) and
   `.site-nav__trigger` (item that is only a submenu).

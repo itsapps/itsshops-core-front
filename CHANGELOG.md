@@ -4,6 +4,16 @@ Versions are git tags (no `v` prefix); customers pin them in `package.json`
 (`github:itsapps/itsshops-core-front#<tag>`). **Upgrading** lists what a customer must change.
 Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a customer to production".
 
+## Unreleased
+
+- **Header in parts:** core's default header includes three new partials, so an own `header.njk`
+  can reuse them instead of copying the menu markup: `overridable/partials/menu-toggle.njk`
+  (burger), `main-menu-list.njk` (the `<ul>` with every link type and submenus; `_menuIdPrefix`
+  for a second list on the page) and `locale-switcher.njk` (`_localeSwitcherAll` also lists the
+  current locale). The default header's HTML is unchanged. `templates-and-assets.md` → "Own header".
+- **Upgrading:** nothing has to change; an own `header.njk` keeps working. Recommended when it is
+  touched next: use the partials. Several older copies skip `system` and `submenu` menu items.
+
 ## 7.7.0
 
 - **`sendMail`:** optional `provider` (this mail only; `EMAIL_PROVIDER` isn't read then) and

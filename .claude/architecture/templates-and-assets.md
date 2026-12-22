@@ -38,6 +38,15 @@ Rule of thumb: `core/`, `misc/`, and `layouts/` are internal/protected (see abov
 and the top-level `pages/` / `macros/` are the customer surface. `pages/` is split by `buildMode`
 (`standard` / `preview` / `maintenance`).
 
+**Own header** (`overridable/header.njk`): write the frame (logo, order, wrappers, extra buttons) and
+include core's parts from `overridable/partials/` instead of copying them: `menu-toggle.njk` (burger),
+`main-menu-list.njk` (only the `<ul>`, every link type + submenus), `locale-switcher.njk`,
+`theme-toggle.njk`, `cart-toggle.njk`. The `<nav id="site-nav">` around the list stays in the header,
+because its position, label and start state (`inert`, overlay) differ per site. Options are `set`
+before the include: `_menuIdPrefix` (needed when the list is rendered twice), `_localeSwitcherAll`.
+Need other markup in one part? Override only that partial. No options for classes or icons (that is
+CSS or a partial override). Contracts: `ui-contracts.md` → Menu, Submenus.
+
 **Menu-rendering overrides** (customer `header.njk`/`footer.njk`/menu partials) branch on
 `item.linkType` and must handle all four types. `system` (fixed core routes such as the withdrawal
 form, see data-layer.md → "Menus & system links") renders like an internal link: `href="{{ item.url }}"`,

@@ -1,0 +1,22 @@
+{#-
+  Links to this page in the other locales (without a translation: to that locale's home page).
+  Renders nothing with a single locale. Reads the page's data (`pageDoc`, `pageKey`).
+  Option, `set` before the include: `_localeSwitcherAll = true` — also list the current locale,
+  marked with `aria-current="true"`.
+-#}
+{%- set _locale = _locale or page.lang or coreConfig.defaultLocale -%}
+{%- if coreConfig.locales.length > 1 -%}
+  {%- set _currentId = pageDoc._id -%}
+  <nav class="locale-switcher" aria-label="{{ 'language.ariaSelect' | trans }}">
+    {%- for _l in coreConfig.locales -%}
+      {%- if _localeSwitcherAll or _l != _locale -%}
+        <a
+          href="{{ cms[_l].urlMap[_currentId] or (pageKey and cms[_l][pageKey]) or cms[_l].homeUrl }}"
+          hreflang="{{ _l }}"
+          lang="{{ _l }}"
+          class="locale-switcher__link"{% if _l == _locale %} aria-current="true"{% endif %}
+        >{{ _l | upper }}</a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
+{%- endif -%}

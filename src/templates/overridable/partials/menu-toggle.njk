@@ -1,0 +1,16 @@
+{#-
+  Menu toggle (burger): opens the element with the id `site-nav` (`menu.ts`; contract:
+  ui-contracts.md → Menu). Include it only when there is a menu to open.
+-#}
+<button
+  type="button"
+  class="site-header__menu-toggle"
+  aria-label="{{ 'navigation.ariaOpenMainMenu' | trans }}"
+  aria-expanded="false"
+  aria-controls="site-nav"
+  data-menu-toggle
+>
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
