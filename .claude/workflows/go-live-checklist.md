@@ -28,6 +28,10 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
       the first deploy of a core with the switch; build-only gives a "Du" site with "Sie" mails.
 - [ ] `SHOP_TIMEZONE` only if not `Europe/Vienna` — then for **all scopes** (builds and functions
       must agree on the day a discount period starts/ends).
+- [ ] Functions region: a setting per site in the Netlify UI, active from the next deploy. For a site
+      whose functions process personal data, check that it is an EU region (e.g. Frankfurt).
+- [ ] Env values changed with `netlify env:set`: it resets the variable's scopes to all → check
+      them afterwards (secrets: Functions only).
 - [ ] `SANITY_STUDIO_URL` = the deployed Studio, scope incl. **Functions** (the shop's new-order mail
       links the order in the Studio; unset → no button).
 - [ ] Function wrappers wired: `order-withdraw` (+ `rateLimit`), `order-withdraw-notify`,
