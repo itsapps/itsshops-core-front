@@ -144,6 +144,12 @@ Not legal advice — the owner confirms the legal choices (WKO templates / lawye
       overlays). **Safari** Tabs only to buttons and fields by default — turn on Settings →
       Advanced → "Press Tab to highlight each item on a webpage" (or use Option-Tab) before
       calling the skip link or links unreachable. VoiceOver starts on the skip link by itself.
+- [ ] **Screen reader pass** (VoiceOver, Safari **and Firefox** — Firefox exposes form states Chrome
+      doesn't, `ui-contracts.md` → "Form fields"): checkout for delivery and pickup, submitted empty,
+      Enter in a wrong field, a wrong coupon code, an empty cart. Test with macOS and the VoiceOver
+      voice in the site's language: with an English system, VoiceOver spoke only "navigation" for
+      `<nav aria-label="…">` on German pages (the caption panel showed the name; the English pages
+      were fine, 2026-12) — not a markup bug.
 - [ ] **Lighthouse accessibility on every page type**, not only the home page: home, shop/category,
       a product page, checkout, a text page (e.g. AGB). The home page can score 100 while shop
       controls and inline links fail contrast (seen 2026-10-19: muted text tokens and the brand

@@ -225,6 +225,9 @@ What layers flip, so customer CSS must keep it in mind:
   and `.checkout__changes:focus-visible`. Write link rules as `a:not([class])`; where core's value
   should stay, restore it in a scoped customer rule (`.form-field :is(input, textarea, select)
   { background-color: var(--field-bg, transparent) }`).
+- **An own `border` on a field beats core's error border** (`form.css`, `[aria-invalid="true"]`).
+  Set the look through the `--field-*` tokens on `.form`, never on the control: the error and focus
+  states then keep working.
 - **`[hidden]` always wins** (reset, `!important`): a static `hidden` in a customer template
   that the customer's own `display` rule used to override now hides the element for good. Let
   either the attribute or CSS decide, not both.

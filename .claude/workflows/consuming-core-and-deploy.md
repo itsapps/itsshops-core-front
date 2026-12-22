@@ -69,8 +69,12 @@ That caveat in step 2 is the one thing to stay aware of; otherwise the hash edit
 check the pinned commit exists on core's GitHub branch (`git -C <core> rev-parse origin/<branch>`)
 before pushing the customer.
 
-**Pinning a commit that isn't on core's `main` yet** (a pushed feature branch) when its deps
-changed: a reinstall without a committish pins `main`'s HEAD, not the branch. Instead edit the
+**Pinning a commit that isn't on core's `main` yet** (a pushed feature branch):
+`npm install 'github:itsapps/itsshops-core-front#<full commit>'` writes the commit into `package.json` and
+the lockfile and installs it — also the way for a customer whose `package.json` pins a tag. The
+`integrity` line npm may add to the core entry is harmless (npm 11 doesn't check it for git
+dependencies, tested 2026-12). By hand instead, when its deps
+changed: a reinstall without a committish pins `main`'s HEAD, not the branch, so edit the
 hash and fix the tree by hand — e.g. a dependency core *removed*: drop it from core's entry
 `dependencies` and drop its `node_modules/<dep>` package entry if nothing else depends on it — then
 check with `npm ci --dry-run --ignore-scripts` (what Netlify runs). An *added* dependency needs a
