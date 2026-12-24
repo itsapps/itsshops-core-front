@@ -6,6 +6,10 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 
 ## Unreleased
 
+- **No i18next ad in the build log:** the "made possible by Locize" notice is switched off
+  (`showSupportNotice: false`).
+- **Upgrading:** nothing has to change.
+
 - **Header in parts:** core's default header includes three new partials, so an own `header.njk`
   can reuse them instead of copying the menu markup: `overridable/partials/menu-toggle.njk`
   (burger), `main-menu-list.njk` (the `<ul>` with every link type and submenus; `_menuIdPrefix`

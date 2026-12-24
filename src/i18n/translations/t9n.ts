@@ -16,6 +16,7 @@ export function createTranslator(config: CoreConfig, baseTranslations: Record<st
 
 
   i18next.init({
+    showSupportNotice: false, // no Locize ad in the build log
     // debug: isDev,
     saveMissing: config.debug.enabled, // Only enable missing key logging in dev mode
     fallbackLng: config.defaultLocale,
