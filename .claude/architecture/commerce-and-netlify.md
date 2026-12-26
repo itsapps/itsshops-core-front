@@ -41,6 +41,8 @@ Rules of thumb:
   (bundlers/test tools, `@types`, native binaries for another arch, the React/PDF/email stack,
   Stripe/Supabase, browser-only libraries; the old `mailgun.js` entry is obsolete — core sends mail without SDKs). The list is the same in every customer
   (starter `base/frontend/netlify.toml`) and keeps the function under Lambda's size limit.
+  Zipping it is most of a frontend deploy's "Functions bundling" step (measured 2026-12-27 on a content
+  site: 55 MB, 16–22 s locally vs. 1–3 s for each other function; the whole step ~32 s on Netlify).
   **When a customer adds a dependency**, decide where it goes:
   - loaded by the build (`eleventy.config.mts`, `itsshops.config.mts`, `src/_config/**`,
     extensions, filters/shortcodes): **keep it** — excluding it breaks the preview at render time;

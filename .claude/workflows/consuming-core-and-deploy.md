@@ -22,7 +22,8 @@ The package also ships core's docs (`CLAUDE.md`, `.claude/{architecture,decision
 customer's `CLAUDE.md` imports them with `@node_modules/@itsapps/itsshops-core-front/CLAUDE.md`
 (or `-core-back`) — that works installed and `npm link`ed, for any developer, and shows the docs of
 exactly the pinned version.
-The core repos are **public GitHub repos** — there is **no npm registry**. The lockfile currently
+The core repos are **public GitHub repos** — there is **no npm registry**
+(why: `.claude/decisions/git-dependency-not-npm-registry.md`). The lockfile currently
 resolves them over `git+ssh` (the dev machine's git remote), but since they're public they can
 equally be fetched over HTTPS, so no registry auth or deploy key is required to install them.
 

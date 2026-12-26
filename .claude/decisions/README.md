@@ -134,3 +134,5 @@ alternative was rejected, a constraint discovered the hard way.
   a running automatic discount (`pricing`, `price` stays regular); date-only periods + rebuild.
 - [mail-providers-without-sdks.md](mail-providers-without-sdks.md) — Resend, Brevo, Mailgun over
   `fetch` (SDKs were all loaded on every cold start); default provider `resend`.
+- [git-dependency-not-npm-registry.md](git-dependency-not-npm-registry.md) — core stays a GitHub git
+  dependency, not on npm: the build is only about a quarter of a fresh install; when to reconsider.
