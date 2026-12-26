@@ -11,8 +11,8 @@
  */
 import { readConsent, writeConsent, consentModeState, type ConsentChoice, type ItsshopsWindow } from './consent-store.js'
 
-/** Analytics/ads cookies set on the site's own domain; deleted when a category is withdrawn. */
-const GOOGLE_COOKIE_PREFIXES = ['_ga', '_gid', '_gcl']
+/** Google's analytics/ads cookies and localStorage keys (`_gcl_ls`) on the site's own domain; deleted when a category is withdrawn. */
+const GOOGLE_PREFIXES = ['_ga', '_gid', '_gcl']
 
 export function initConsent(): void {
   const found = document.querySelector<HTMLElement>('[data-consent]')
@@ -84,6 +84,7 @@ export function initConsent(): void {
       const withdrawn = (prev?.statistics && !next.statistics) || (prev?.marketing && !next.marketing)
       if (withdrawn) {
         deleteGoogleCookies()
+        deleteGoogleStorage()
         // GTM and its tags stay in memory until the page is left.
         location.reload()
         return
@@ -124,7 +125,7 @@ export function initConsent(): void {
 /** Deletes `_ga*`, `_gid`, `_gcl*` on this host and every parent domain (GA sets `.example.at`). */
 export function deleteGoogleCookies(): void {
   const names = document.cookie.split(';').map((c) => c.split('=')[0].trim())
-    .filter((n) => GOOGLE_COOKIE_PREFIXES.some((p) => n.startsWith(p)))
+    .filter((n) => GOOGLE_PREFIXES.some((p) => n.startsWith(p)))
   const parts = location.hostname.split('.')
   const domains = [''].concat(parts.slice(0, -1).map((_, i) => '; domain=.' + parts.slice(i).join('.')))
   for (const name of names) {
@@ -132,4 +133,13 @@ export function deleteGoogleCookies(): void {
       document.cookie = `${name}=; Max-Age=0; path=/${domain}`
     }
   }
+}
+
+/** Deletes Google's localStorage entries, e.g. `_gcl_ls` (ad click data of the conversion linker). */
+export function deleteGoogleStorage(): void {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (GOOGLE_PREFIXES.some((p) => key.startsWith(p))) localStorage.removeItem(key)
+    }
+  } catch { /* storage unavailable: nothing stored */ }
 }

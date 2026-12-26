@@ -203,19 +203,24 @@ describe('consent banner', () => {
     expect(root.getAttribute('data-consent-state')).toBe('pending')
   })
 
-  it('withdrawing a category updates consent, deletes Google cookies and reloads', async () => {
+  it('withdrawing a category updates consent, deletes Google cookies and storage, and reloads', async () => {
     writeConsent({ statistics: true, marketing: true })
     await runInline()
     const reload = vi.fn()
     vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, hostname: 'localhost', reload } as Location)
     document.cookie = '_ga=GA1.1.1; path=/'
     document.cookie = 'keep=1; path=/'
+    localStorage.setItem('_gcl_ls', '{}')
+    localStorage.setItem('keep', '1')
     const m = await initBanner()
     expect(m).toBeTruthy()
     document.querySelector<HTMLButtonElement>('[data-consent-reject]')!.click()
     expect(layer().at(-1)).toEqual(['consent', 'update', expect.objectContaining({ analytics_storage: 'denied', ad_storage: 'denied' })])
     expect(document.cookie).not.toContain('_ga=')
     expect(document.cookie).toContain('keep=1')
+    expect(localStorage.getItem('_gcl_ls')).toBeNull()
+    expect(localStorage.getItem('keep')).toBe('1')
+    expect(readConsent()).toEqual({ statistics: false, marketing: false })
     expect(reload).toHaveBeenCalledOnce()
   })
 })

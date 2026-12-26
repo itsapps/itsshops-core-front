@@ -6,6 +6,11 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 
 ## Unreleased
 
+- **Withdrawing consent also clears Google's localStorage** (`_ga*`, `_gid*`, `_gcl*`, e.g. `_gcl_ls`
+  from the conversion linker). Before, only the cookies were deleted.
+- **Upgrading:** nothing has to change. A shop with other marketing tags (Meta, …) deletes what they
+  store itself, on the `itsshops:consent` event.
+
 - **No i18next ad in the build log:** the "made possible by Locize" notice is switched off
   (`showSupportNotice: false`).
 - **Upgrading:** nothing has to change.

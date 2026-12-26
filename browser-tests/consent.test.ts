@@ -123,11 +123,11 @@ test('statistics only: consent default before gtm.js, ads stay denied, clicks tr
   await t.close()
 })
 
-test('withdrawing consent deletes Google cookies and reloads', { skip }, async () => {
+test('withdrawing consent deletes Google cookies and storage, and reloads', { skip }, async () => {
   const t = await openPage(browser, base)
   await t.page.click('[data-consent-layer=main] [data-consent-accept]')
   await wait(200)
-  await t.page.evaluate(() => { document.cookie = '_ga=GA1.1.1.1; path=/'; document.cookie = '_ga_ABC=GS1; path=/'; document.cookie = 'keep=1; path=/' })
+  await t.page.evaluate(() => { document.cookie = '_ga=GA1.1.1.1; path=/'; document.cookie = '_ga_ABC=GS1; path=/'; document.cookie = 'keep=1; path=/'; localStorage.setItem('_gcl_ls', '{}'); localStorage.setItem('keep', '1') })
   await t.page.click('.consent-open')
   await wait(100)
   await t.page.click('label[for=consent-statistics]')
@@ -135,6 +135,7 @@ test('withdrawing consent deletes Google cookies and reloads', { skip }, async (
   await t.page.click('[data-consent-save]')
   assert.ok(await reloaded, 'page reloads')
   assert.equal(await t.page.evaluate(() => document.cookie), 'keep=1')
+  assert.deepEqual(await t.page.evaluate(() => Object.keys(localStorage).sort()), ['itsshops:consent', 'keep'])
   assert.match((await stored(t.page)) ?? '', /"statistics":false,"marketing":true/)
   await t.close()
 })

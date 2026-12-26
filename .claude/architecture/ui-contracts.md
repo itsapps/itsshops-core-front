@@ -323,8 +323,9 @@ drops the GTM values (`gtmId` = null), so nothing turns on from a stray settings
   "Auswahl gespeichert". Escape closes a reopened banner, not the first-visit one. Event
   `itsshops:consent` (`detail` = the choice) on `window`.
 - **Withdrawing** a category: consent update, `_ga*`/`_gid*`/`_gcl*` cookies deleted on the host
-  and its parent domains, page reloaded (GTM can't be unloaded). Customer scripts delete their own
-  cookies on `itsshops:consent`.
+  and its parent domains, localStorage keys with the same prefixes too (`_gcl_ls`), page reloaded
+  (GTM can't be unloaded). Customer scripts delete what their own tags store (cookies, local- and
+  sessionStorage) on `itsshops:consent`.
 - **Reopen:** any `[data-consent-open]` button opens the settings layer.
   `core/partials/consent-open.njk` renders one (only with `gtmId`); core's default footer and the
   generated privacy policy (consent section) include it. **A footer override must include the
