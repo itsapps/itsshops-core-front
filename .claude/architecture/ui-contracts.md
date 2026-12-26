@@ -324,8 +324,10 @@ drops the GTM values (`gtmId` = null), so nothing turns on from a stray settings
   `itsshops:consent` (`detail` = the choice) on `window`.
 - **Withdrawing** a category: consent update, `_ga*`/`_gid*`/`_gcl*` cookies deleted on the host
   and its parent domains, localStorage keys with the same prefixes too (`_gcl_ls`), page reloaded
-  (GTM can't be unloaded). Customer scripts delete what their own tags store (cookies, local- and
-  sessionStorage) on `itsshops:consent`.
+  (GTM can't be unloaded). Other providers' data is the customer's: a script deletes what their tags
+  store (cookies, local- and sessionStorage, by name prefix) on `itsshops:consent`, and again on page
+  load while the category is declined, because a tag in memory can write until the reload. An ad id
+  read from such a cookie is handed to a third party only while `consent.get()` allows marketing.
 - **Reopen:** any `[data-consent-open]` button opens the settings layer.
   `core/partials/consent-open.njk` renders one (only with `gtmId`); core's default footer and the
   generated privacy policy (consent section) include it. **A footer override must include the
@@ -356,6 +358,8 @@ drops the GTM values (`gtmId` = null), so nothing turns on from a stray settings
   (also stops automatic button-click events); OpenAI → leave `bzrcdn.openai.com` out of
   `connect-src` (blocks its `pixel-config`; `script-src` still needs it). Test: type a dummy address
   into a form and look for its SHA-256 in all third-party requests.
+- **New non-Google tag:** add its storage names to the customer's cleanup script ("Withdrawing" above)
+  and to the privacy policy.
 - **CSP:** hosts the tags load → `headers.extra` (`csp-and-headers.md` → "GTM tags").
 - **Staging:** a GTM environment (`gtmAuth`/`gtmPreview`, only in the staging dataset); a lookup
   variable on the page hostname picks the GA4 property (live hostnames → live, default → staging);
