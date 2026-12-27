@@ -6,6 +6,8 @@
     _gallerySlideHref  — optional URL; when set each slide becomes a link
                          (embla suppresses the click after a drag, so tap navigates / drag swipes)
     _gallerySlideLabel — optional accessible label for the slide links
+    _galleryLazy       — optional; true loads the first image lazily too (galleries further down
+                         a list — by default the first image is eager with high priority)
 #}
 {%- macro slide(img, eager, size, href, label) -%}
   <div class="embla__slide">
@@ -21,10 +23,10 @@
     <div class="embla__container">
       {%- if _galleryImages and _galleryImages.length -%}
         {%- for img in _galleryImages -%}
-          {{ slide(img, loop.first, _galleryImageSize, _gallerySlideHref, _gallerySlideLabel) }}
+          {{ slide(img, loop.first and not _galleryLazy, _galleryImageSize, _gallerySlideHref, _gallerySlideLabel) }}
         {%- endfor -%}
       {%- elif _galleryImage -%}
-        {{ slide(_galleryImage, true, _galleryImageSize, _gallerySlideHref, _gallerySlideLabel) }}
+        {{ slide(_galleryImage, not _galleryLazy, _galleryImageSize, _gallerySlideHref, _gallerySlideLabel) }}
       {%- else -%}
         <div class="embla__slide">
           {% include "overridable/product/placeholder.njk" %}

@@ -9,7 +9,8 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 - **Gallery controls:** new optional partial `overridable/gallery/controls.njk` (previous/next
   buttons, position dots, spoken position) for any `[data-gallery]`, e.g. a product card with several
   images. Until now a gallery without thumbnails could only be swiped. The product card has a new
-  block `product_card_media` around its image link, to put a gallery there. No core CSS.
+  block `product_card_media` around its image link, to put a gallery there; `_galleryLazy` on
+  `gallery/main.njk` keeps the first image of galleries further down a list lazy. No core CSS.
 - **Upgrading:** nothing has to change; the HTML of cards and galleries stays the same.
 
 - **Withdrawing consent also clears Google's localStorage** (`_ga*`, `_gid*`, `_gcl*`, e.g. `_gcl_ls`
