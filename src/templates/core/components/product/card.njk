@@ -6,6 +6,7 @@
 
 <article class="product-card">
   {% block product_card_inner %}
+  {% block product_card_media %}
   <a class="product-card__image-link" href="{{ product.url }}" aria-hidden="true" tabindex="-1">
     {% block product_card_image %}
     <figure class="product-card__image">
@@ -18,6 +19,7 @@
     </figure>
     {% endblock %}
   </a>
+  {% endblock %}
   <div class="product-card__body">
     <h2 class="product-card__title"><a class="product-card__link" href="{{ product.url }}">{{ product.title }}
       {%- if product.label != product.title %}<span class="sr-only"> – {{ product.label }}</span>{% endif %}</a></h2>

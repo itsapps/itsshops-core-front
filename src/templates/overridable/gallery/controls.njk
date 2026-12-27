@@ -1,0 +1,25 @@
+{#
+  Optional prev/next buttons and position dots for main.njk, inside the same [data-gallery].
+  Swiping needs a pointer gesture; these are the alternative for mouse and keyboard (WCAG 2.5.1).
+  Expects:
+    _galleryImages — array of resolved images (the same as for main.njk)
+    _galleryLabel  — optional name of the gallery (e.g. the product title), for lists with
+                     several galleries
+  Renders nothing for fewer than two images. Starts `hidden`; gallery.ts shows it.
+#}
+{%- if _galleryImages and _galleryImages.length > 1 -%}
+<div class="gallery-controls" role="group" aria-label="{{ 'gallery.carousel' | trans }}{% if _galleryLabel %}: {{ _galleryLabel | stegaClean }}{% endif %}" data-gallery-controls hidden>
+  <button type="button" class="gallery-controls__button gallery-controls__button--prev" aria-label="{{ 'gallery.previous' | trans }}" aria-disabled="true" data-gallery-prev>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+  </button>
+  <span class="gallery-controls__dots" aria-hidden="true">
+    {%- for img in _galleryImages -%}
+      <span class="gallery-controls__dot{% if loop.first %} gallery-controls__dot--selected{% endif %}" data-gallery-dot></span>
+    {%- endfor -%}
+  </span>
+  <button type="button" class="gallery-controls__button gallery-controls__button--next" aria-label="{{ 'gallery.next' | trans }}" data-gallery-next>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <span class="sr-only" role="status" data-gallery-status data-t-position="{{ 'gallery.position' | trans }}"></span>
+</div>
+{%- endif -%}

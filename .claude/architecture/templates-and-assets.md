@@ -367,6 +367,10 @@ The embla gallery partials `overridable/gallery/main.njk` + `thumbs.njk` are dri
 template variables set by the including template (`_galleryImages`, `_galleryImage`,
 `_galleryImageSize`, `_galleryThumbSize`, …; each partial's header lists them). Thumbs render only
 from `_galleryThumbsMin` images up (default 2; set 1 to show a thumb for a single image).
+`overridable/gallery/controls.njk` (optional, `_galleryLabel` for its name) adds previous/next buttons
+and position dots, for a gallery without thumbs, e.g. in a product card: override the card's
+`product_card_media` block with a `[data-gallery]` wrapper that holds the image link (around
+`main.njk`) and, **outside the link**, the controls.
 
 ## Client-side JS (`src/scripts/`, `src/config/js.ts`)
 

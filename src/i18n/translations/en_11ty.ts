@@ -165,6 +165,7 @@ export default {
     close: "Close",
     previous: "Previous image",
     next: "Next image",
+    position: "Image {current} of {total}",
     download: "Download",
   },
   categories: {

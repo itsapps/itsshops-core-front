@@ -184,7 +184,8 @@ No script; the contract is the markup.
 - **`__variant-info`** wraps everything variant-specific: label (`aria-hidden` — already in the
   link name), badges, price, discount, per-litre, bundle line, free shipping. New core parts land
   in there, so a collapsed list's one hide rule (above) keeps working.
-- Blocks: `product_card_inner` (image link + body), `product_card_image`, `product_card_label`,
+- Blocks: `product_card_inner` (image link + body), `product_card_media` (the image link; for a
+  gallery with its controls beside the link), `product_card_image`, `product_card_label`,
   `product_card_badges`, `product_card_price`, `product_card_cart_control`. An override that
   replaces `product_card_price` calls `productPricing` (or its parts) — **never prints price
   values itself** (`templates-and-assets.md` → "Product pricing"); a customer that assembles the
@@ -199,7 +200,7 @@ No script; the contract is the markup.
 | Part | Hooks | States / core CSS |
 |---|---|---|
 | Carousel (`carousel.ts`) | `[data-carousel]`, `[data-carousel-pause]` | pause label swap; position in `carousel.css` |
-| Product gallery (`gallery.ts`) | `[data-gallery]` ancestor with `.embla__viewport` (+ optional `.embla-thumbs__viewport`) — partials `overridable/gallery/{main,thumbs}.njk` | `.embla-thumbs__slide--selected` + `aria-current="true"` on the selected thumb's button; **no core CSS** (customer styles `.embla*`) |
+| Product gallery (`gallery.ts`) | `[data-gallery]` ancestor with `.embla__viewport` (+ optional `.embla-thumbs__viewport`) — partials `overridable/gallery/{main,thumbs}.njk`; optional `[data-gallery-controls]` (starts `hidden`, shown by the script) with `[data-gallery-prev|next]`, `[data-gallery-dot]`, `[data-gallery-status]` (`data-t-position`) — `controls.njk` | `.embla-thumbs__slide--selected` + `aria-current="true"` on the selected thumb's button; `aria-disabled=\"true\"` on prev/next at the ends (never `disabled`), `.gallery-controls__dot--selected`; **no core CSS** (customer styles `.embla*`) |
 | Lightbox (`lightbox.ts`, `{% gallery %}` shortcode) | `[data-gallery-open]` (optional `data-gallery-index` = start slide, so a grid of openers inside one `[data-lightbox]` works, e.g. an image-gallery module), `[data-lightbox]`, `[data-lightbox-items]` (JSON like `renderGallery`'s items), `[data-lb-prev|next|close]`; at the first/last image the nav button gets `aria-disabled="true"` (never `disabled`: it would lose the focus) | `lightbox.css` |
 | Search (`search.ts`) | `[data-search]`, `[data-search-open]`, `[data-search-modal]`, `[data-search-input]`, `[data-search-results]`, `[data-search-close]` | `search.css` |
 | Age gate (`age-gate.ts` + inline) | `[data-age-gate]`, `[data-age-gate-confirm|deny]`, `[data-age-gate-denied-msg]` | `html[data-age-gate-state="pending|open"]`; structure in `age-gate.css`, the buttons' look is customer CSS |
