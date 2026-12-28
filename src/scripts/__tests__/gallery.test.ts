@@ -4,10 +4,10 @@ import { initGallery } from '../gallery.js' // vi.mock below is hoisted above th
 
 // Minimal embla stub: records event handlers and the selected index per instance.
 type Handler = () => void
-const instances: { handlers: Record<string, Handler[]>; selected: number; previous: number; root: HTMLElement }[] = []
+const instances: { handlers: Record<string, Handler[]>; selected: number; previous: number; root: HTMLElement; loop?: boolean }[] = []
 vi.mock('embla-carousel', () => ({
-  default: (root: HTMLElement) => {
-    const inst = { handlers: {} as Record<string, Handler[]>, selected: 0, previous: 0, root }
+  default: (root: HTMLElement, options?: { loop?: boolean }) => {
+    const inst = { handlers: {} as Record<string, Handler[]>, selected: 0, previous: 0, root, loop: options?.loop }
     instances.push(inst)
     const api = {
       on: (ev: string, fn: Handler) => { (inst.handlers[ev] ??= []).push(fn); return api },
@@ -25,6 +25,16 @@ vi.mock('embla-carousel', () => ({
   },
 }))
 
+
+describe('gallery loop', () => {
+  it('loops only with data-gallery-loop', () => {
+    instances.length = 0
+    const slides = '<div class="embla__viewport"><div class="embla__slide"></div><div class="embla__slide"></div></div>'
+    document.body.innerHTML = `<div data-gallery>${slides}</div><div data-gallery data-gallery-loop>${slides}</div>`
+    initGallery()
+    expect(instances.map(i => i.loop)).toEqual([false, true])
+  })
+})
 
 describe('gallery thumbs', () => {
   beforeEach(() => { instances.length = 0 })

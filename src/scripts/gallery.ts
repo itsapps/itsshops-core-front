@@ -52,7 +52,8 @@ function setupGallery(scope: HTMLElement): void {
   const thumbsViewport = scope.querySelector<HTMLElement>('.embla-thumbs__viewport')
   if (!mainViewport) return
 
-  const emblaMain = EmblaCarousel(mainViewport, {})
+  // `data-gallery-loop`: the first image follows the last one (swiping and buttons)
+  const emblaMain = EmblaCarousel(mainViewport, { loop: scope.hasAttribute('data-gallery-loop') })
   setupControls(scope, emblaMain)
   if (!thumbsViewport) return
 

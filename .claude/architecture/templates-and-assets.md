@@ -371,6 +371,8 @@ from `_galleryThumbsMin` images up (default 2; set 1 to show a thumb for a singl
 and position dots, for a gallery without thumbs, e.g. in a product card: override the card's
 `product_card_media` block with a `[data-gallery]` wrapper that holds the image link (around
 `main.njk`) and, **outside the link**, the controls.
+A link **around** the gallery needs `draggable="false"`: otherwise Firefox drags the link and the
+images don't move (links inside the slides, `_gallerySlideHref`, don't need it).
 
 ## Client-side JS (`src/scripts/`, `src/config/js.ts`)
 

@@ -11,6 +11,7 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
   images. Until now a gallery without thumbnails could only be swiped. The product card has a new
   block `product_card_media` around its image link, to put a gallery there; `_galleryLazy` on
   `gallery/main.njk` keeps the first image of galleries further down a list lazy. No core CSS.
+  `data-gallery-loop` on the `[data-gallery]` element: the first image follows the last one.
 - **Upgrading:** nothing has to change; the HTML of cards and galleries stays the same.
 
 - **Withdrawing consent also clears Google's localStorage** (`_ga*`, `_gid*`, `_gcl*`, e.g. `_gcl_ls`
