@@ -190,6 +190,9 @@ customer's Netlify team; seen 2026-12-18 on a new site's Pro team):
   the context `all` — give `production`, `deploy-preview`, `branch-deploy` (422 otherwise).
   Generate secrets inside the script and print keys only — a failing `netlify api` call echoes its
   whole `--data` in the error.
+- Changing values later: `NETLIFY_SITE_ID=<id> netlify env:import <file>` merges a file of `KEY=value`
+  lines into the project (all contexts), so no value stands on the command line. Send its
+  output to `/dev/null` (it can list the values), delete the file, check with `netlify api getEnvVars`.
 - Build hook: `netlify api createSiteBuildHook` (`branch`); its URL goes into the Studio's
   Integrations, never into the output.
 - **Login protection:** a team may protect new projects with the Netlify login (`sso_login`, 401
