@@ -188,6 +188,7 @@ export default {
         consent: "Deine Auswahl im Hinweisfenster zur Einwilligung (zwölf Monate),",
         orderSnapshot: "eine Zusammenfassung Deiner Bestellung für die Bestätigungsseite – nur bis Du den Tab schließt,",
         ageGate: "Deine Bestätigung des Mindestalters,",
+        theme: "Deine Auswahl von hellem oder dunklem Design,",
         search: "Deine letzten Suchbegriffe.",
       },
       outro: "Du kannst diese Daten jederzeit in den Einstellungen Deines Browsers löschen.",

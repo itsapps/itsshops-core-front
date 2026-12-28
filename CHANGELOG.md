@@ -6,6 +6,12 @@ Releasing: `.claude/workflows/consuming-core-and-deploy.md` → "Releasing a cus
 
 ## Unreleased
 
+- **Privacy policy names the light/dark choice:** with `manifest.colorScheme: 'light dark'` the
+  browser-storage list has a new entry (`privacyPolicy.storage.items.theme`). Before, a site with the
+  theme switch and nothing else stored said that it stores nothing in the browser.
+- **Upgrading:** nothing has to change. A site that overrides `privacyPolicy.storage.none` and has the
+  switch now shows `storage.intro`, the list and `storage.outro` instead.
+
 - **Gallery controls:** new optional partial `overridable/gallery/controls.njk` (previous/next
   buttons, position dots, spoken position) for any `[data-gallery]`, e.g. a product card with several
   images. Until now a gallery without thumbnails could only be swiped. The product card has a new

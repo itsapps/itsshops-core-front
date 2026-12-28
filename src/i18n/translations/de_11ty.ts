@@ -700,6 +700,7 @@ export default {
         pendingPayment: "ein Hinweis auf eine laufende Zahlung, damit der Warenkorb danach geleert werden kann,",
         orderSnapshot: "eine Zusammenfassung Ihrer Bestellung für die Bestätigungsseite – nur bis Sie den Tab schließen,",
         ageGate: "Ihre Bestätigung des Mindestalters,",
+        theme: "Ihre Auswahl von hellem oder dunklem Design,",
         search: "Ihre letzten Suchbegriffe.",
       },
       outro: "Sie können diese Daten jederzeit in den Einstellungen Ihres Browsers löschen.",

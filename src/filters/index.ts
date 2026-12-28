@@ -423,6 +423,7 @@ export const createFilters = (ctx: CoreContext) => {
         // Only bottle images load from i.vinofact.com; other vinofact data is fetched at build time.
         vinofact: shop.vinofact.enabled && !!shop.vinofact.fields?.includes('bottleImage'),
         ageGate: config.ageGate.enabled,
+        themeSwitch: config.manifest.colorScheme === 'light dark',
         search: !!config.extensions.search,
       },
       gtm: !!localeData?.settings?.gtmId,

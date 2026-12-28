@@ -700,6 +700,7 @@ export default {
         pendingPayment: "a marker for a payment in progress, so the cart can be cleared afterwards,",
         orderSnapshot: "a summary of your order for the confirmation page – only until you close the tab,",
         ageGate: "your confirmation of the minimum age,",
+        theme: "your choice of light or dark mode,",
         search: "your recent searches.",
       },
       outro: "You can delete this data at any time in your browser settings.",

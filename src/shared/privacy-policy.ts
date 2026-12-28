@@ -43,6 +43,8 @@ export type PrivacyPolicyInput = {
     /** vinofact bottle images are fetched (`'bottleImage'` in `vinofact.fields`) → loaded from i.vinofact.com. */
     vinofact: boolean
     ageGate: boolean
+    /** Light/dark switch (`manifest.colorScheme: 'light dark'`) → the choice is kept in localStorage. */
+    themeSwitch?: boolean
     /** Site search configured (`extensions.search`) → recent searches kept in localStorage. */
     search: boolean
   }
@@ -194,6 +196,7 @@ export function buildPrivacyPolicy(input: PrivacyPolicyInput, t: PrivacyT): Priv
     f.checkout && 'pendingPayment',
     f.checkout && 'orderSnapshot',
     f.ageGate && 'ageGate',
+    f.themeSwitch && 'theme',
     f.search && 'search',
   ].filter((v): v is string => !!v).map((item) => t(`privacyPolicy.storage.items.${item}`))
     // The list reads as one sentence: commas between items, a full stop after the last.

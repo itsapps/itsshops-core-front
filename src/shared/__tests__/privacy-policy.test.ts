@@ -111,6 +111,16 @@ describe('privacy policy', () => {
     expect(text(account, 'storage')).toContain('customer account')
   })
 
+  it('lists the light/dark choice only with the theme switch', () => {
+    const features = { checkout: false, users: false, newsletter: false, vinofact: false, ageGate: false, search: false, themeSwitch: true }
+    const p = buildPrivacyPolicy(input({ features }), tDe)
+    expect(section(p, 'storage').items).toEqual(['Ihre Auswahl von hellem oder dunklem Design.'])
+    expect(text(p, 'storage')).not.toContain('speichern keine Daten')
+    expect(section(buildPrivacyPolicy(input({ features }), tDu), 'storage').items).toEqual(['Deine Auswahl von hellem oder dunklem Design.'])
+    expect(section(buildPrivacyPolicy(input({ features }), tEn), 'storage').items).toEqual(['your choice of light or dark mode.'])
+    expect(section(buildPrivacyPolicy(input(), tDe), 'storage').items!.join()).not.toContain('Design')
+  })
+
   it('returns null and lists missing company data', () => {
     const bad = input({ company: { name: ' ', address: null, email: '' } })
     expect(buildPrivacyPolicy(bad, tDe)).toBeNull()
@@ -167,7 +177,7 @@ describe('privacy policy', () => {
 
   it('has every key it uses in all languages', () => {
     const full = input({
-      features: { checkout: true, users: true, newsletter: true, vinofact: true, ageGate: true, search: true },
+      features: { checkout: true, users: true, newsletter: true, vinofact: true, ageGate: true, search: true, themeSwitch: true },
       captcha: true,
       dpoContact: 'x',
     })
